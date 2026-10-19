@@ -200,8 +200,15 @@ export default class OptimaPersonalInfo extends LightningElement {
                   })
                 : format(this.L.errAmountMin, { min: formatCurrency(product.minAmount, this.lang) });
             fields.push(
-                { name: 'requestedAmount', type: 'number', required: true, prefix: '$', min: product.minAmount, max: product.maxAmount, step: 50, inputmode: 'decimal', hint: amountHint },
-                { name: 'termMonths', type: 'number', required: true, min: product.minTerm, max: product.maxTerm, step: 1, inputmode: 'numeric', hint: format(this.L.termRange, { min: product.minTerm, max: product.maxTerm }) },
+                {
+                    name: 'requestedAmount', type: 'range', required: true, prefix: '$', min: product.minAmount, max: product.maxAmount,
+                    step: this.amountStep(product), inputmode: 'decimal', hint: product.maxAmount ? null : amountHint,
+                    minLabel: formatCurrency(product.minAmount, this.lang), maxLabel: formatCurrency(product.maxAmount, this.lang)
+                },
+                {
+                    name: 'termMonths', type: 'range', required: true, suffixKey: 'months', min: product.minTerm, max: product.maxTerm, step: 1,
+                    inputmode: 'numeric', minLabel: `${product.minTerm} ${this.L.months}`, maxLabel: `${product.maxTerm} ${this.L.months}`
+                },
                 { name: 'loanPurpose', type: 'textarea', optional: true, wide: true, maxlength: 255, placeholderKey: 'loanPurposePlaceholder' }
             );
         } else {
@@ -250,6 +257,9 @@ export default class OptimaPersonalInfo extends LightningElement {
                     isProduct: field.type === 'product',
                     isSelect: field.type === 'select',
                     isTextarea: field.type === 'textarea',
+                    isRange: field.type === 'range',
+                    suffix: field.suffixKey ? this.L[field.suffixKey] : null,
+                    fillStyle: field.type === 'range' ? this.fill(value, field.min, field.max) : null,
                     options: field.options ? localizedOptions(field.options, this.lang, value) : null,
                     max: field.type === 'date' ? today : field.max,
                     cssClass: classes.join(' '),
@@ -257,6 +267,39 @@ export default class OptimaPersonalInfo extends LightningElement {
                 };
             })
         }));
+    }
+
+    /** Bigger steps for wide amount ranges, like the calculator. */
+    amountStep(product) {
+        return product.maxAmount - product.minAmount > 10000 ? 100 : 50;
+    }
+
+    /** Slider fill (navy up to the current value), as in the calculator. */
+    fill(value, min, max) {
+        const n = Number(value);
+        const pct = max > min && value !== '' && !Number.isNaN(n) ? Math.min(100, Math.max(0, ((n - min) / (max - min)) * 100)) : 0;
+        return `--fill: ${pct}%`;
+    }
+
+    /** A slider always has a value: start loans at a sensible amount and term when none is saved yet. */
+    renderedCallback() {
+        const product = this.activeProduct;
+        if (!this.isLoan || !product) {
+            return;
+        }
+        const v = this.values;
+        if (v.requestedAmount === '' || v.requestedAmount === null || v.requestedAmount === undefined
+            || v.termMonths === '' || v.termMonths === null || v.termMonths === undefined) {
+            const step = this.amountStep(product);
+            const max = product.maxAmount || product.minAmount * 10;
+            const amount = Math.min(max, Math.max(product.minAmount, Math.round((product.minAmount + (max - product.minAmount) * 0.2) / step) * step));
+            const term = Math.min(product.maxTerm, Math.max(product.minTerm, 12));
+            this.values = {
+                ...v,
+                requestedAmount: v.requestedAmount === '' || v.requestedAmount == null ? amount : v.requestedAmount,
+                termMonths: v.termMonths === '' || v.termMonths == null ? term : v.termMonths
+            };
+        }
     }
 
     handleProductChange(event) {
@@ -272,6 +315,9 @@ export default class OptimaPersonalInfo extends LightningElement {
         // Switching between a loan and a savings account: the other type's amounts no longer apply.
         if (this.activeProduct && previousType !== this.activeProduct.productType) {
             this.values = { ...this.values, requestedAmount: '', termMonths: '', loanPurpose: '', initialDeposit: '' };
+        } else if (this.isLoan) {
+            // Another loan has other limits: start again from its defaults.
+            this.values = { ...this.values, requestedAmount: '', termMonths: '' };
         }
     }
 

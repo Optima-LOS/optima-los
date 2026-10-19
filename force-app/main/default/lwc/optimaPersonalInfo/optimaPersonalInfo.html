@@ -33,7 +33,18 @@
                                     </template>
                                 </select>
                             </template>
-                            <template lwc:elseif={field.isTextarea}>
+                            <template lwc:elseif={field.isRange}>
+                        <div class="range-control">
+                            <div class="value-box">
+                                <template lwc:if={field.prefix}><span class="affix">{field.prefix}</span></template>
+                                <input id={field.name} class="value-input" type="number" inputmode={field.inputmode} min={field.min} max={field.max} step={field.step} value={field.value} data-field={field.name} oninput={handleInput} />
+                                <template lwc:if={field.suffix}><span class="affix">{field.suffix}</span></template>
+                            </div>
+                            <input class="range" type="range" min={field.min} max={field.max} step={field.step} value={field.value} style={field.fillStyle} data-field={field.name} oninput={handleInput} aria-label={field.label} />
+                            <div class="bounds"><span>{field.minLabel}</span><span>{field.maxLabel}</span></div>
+                        </div>
+                    </template>
+                    <template lwc:elseif={field.isTextarea}>
                                 <textarea id={field.name} class="o-textarea" value={field.value} data-field={field.name} placeholder={field.placeholder} maxlength={field.maxlength} oninput={handleInput}></textarea>
                             </template>
                             <template lwc:else>
