@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <applicationVisibilities>
+        <application>Optima_LOS</application>
+        <visible>true</visible>
+    </applicationVisibilities>
     <classAccesses>
         <apexClass>GetApplicationStatusAction</apexClass>
         <enabled>true</enabled>
@@ -25,6 +29,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <description>Read-only access for the Optima Loan Assistant agent user and loan reviewers: loan applications, applicant names and document status. Excludes identity numbers, contact details, date of birth and income.</description>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Slack_Bot_Credential-SlackBotToken</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>false</editable>
         <field>Applicant__c.First_Name__c</field>
@@ -380,4 +388,20 @@
         <object>Product_Document__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
+    <tabSettings>
+        <tab>Applicant__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Application_Document__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Application_Form__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>Optima_Email_Verification__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>

@@ -8,7 +8,7 @@
             <field>Email__c</field>
             <type>email</type>
         </recipients>
-        <senderAddress>khateeja.k@theksquaregroup.com</senderAddress>
+        <senderAddress>mahesh.cheegiti@theksquaregroup.com</senderAddress>
         <senderType>OrgWideEmailAddress</senderType>
         <template>unfiled$public/Optima_OTP_Code</template>
     </alerts>
