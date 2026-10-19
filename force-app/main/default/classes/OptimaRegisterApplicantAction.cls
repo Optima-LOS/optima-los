@@ -6,7 +6,7 @@
  */
 public with sharing class OptimaRegisterApplicantAction {
 
-    public static final String SITE_URL = 'https://ksquare7.my.site.com/OptimaPoC';
+    public static final String SITE_URL = 'https://ksquaresolutions.my.site.com/OptimaPoC';
     public static final String APPLICATION_PATH = '/applicationform';
 
     // Failures the chat cannot recover from: the message also offers the website registration.

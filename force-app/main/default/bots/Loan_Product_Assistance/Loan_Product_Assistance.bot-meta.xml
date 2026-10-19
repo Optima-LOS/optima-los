@@ -8,7 +8,7 @@
         <name>Loan_Product_Assistance</name>
     </botMlDomain>
     <botSource>None</botSource>
-    <botUser>loan_product_assistance.jns9hljkixzt.xx3ogpno36.adxqz1gpbac4@theksquaregroup.com</botUser>
+    <botUser>loan_product_assistance.jns9hljkixzt.xx3ogpno36.fidbgpgz1hnt@theksquaregroup.com</botUser>
     <contextVariables>
         <contextVariableMappings>
             <SObjectType>MessagingEndUser</SObjectType>

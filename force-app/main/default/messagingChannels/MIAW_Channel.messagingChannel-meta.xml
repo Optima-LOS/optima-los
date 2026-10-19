@@ -36,6 +36,7 @@
         <keywordType>Help</keywordType>
         <language>en_US</language>
     </messagingKeywords>
+    <sessionHandlerAsa>Loan_Product_Assistance</sessionHandlerAsa>
     <sessionHandlerQueue>Messaging_Queue</sessionHandlerQueue>
     <sessionHandlerType>AgentforceServiceAgent</sessionHandlerType>
 </MessagingChannel>

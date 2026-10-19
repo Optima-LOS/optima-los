@@ -5,7 +5,7 @@
     <name>Messaging Queue</name>
     <queueMembers>
         <users>
-            <user>khateeja.k_rl0rz4p2ol@theksquaregroup.com</user>
+            <user>khateeja.k@optima.poc</user>
         </users>
     </queueMembers>
     <queueRoutingConfig>Agent_Routing_Configuration</queueRoutingConfig>

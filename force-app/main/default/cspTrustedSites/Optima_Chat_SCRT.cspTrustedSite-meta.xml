@@ -4,7 +4,7 @@
     <canAccessMicrophone>false</canAccessMicrophone>
     <context>All</context>
     <description>Embedded Messaging (Optima website chat).</description>
-    <endpointUrl>https://ksquare7.my.salesforce-scrt.com</endpointUrl>
+    <endpointUrl>https://ksquaresolutions.my.salesforce-scrt.com</endpointUrl>
     <isActive>true</isActive>
     <isApplicableToConnectSrc>true</isApplicableToConnectSrc>
     <isApplicableToFontSrc>true</isApplicableToFontSrc>

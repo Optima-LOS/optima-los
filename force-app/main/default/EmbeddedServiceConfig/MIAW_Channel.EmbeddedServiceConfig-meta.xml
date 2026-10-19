@@ -7,6 +7,7 @@
     <embeddedServiceMessagingChannel>
         <isEnabled>true</isEnabled>
         <messagingChannel>MIAW_Channel</messagingChannel>
+        <shouldShowAgentforceTagline>false</shouldShowAgentforceTagline>
         <shouldShowDeliveryReceipts>false</shouldShowDeliveryReceipts>
         <shouldShowEmojiSelection>false</shouldShowEmojiSelection>
         <shouldShowReadReceipts>false</shouldShowReadReceipts>
