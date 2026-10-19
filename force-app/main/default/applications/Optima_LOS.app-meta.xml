@@ -27,6 +27,15 @@
         <type>Flexipage</type>
         <pageOrSobjectType>Product2</pageOrSobjectType>
     </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima lead page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Lead_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Lead</pageOrSobjectType>
+    </actionOverrides>
     <brand>
         <headerColor>#0A0045</headerColor>
         <logo>optimalogo</logo>
