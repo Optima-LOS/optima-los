@@ -1,9 +1,10 @@
 import { api } from 'lwc';
 import LightningModal from 'lightning/modal';
 
-/** Applicant edit form, opened at page level so the record page never clips it. */
+/** Record edit form (Applicant by default), opened at page level so the record page never clips it. */
 export default class OptimaApplicantEditModal extends LightningModal {
     @api recordId;
+    @api objectApiName = 'Applicant';
     @api heading;
     @api fields = [];
 

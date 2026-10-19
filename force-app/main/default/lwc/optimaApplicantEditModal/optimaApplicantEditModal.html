@@ -1,7 +1,7 @@
 <template>
     <lightning-modal-header label={heading}></lightning-modal-header>
     <lightning-modal-body>
-        <lightning-record-edit-form lwc:ref="form" object-api-name="Applicant" record-id={recordId}
+        <lightning-record-edit-form lwc:ref="form" object-api-name={objectApiName} record-id={recordId}
             onsuccess={handleSuccess} onerror={handleError}>
             <lightning-messages></lightning-messages>
             <div class="form-grid">

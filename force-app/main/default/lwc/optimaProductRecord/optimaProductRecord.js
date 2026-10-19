@@ -1,0 +1,274 @@
+import { LightningElement, api } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import getProduct from '@salesforce/apex/OptimaProductRecordController.getProduct';
+import OptimaApplicantEditModal from 'c/optimaApplicantEditModal';
+import { asset } from 'c/optimaAssets';
+
+const EDIT_FIELDS = [
+    'Name', 'Name_ES__c', 'ProductCode', 'Family', 'IsActive', 'Portal_Product_Type__c',
+    'Display_on_Portal__c', 'Portal_Sort_Order__c', 'Portal_Image_Path__c', 'Min_Age__c',
+    'Min_Amount__c', 'Max_Amount__c', 'Min_Term_Months__c', 'Max_Term_Months__c',
+    'Tagline__c', 'Tagline_ES__c', 'Description', 'Description_ES__c',
+    'Benefits__c', 'Benefits_ES__c', 'Requirements__c', 'Requirements_ES__c'
+];
+
+const STATUS_ORDER = ['Registered', 'In Progress', 'Submitted', 'Under Review', 'More Information Required',
+    'Pending Manager Approval', 'Approved', 'Rejected'];
+
+const STATUS_TONE = {
+    Approved: 'green',
+    Rejected: 'red',
+    'More Information Required': 'amber',
+    'Pending Manager Approval': 'navy',
+    'Under Review': 'sky',
+    Submitted: 'sky'
+};
+
+const money = (value) =>
+    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+
+/** Splits website text into bullet lines (one per line, leading "-", "•" or "*" removed). */
+const lines = (text) =>
+    (text || '')
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^\s*[-•*]\s*/, '').trim())
+        .filter(Boolean);
+
+export default class OptimaProductRecord extends NavigationMixin(LightningElement) {
+    @api recordId;
+
+    p;
+    loading = true;
+    errorMessage;
+    lang = 'en';
+
+    connectedCallback() {
+        this.load();
+    }
+
+    load = async () => {
+        this.loading = !this.p;
+        try {
+            this.p = await getProduct({ recordId: this.recordId });
+            this.errorMessage = undefined;
+        } catch (e) {
+            this.errorMessage = e?.body?.message || e?.message || 'Something went wrong.';
+        } finally {
+            this.loading = false;
+        }
+    };
+
+    // ---------- header ----------
+
+    get imageUrl() {
+        return this.p.imagePath ? asset(this.p.imagePath) : null;
+    }
+
+    get initials() {
+        return (this.p.name || '?').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+    }
+
+    get subtitle() {
+        return [this.p.code, this.p.family, this.p.nameEs].filter(Boolean).join(' · ');
+    }
+
+    get typeBadge() {
+        return this.p.productType === 'Savings' ? 'badge badge-info' : 'badge badge-navy';
+    }
+
+    get activeBadge() {
+        return this.p.isActive
+            ? { cls: 'badge badge-success', label: 'Active' }
+            : { cls: 'badge badge-neutral', label: 'Inactive' };
+    }
+
+    get portalBadge() {
+        return this.p.onPortal
+            ? { cls: 'badge badge-success', label: 'On website', icon: 'utility:world' }
+            : { cls: 'badge badge-neutral', label: 'Not on website', icon: 'utility:hide' };
+    }
+
+    // ---------- figures ----------
+
+    get isSavings() {
+        return this.p.productType === 'Savings';
+    }
+
+    get amountText() {
+        const { minAmount, maxAmount } = this.p;
+        if (minAmount == null && maxAmount == null) return '—';
+        if (maxAmount == null) return 'From ' + money(minAmount);
+        if (minAmount == null) return 'Up to ' + money(maxAmount);
+        return money(minAmount) + ' – ' + money(maxAmount);
+    }
+
+    get amountLabel() {
+        return this.isSavings ? 'Opening deposit' : 'Loan amount';
+    }
+
+    get termText() {
+        const { minTerm, maxTerm } = this.p;
+        if (minTerm == null && maxTerm == null) return '—';
+        if (maxTerm == null) return 'From ' + minTerm + ' months';
+        if (minTerm == null) return 'Up to ' + maxTerm + ' months';
+        return minTerm + ' – ' + maxTerm + ' months';
+    }
+
+    get termHint() {
+        const { minTerm, maxTerm } = this.p;
+        if (minTerm == null || maxTerm == null) return null;
+        const years = (m) => (m % 12 === 0 ? m / 12 + (m === 12 ? ' year' : ' years') : m + ' mo');
+        return years(minTerm) + ' to ' + years(maxTerm);
+    }
+
+    get rateText() {
+        return this.p.rate == null ? '—' : this.p.rate + '% per year';
+    }
+
+    get rateHint() {
+        return this.p.rate == null ? 'No list rate set' : 'Current list rate';
+    }
+
+    get ageText() {
+        return this.p.minAge == null ? '—' : this.p.minAge + '+ years';
+    }
+
+    // ---------- website content ----------
+
+    get isEn() {
+        return this.lang === 'en';
+    }
+
+    get isEs() {
+        return this.lang === 'es';
+    }
+
+    get enClass() {
+        return this.lang === 'en' ? 'seg seg-on' : 'seg';
+    }
+
+    get esClass() {
+        return this.lang === 'es' ? 'seg seg-on' : 'seg';
+    }
+
+    showEn() {
+        this.lang = 'en';
+    }
+
+    showEs() {
+        this.lang = 'es';
+    }
+
+    get content() {
+        const c = (this.lang === 'es' ? this.p.es : this.p.en) || {};
+        const benefits = lines(c.benefits);
+        const requirements = lines(c.requirements);
+        return {
+            name: c.name,
+            tagline: c.tagline,
+            description: c.description,
+            benefits,
+            requirements,
+            hasBenefits: benefits.length > 0,
+            hasRequirements: requirements.length > 0,
+            isEmpty: !c.tagline && !c.description && !benefits.length && !requirements.length
+        };
+    }
+
+    // ---------- documents ----------
+
+    get hasDocuments() {
+        return this.p.documents && this.p.documents.length > 0;
+    }
+
+    get requiredCount() {
+        return (this.p.documents || []).filter((d) => d.required && d.active).length;
+    }
+
+    get documentCount() {
+        return (this.p.documents || []).filter((d) => d.active).length;
+    }
+
+    get documentItems() {
+        return (this.p.documents || []).map((d, i) => ({
+            ...d,
+            index: i + 1,
+            rowClass: d.active ? 'req-row' : 'req-row req-inactive',
+            chip: !d.active
+                ? { cls: 'doc-chip chip-grey', label: 'Inactive' }
+                : d.required
+                    ? { cls: 'doc-chip chip-navy', label: 'Required' }
+                    : { cls: 'doc-chip chip-grey', label: 'Optional' },
+            hasChecks: d.checks && d.checks.length > 0
+        }));
+    }
+
+    // ---------- applications ----------
+
+    get hasApplications() {
+        return this.p.applicationCount > 0;
+    }
+
+    get statusRows() {
+        const total = this.p.applicationCount || 1;
+        return [...(this.p.statusCounts || [])]
+            .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status))
+            .map((s) => {
+                const tone = STATUS_TONE[s.status] || 'grey';
+                return {
+                    ...s,
+                    key: s.status || 'none',
+                    label: s.status || 'No status',
+                    barClass: 'bar-fill fill-' + tone,
+                    barStyle: 'width:' + Math.max(4, Math.round((s.count / total) * 100)) + '%'
+                };
+            });
+    }
+
+    get recentRows() {
+        return (this.p.recentApplications || []).map((a) => ({
+            ...a,
+            applicantName: a.applicant || '—',
+            detail: [a.amount != null ? money(a.amount) : null, a.termMonths ? a.termMonths + ' months' : null]
+                .filter(Boolean)
+                .join(' · '),
+            chipClass: 'doc-chip chip-' + (STATUS_TONE[a.status] || 'grey')
+        }));
+    }
+
+    get hasRecent() {
+        return this.p.recentApplications && this.p.recentApplications.length > 0;
+    }
+
+    // ---------- navigation and edit ----------
+
+    openRecord(event) {
+        const { id, object } = event.currentTarget.dataset;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: { recordId: id, objectApiName: object, actionName: 'view' }
+        });
+    }
+
+    async openEdit() {
+        const result = await OptimaApplicantEditModal.open({
+            size: 'medium',
+            label: 'Edit ' + this.p.name,
+            heading: 'Edit ' + this.p.name,
+            objectApiName: 'Product2',
+            recordId: this.recordId,
+            fields: EDIT_FIELDS
+        });
+        if (result === 'saved') {
+            this.dispatchEvent(new ShowToastEvent({ variant: 'success', title: 'Saved', message: this.p.name + ' was updated.' }));
+            await this.load();
+            try {
+                await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+            } catch (e) {
+                // The standard tabs refresh on their next load.
+            }
+        }
+    }
+}

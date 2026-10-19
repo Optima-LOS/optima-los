@@ -1,0 +1,200 @@
+<template>
+    <div class="rec">
+        <template lwc:if={loading}>
+            <div class="surface loading"><lightning-spinner alternative-text="Loading product" size="small"></lightning-spinner></div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="surface note note-danger">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={p}>
+            <!-- Header -->
+            <section class="surface head">
+                <div class="head-row">
+                    <div class="identity">
+                        <template lwc:if={imageUrl}>
+                            <img class="thumb" src={imageUrl} alt="" />
+                        </template>
+                        <template lwc:else>
+                            <div class="avatar" aria-hidden="true">{initials}</div>
+                        </template>
+                        <div class="titles">
+                            <p class="kicker">Product</p>
+                            <div class="title-line">
+                                <h1 class="title">{p.name}</h1>
+                                <template lwc:if={p.productType}><span class={typeBadge}>{p.productType}</span></template>
+                                <template lwc:if={p.category}><span class="badge badge-neutral">{p.category}</span></template>
+                                <span class={activeBadge.cls}>{activeBadge.label}</span>
+                                <span class={portalBadge.cls}>{portalBadge.label}</span>
+                            </div>
+                            <p class="subtitle">{subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="head-actions">
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
+                            alternative-text="Refresh" title="Refresh" onclick={load}></lightning-button-icon>
+                        <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
+                            <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
+                            <span>Edit</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Figures -->
+            <section class="surface figures">
+                <div class="figure">
+                    <span class="fig-icon fig-green"><lightning-icon icon-name="utility:moneybag" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">{amountLabel}</p>
+                        <p class="value mono">{amountText}</p>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:date_time" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">Term</p>
+                        <p class="value mono">{termText}</p>
+                        <template lwc:if={termHint}><p class="hint">{termHint}</p></template>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:percent" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">Interest rate</p>
+                        <p class="value mono">{rateText}</p>
+                        <p class="hint">{rateHint}</p>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:user" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">Minimum age</p>
+                        <p class="value mono">{ageText}</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Website content + applications -->
+            <section class="columns">
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:world" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Website content</span>
+                        </h2>
+                        <div class="segmented" role="group" aria-label="Language">
+                            <button type="button" class={enClass} onclick={showEn} aria-pressed={isEn}>English</button>
+                            <button type="button" class={esClass} onclick={showEs} aria-pressed={isEs}>Español</button>
+                        </div>
+                    </div>
+                    <template lwc:if={content.isEmpty}>
+                        <p class="hint">No website text in this language yet. Use Edit to add it.</p>
+                    </template>
+                    <template lwc:else>
+                        <div class="content">
+                            <template lwc:if={content.tagline}><p class="tagline">{content.tagline}</p></template>
+                            <template lwc:if={content.description}><p class="desc">{content.description}</p></template>
+                            <div class="lists">
+                                <template lwc:if={content.hasBenefits}>
+                                    <div>
+                                        <p class="label">Benefits</p>
+                                        <ul class="ticks">
+                                            <template for:each={content.benefits} for:item="b">
+                                                <li key={b}>{b}</li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+                                <template lwc:if={content.hasRequirements}>
+                                    <div>
+                                        <p class="label">Requirements</p>
+                                        <ul class="dots">
+                                            <template for:each={content.requirements} for:item="r">
+                                                <li key={r}>{r}</li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:description" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Applications</span>
+                        </h2>
+                        <span class="panel-meta">{p.applicationCount} total</span>
+                    </div>
+                    <template lwc:if={hasApplications}>
+                        <ul class="status-list">
+                            <template for:each={statusRows} for:item="s">
+                                <li key={s.key} class="status-row">
+                                    <span class="status-name">{s.label}</span>
+                                    <span class="bar"><span class={s.barClass} style={s.barStyle}></span></span>
+                                    <span class="status-count mono">{s.count}</span>
+                                </li>
+                            </template>
+                        </ul>
+                        <template lwc:if={hasRecent}>
+                            <p class="label spaced">Latest</p>
+                            <ul class="app-list">
+                                <template for:each={recentRows} for:item="a">
+                                    <li key={a.id}>
+                                        <button type="button" class="app-row" data-id={a.id} data-object="ApplicationForm" onclick={openRecord}>
+                                            <span class="app-main">
+                                                <span class="app-name">{a.name} · {a.applicantName}</span>
+                                                <span class="hint">{a.detail}</span>
+                                            </span>
+                                            <span class={a.chipClass}>{a.status}</span>
+                                        </button>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                    </template>
+                    <template lwc:else><p class="hint">No applications for this product yet.</p></template>
+                </div>
+            </section>
+
+            <!-- Documents -->
+            <section class="surface panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Documents applicants upload</span>
+                    </h2>
+                    <span class="panel-meta">{requiredCount} required · {documentCount} active</span>
+                </div>
+                <template lwc:if={hasDocuments}>
+                    <ul class="req-list">
+                        <template for:each={documentItems} for:item="d">
+                            <li key={d.id} class={d.rowClass}>
+                                <span class="req-num mono">{d.index}</span>
+                                <div class="req-body">
+                                    <button type="button" class="req-name" data-id={d.id} data-object="Product_Document__c" onclick={openRecord}>{d.name}</button>
+                                    <template lwc:if={d.nameEs}><span class="hint">&nbsp;· {d.nameEs}</span></template>
+                                    <div class="checks">
+                                        <template lwc:if={d.hasChecks}>
+                                            <lightning-icon icon-name="utility:check" size="xx-small" class="check-icon"></lightning-icon>
+                                            <span class="hint">Verified against</span>
+                                            <template for:each={d.checks} for:item="c">
+                                                <span key={c} class="check-chip">{c}</span>
+                                            </template>
+                                        </template>
+                                        <template lwc:else><span class="hint">Manual review only (no data checks)</span></template>
+                                    </div>
+                                </div>
+                                <span class={d.chip.cls}>{d.chip.label}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else><p class="hint">No documents set up for this product. Add them in the Related tab.</p></template>
+            </section>
+        </template>
+    </div>
+</template>
