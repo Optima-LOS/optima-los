@@ -4,6 +4,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getApplicant from '@salesforce/apex/OptimaApplicantRecordController.getApplicant';
 import revealIdentity from '@salesforce/apex/OptimaApplicantRecordController.revealIdentity';
+import OptimaApplicantEditModal from 'c/optimaApplicantEditModal';
 
 const EDIT_FIELDS = [
     'FirstName', 'LastName', 'Role', 'Email', 'Phone', 'BirthDate',
@@ -20,9 +21,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     a;
     loading = true;
     errorMessage;
-    editOpen = false;
     identity;
-    editFields = EDIT_FIELDS;
 
     connectedCallback() {
         this.load();
@@ -169,16 +168,20 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
 
     // ---------- edit ----------
 
-    openEdit() {
-        this.editOpen = true;
-    }
-
-    closeEdit() {
-        this.editOpen = false;
+    async openEdit() {
+        const result = await OptimaApplicantEditModal.open({
+            size: 'medium',
+            label: 'Edit ' + this.a.name,
+            heading: 'Edit ' + this.a.name,
+            recordId: this.recordId,
+            fields: EDIT_FIELDS
+        });
+        if (result === 'saved') {
+            await this.handleEditSuccess();
+        }
     }
 
     async handleEditSuccess() {
-        this.editOpen = false;
         this.dispatchEvent(new ShowToastEvent({ variant: 'success', title: 'Saved', message: this.a.name + ' was updated.' }));
         this.identity = undefined;
         await this.load();

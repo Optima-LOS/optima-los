@@ -179,31 +179,5 @@
                 <template lwc:else><p class="hint">No documents linked to this applicant.</p></template>
             </section>
         </template>
-
-        <!-- Edit modal -->
-        <template lwc:if={editOpen}>
-            <section role="dialog" aria-modal="true" aria-labelledby="edit-title" class="slds-modal slds-fade-in-open slds-modal_medium">
-                <div class="slds-modal__container modal modal-wide">
-                    <lightning-record-edit-form object-api-name="Applicant" record-id={recordId} onsuccess={handleEditSuccess}>
-                        <div class="modal-head">
-                            <h2 id="edit-title" class="modal-title">Edit {a.name}</h2>
-                        </div>
-                        <div class="modal-body">
-                            <lightning-messages></lightning-messages>
-                            <div class="form-grid">
-                                <template for:each={editFields} for:item="f">
-                                    <lightning-input-field key={f} field-name={f}></lightning-input-field>
-                                </template>
-                            </div>
-                        </div>
-                        <div class="modal-foot">
-                            <button type="button" class="btn btn-ghost" onclick={closeEdit}>Cancel</button>
-                            <button type="submit" class="btn btn-primary">Save</button>
-                        </div>
-                    </lightning-record-edit-form>
-                </div>
-            </section>
-            <div class="slds-backdrop slds-backdrop_open"></div>
-        </template>
     </div>
 </template>

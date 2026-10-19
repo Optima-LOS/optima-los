@@ -1,0 +1,20 @@
+<template>
+    <lightning-modal-header label={heading}></lightning-modal-header>
+    <lightning-modal-body>
+        <lightning-record-edit-form lwc:ref="form" object-api-name="Applicant" record-id={recordId}
+            onsuccess={handleSuccess} onerror={handleError}>
+            <lightning-messages></lightning-messages>
+            <div class="form-grid">
+                <template for:each={fields} for:item="f">
+                    <lightning-input-field key={f} field-name={f}></lightning-input-field>
+                </template>
+            </div>
+        </lightning-record-edit-form>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <div class="foot">
+            <button type="button" class="btn btn-ghost" onclick={cancel}>Cancel</button>
+            <button type="button" class="btn btn-primary" onclick={save} disabled={saving}>Save</button>
+        </div>
+    </lightning-modal-footer>
+</template>

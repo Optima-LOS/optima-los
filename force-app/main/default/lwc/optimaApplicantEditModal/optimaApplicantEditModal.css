@@ -1,0 +1,53 @@
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 4px;
+}
+
+.foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-ghost {
+    border: 1px solid #d9dde3;
+    background: #fff;
+    color: #0a0045;
+}
+
+.btn-ghost:hover {
+    background: #f4f5f7;
+}
+
+.btn-primary {
+    border: 1px solid #0a0045;
+    background: #0a0045;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #1b0f6b;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+@media (max-width: 640px) {
+    .form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
