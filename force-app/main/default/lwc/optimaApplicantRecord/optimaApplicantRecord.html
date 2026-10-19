@@ -50,30 +50,30 @@
                     <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
                         <p class="label">Email</p>
-                        <p class="value value-text">
-                            <template lwc:if={a.email}><lightning-formatted-email value={a.email}></lightning-formatted-email></template>
-                            <template lwc:else><span class="dash">—</span></template>
-                        </p>
+                        <template lwc:if={a.email}>
+                            <a class="value value-link" href={mailtoHref} title={a.email}>{a.email}</a>
+                        </template>
+                        <template lwc:else><p class="value dash">—</p></template>
                     </div>
                 </div>
                 <div class="figure">
                     <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:call" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
                         <p class="label">Mobile</p>
-                        <p class="value value-text">
-                            <template lwc:if={a.mobile}><lightning-formatted-phone value={a.mobile}></lightning-formatted-phone></template>
-                            <template lwc:else><span class="dash">—</span></template>
-                        </p>
+                        <template lwc:if={a.mobile}>
+                            <a class="value value-link mono" href={telHref}>{a.mobile}</a>
+                        </template>
+                        <template lwc:else><p class="value dash">—</p></template>
                     </div>
                 </div>
                 <div class="figure">
                     <span class="fig-icon fig-green"><lightning-icon icon-name="utility:moneybag" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
                         <p class="label">Monthly income</p>
-                        <p class="value">
+                        <p class="value mono">
                             <template lwc:if={hasIncome}>
                                 <lightning-formatted-number value={a.monthlyIncome} format-style="currency"
-                                    currency-code={a.currencyCode}></lightning-formatted-number>
+                                    currency-code={a.currencyCode} currency-display-as="symbol"></lightning-formatted-number>
                             </template>
                             <template lwc:else><span class="dash">—</span></template>
                         </p>
@@ -82,13 +82,19 @@
                 <div class="figure">
                     <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:identity" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Identity</p>
-                        <p class="value value-text mono">DUI {duiText}</p>
-                        <p class="hint mono">NIT {nitText}
+                        <div class="label-row">
+                            <p class="label">Identity</p>
                             <template lwc:if={canReveal}>
-                                <button type="button" class="text-link small" onclick={reveal}>{revealLabel}</button>
+                                <button type="button" class="reveal" onclick={reveal} aria-pressed={revealed}>
+                                    <lightning-icon icon-name={revealIcon} size="xx-small"></lightning-icon>
+                                    <span>{revealLabel}</span>
+                                </button>
                             </template>
-                        </p>
+                        </div>
+                        <dl class="ids mono">
+                            <dt>DUI</dt><dd>{duiText}</dd>
+                            <dt>NIT</dt><dd>{nitText}</dd>
+                        </dl>
                     </div>
                 </div>
             </section>

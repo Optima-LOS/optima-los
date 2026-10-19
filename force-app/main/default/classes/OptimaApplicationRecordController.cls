@@ -203,7 +203,7 @@ public with sharing class OptimaApplicationRecordController {
         v.manager = decision(app.Manager_Reviewed_By__r?.Name, app.Manager_Reviewed_Date__c, app.Manager_Comments__c);
         v.canOfficer = FeatureManagement.checkPermission(LoanReviewService.OFFICER_PERMISSION);
         v.canManager = FeatureManagement.checkPermission(LoanReviewService.MANAGER_PERMISSION);
-        v.currencyCode = UserInfo.getDefaultCurrency();
+        v.currencyCode = 'USD'; // El Salvador uses US dollars
 
         v.missingDocuments = new List<String>();
         v.documents = new List<DocumentItem>();

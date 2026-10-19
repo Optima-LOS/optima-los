@@ -93,7 +93,7 @@ public with sharing class OptimaApplicantRecordController {
         v.applicationName = a.ApplicationForm?.Name;
         v.applicationStatus = a.ApplicationForm?.Status__c;
         v.productName = a.ApplicationForm?.Product_Name__c;
-        v.currencyCode = UserInfo.getDefaultCurrency();
+        v.currencyCode = 'USD'; // El Salvador uses US dollars
 
         v.documents = new List<OptimaApplicationRecordController.DocumentItem>();
         for (DocumentChecklistItem doc : OptimaDocumentChecklistService.itemsForApplicant(recordId)) {

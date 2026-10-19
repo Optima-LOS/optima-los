@@ -82,6 +82,22 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
         return this.identity ? 'Hide' : 'Show';
     }
 
+    get revealed() {
+        return this.identity ? 'true' : 'false';
+    }
+
+    get revealIcon() {
+        return this.identity ? 'utility:hide' : 'utility:preview';
+    }
+
+    get mailtoHref() {
+        return 'mailto:' + this.a.email;
+    }
+
+    get telHref() {
+        return 'tel:' + String(this.a.mobile).replace(/[^+0-9]/g, '');
+    }
+
     async reveal() {
         if (this.identity) {
             this.identity = undefined;
