@@ -13,6 +13,9 @@ public with sharing class OptimaLeadRecordController {
         @AuraEnabled public String mobile;
         @AuraEnabled public String phone;
         @AuraEnabled public String company;
+        @AuraEnabled public String title;
+        @AuraEnabled public String address;
+        @AuraEnabled public String description;
         @AuraEnabled public String status;
         @AuraEnabled public String source;
         @AuraEnabled public String language;
@@ -63,7 +66,8 @@ public with sharing class OptimaLeadRecordController {
     @AuraEnabled
     public static LeadView getLead(Id recordId) {
         List<Lead> rows = [
-            SELECT Id, Name, FirstName, LastName, Email, MobilePhone, Phone, Company, Status, LeadSource,
+            SELECT Id, Name, FirstName, LastName, Email, MobilePhone, Phone, Company, Title, Description, Status, LeadSource,
+                Street, City, State, PostalCode, Country,
                 Preferred_Language__c, Product_Interest__c, DUI_Number__c, Latest_Application__c,
                 IsConverted, ConvertedAccountId, ConvertedAccount.Name, ConvertedDate,
                 OwnerId, Owner.Name, CreatedDate, LastModifiedDate
@@ -82,6 +86,15 @@ public with sharing class OptimaLeadRecordController {
         v.mobile = l.MobilePhone;
         v.phone = l.Phone;
         v.company = l.Company;
+        v.title = l.Title;
+        v.description = l.Description;
+        List<String> address = new List<String>();
+        for (String part : new List<String>{ l.Street, l.City, l.State, l.PostalCode, l.Country }) {
+            if (String.isNotBlank(part)) {
+                address.add(part.trim());
+            }
+        }
+        v.address = address.isEmpty() ? null : String.join(address, ', ');
         v.status = l.Status;
         v.source = l.LeadSource;
         v.language = l.Preferred_Language__c == 'es' ? 'Spanish' : l.Preferred_Language__c == 'en' ? 'English' : l.Preferred_Language__c;

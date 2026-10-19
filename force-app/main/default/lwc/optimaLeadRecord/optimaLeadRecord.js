@@ -14,7 +14,12 @@ const EDIT_SECTIONS = [
     {
         title: 'Prospect',
         description: 'Where the lead came from and what they are interested in.',
-        fields: ['LeadSource', 'Product_Interest__c', 'Company', 'DUI_Number__c']
+        fields: ['LeadSource', 'Product_Interest__c', 'Company', 'Title', 'DUI_Number__c', { name: 'Description', span: 2 }]
+    },
+    {
+        title: 'Address',
+        description: 'Filled in from the application; you can correct it here.',
+        fields: [{ name: 'Street', span: 2 }, 'City', 'State', 'PostalCode', 'Country']
     }
 ];
 
@@ -192,13 +197,15 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
     get facts() {
         const l = this.l;
         return [
+            { key: 'address', label: 'Address', value: l.address || '—', wide: true },
             { key: 'source', label: 'Lead source', value: l.source || '—' },
             { key: 'language', label: 'Language', value: this.language },
             { key: 'owner', label: 'Owner', value: l.ownerName || '—', id: l.ownerId, object: 'User' },
-            { key: 'company', label: 'Company', value: l.company || '—' },
+            { key: 'company', label: 'Company / business', value: l.company || '—' },
+            { key: 'title', label: 'Occupation', value: l.title || '—' },
             { key: 'created', label: 'Created', value: dateTime(l.createdDate) || '—' },
             { key: 'modified', label: 'Last updated', value: dateTime(l.lastModifiedDate) || '—' }
-        ].map((f) => ({ ...f, isLink: !!f.id }));
+        ].map((f) => ({ ...f, isLink: !!f.id, cls: f.wide ? 'fact-wide' : '' }));
     }
 
     // ---------- journey ----------

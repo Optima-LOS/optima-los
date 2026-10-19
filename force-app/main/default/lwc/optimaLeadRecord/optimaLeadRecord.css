@@ -390,7 +390,19 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 24px;
 }
-.facts-2col div:nth-child(2) { border-top: 0; }
+.facts-2col .fact-wide { grid-column: 1 / -1; }
+
+.summary {
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--o-bg);
+    font-size: 13px;
+    color: var(--o-text);
+    line-height: 1.45;
+}
 
 /* ---------- journey ---------- */
 .journey {

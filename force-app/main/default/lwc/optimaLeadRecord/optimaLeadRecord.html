@@ -145,7 +145,7 @@
                         </h2>
                         <dl class="facts facts-2col">
                             <template for:each={facts} for:item="f">
-                                <div key={f.key}>
+                                <div key={f.key} class={f.cls}>
                                     <dt>{f.label}</dt>
                                     <dd>
                                         <template lwc:if={f.isLink}>
@@ -156,6 +156,9 @@
                                 </div>
                             </template>
                         </dl>
+                        <template lwc:if={l.description}>
+                            <p class="summary"><span class="label">Summary</span>{l.description}</p>
+                        </template>
                     </div>
                 </div>
 
