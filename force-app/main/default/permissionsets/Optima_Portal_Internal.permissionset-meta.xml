@@ -14,6 +14,21 @@
     </customMetadataTypeAccesses>
     <description>Internal staff access to Optima portal applications: full access to Applicants, Application Forms and Application Documents, the Optima Lead fields, tabs and portal custom metadata.</description>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Subject__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Html_Body__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Text_Body__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Applicant.Address_Line__c</field>
         <readable>true</readable>

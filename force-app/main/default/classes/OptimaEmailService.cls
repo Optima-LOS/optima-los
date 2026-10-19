@@ -109,20 +109,41 @@ public without sharing class OptimaEmailService {
             sendAttempts++;
             return sendResultOverride;
         }
+        // The alert template must be rendered by a user who can read the verification record (a website guest
+        // cannot), so the send is handed to OptimaOtpEmailTrigger, which runs as an internal user after commit.
+        Database.SaveResult published = EventBus.publish(new Optima_OTP_Email__e(Verification_Id__c = verification.Id));
+        if (published.isSuccess()) {
+            sendAttempts++;
+            return true;
+        }
+        System.debug(LoggingLevel.ERROR, 'Optima OTP email event not published: ' + published.getErrors());
+        return send(verification.Email__c, verification.Email_Subject__c, verification.Email_Html_Body__c, verification.Email_Text_Body__c);
+    }
+
+    /** Sends the code email of one verification record with the Optima_OTP_Code email alert (from OptimaOtpEmailTrigger). */
+    public static Boolean sendOtpAlert(String verificationId) {
+        if (String.isBlank(verificationId)) {
+            return false;
+        }
         try {
             // Apex cannot call an email alert directly; the Optima_Send_OTP_Email flow runs it.
-            Flow.Interview interview = Flow.Interview.createInterview(OTP_FLOW, new Map<String, Object>{ 'recordId' => verification.Id });
+            Flow.Interview interview = Flow.Interview.createInterview(OTP_FLOW, new Map<String, Object>{ 'recordId' => verificationId });
             interview.start();
             String flowError = (String) interview.getVariableValue('errorMessage');
             if (String.isBlank(flowError)) {
-                sendAttempts++;
                 return true;
             }
             System.debug(LoggingLevel.ERROR, 'Optima OTP alert failed: ' + flowError);
         } catch (Exception e) {
             System.debug(LoggingLevel.ERROR, 'Optima OTP alert failed: ' + e.getMessage());
         }
-        return send(verification.Email__c, verification.Email_Subject__c, verification.Email_Html_Body__c, verification.Email_Text_Body__c);
+        // Fallback: send the same rendered email directly.
+        List<Optima_Email_Verification__c> rows = [
+            SELECT Email__c, Email_Subject__c, Email_Html_Body__c, Email_Text_Body__c
+            FROM Optima_Email_Verification__c WHERE Id = :verificationId WITH SYSTEM_MODE
+        ];
+        return !rows.isEmpty()
+            && send(rows[0].Email__c, rows[0].Email_Subject__c, rows[0].Email_Html_Body__c, rows[0].Email_Text_Body__c);
     }
 
     // Test hooks: a non-null override replaces the real send; sendAttempts counts every attempt.
