@@ -8,6 +8,7 @@ public class OptimaTestDataFactory {
     public static final String LOAN_CODE = 'Loan_Working_Capital';
     /** Active but not shown on the portal: must never be listed or registrable. */
     public static final String HIDDEN_CODE = 'Loan_Hidden_Test';
+    private static final Map<String, String> CATEGORY_BY_CODE = new Map<String, String>();
 
     public static List<Product2> createPortalProducts() {
         List<Product2> products = new List<Product2>{
@@ -99,6 +100,11 @@ public class OptimaTestDataFactory {
         hidden.Display_on_Portal__c = false;
         products.add(hidden);
         insert products;
+        Map<Id, String> categories = new Map<Id, String>();
+        for (Integer i = 0; i < products.size(); i++) {
+            categories.put(products[i].Id, CATEGORY_BY_CODE.get(products[i].ProductCode));
+        }
+        OptimaProductCatalog.assign(categories, new Map<Id, Decimal>{ products[1].Id => 22 });
         return products;
     }
 
@@ -116,6 +122,7 @@ public class OptimaTestDataFactory {
         String imagePath,
         Integer sortOrder
     ) {
+        CATEGORY_BY_CODE.put(code, category);
         return new Product2(
             ProductCode = code,
             Name = nameEn,
@@ -123,7 +130,6 @@ public class OptimaTestDataFactory {
             IsActive = true,
             Display_on_Portal__c = true,
             Portal_Product_Type__c = productType,
-            Portal_Category__c = category,
             Tagline__c = nameEn + ' tagline',
             Tagline_ES__c = nameEs + ' lema',
             Description = 'Description of ' + nameEn,

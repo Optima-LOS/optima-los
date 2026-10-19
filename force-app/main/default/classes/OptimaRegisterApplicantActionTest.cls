@@ -35,7 +35,7 @@ private class OptimaRegisterApplicantActionTest {
     static void setup() {
         List<Optima_Product__mdt> products = [SELECT DeveloperName FROM Optima_Product__mdt WHERE Active__c = TRUE LIMIT 1];
         Database.insert(new Product2(Name = 'Test Product', ProductCode = products[0].DeveloperName, Family = 'Optima',
-            IsActive = true, Display_on_Portal__c = true, Portal_Product_Type__c = 'Savings', Portal_Category__c = 'Personal'),
+            IsActive = true, Display_on_Portal__c = true, Portal_Product_Type__c = 'Savings'),
             AccessLevel.SYSTEM_MODE);
     }
 

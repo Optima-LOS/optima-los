@@ -13,16 +13,18 @@ public without sharing class OptimaProductAgentService {
     }
 
     public static List<Product2> products() {
-        return [
-            SELECT Id, Name, Name_ES__c, ProductCode, Portal_Product_Type__c, Portal_Category__c,
+        List<Product2> rows = [
+            SELECT Id, Name, Name_ES__c, ProductCode, Portal_Product_Type__c,
                 Tagline__c, Tagline_ES__c, Description, Description_ES__c, Benefits__c, Benefits_ES__c,
                 Requirements__c, Requirements_ES__c, Min_Amount__c, Max_Amount__c,
-                Min_Term_Months__c, Max_Term_Months__c, Min_Age__c, Interest_Rate__c
+                Min_Term_Months__c, Max_Term_Months__c, Min_Age__c
             FROM Product2
             WHERE Family = :FAMILY AND Display_on_Portal__c = TRUE AND IsActive = TRUE
             WITH SYSTEM_MODE
             ORDER BY Portal_Sort_Order__c ASC NULLS LAST, Name ASC
         ];
+        OptimaProductCatalog.load(new Map<Id, Product2>(rows).keySet());
+        return rows;
     }
 
     /** One line per product: name, type, tagline, amount and term range, starting rate. */
@@ -33,7 +35,7 @@ public without sharing class OptimaProductAgentService {
             if (String.isNotBlank(productType) && !matches(p.Portal_Product_Type__c, productType)) {
                 continue;
             }
-            if (String.isNotBlank(category) && !matches(p.Portal_Category__c, category)) {
+            if (String.isNotBlank(category) && !matches(OptimaProductCatalog.category(p.Id), category)) {
                 continue;
             }
             List<String> parts = new List<String>{ name(p, l) + ' (' + typeLabel(p, l) + ')' };
@@ -62,7 +64,7 @@ public without sharing class OptimaProductAgentService {
         addSection(out, null, pick(l, p.Tagline__c, p.Tagline_ES__c));
         addSection(out, null, pick(l, p.Description, p.Description_ES__c));
         out.add(String.join(limitsText(p, l), ' · '));
-        if (p.Interest_Rate__c != null) {
+        if (OptimaProductCatalog.rate(p.Id) != null) {
             out.add(l == 'es'
                 ? 'La tasa final depende del perfil crediticio del solicitante.'
                 : 'The final rate depends on the applicant\'s credit profile.');
@@ -112,12 +114,12 @@ public without sharing class OptimaProductAgentService {
                 + p.Min_Term_Months__c.intValue() + (l == 'es' ? ' y ' : ' and ') + p.Max_Term_Months__c.intValue()
                 + (l == 'es' ? ' meses.' : ' months.');
         }
-        if (p.Interest_Rate__c == null) {
+        if (OptimaProductCatalog.rate(p.Id) == null) {
             return l == 'es'
                 ? 'Este producto no tiene una tasa publicada. Un asesor de Optima puede darte una cotización.'
                 : 'This product has no published rate. An Optima advisor can give you a quote.';
         }
-        Decimal payment = monthlyPayment(amount, p.Interest_Rate__c, termMonths);
+        Decimal payment = monthlyPayment(amount, OptimaProductCatalog.rate(p.Id), termMonths);
         Decimal total = (payment * termMonths).setScale(2);
         if (l == 'es') {
             return 'Cuota mensual estimada para ' + name(p, l) + ': ' + money(payment) + ' por ' + termMonths + ' meses'
@@ -204,7 +206,7 @@ public without sharing class OptimaProductAgentService {
         String type = p.Portal_Product_Type__c == 'Savings'
             ? (l == 'es' ? 'ahorro' : 'savings')
             : (l == 'es' ? 'crédito' : 'loan');
-        String category = p.Portal_Category__c == 'Business'
+        String category = OptimaProductCatalog.category(p.Id) == 'Business'
             ? (l == 'es' ? 'negocios' : 'business')
             : (l == 'es' ? 'personal' : 'personal');
         return type + ', ' + category;
@@ -222,7 +224,7 @@ public without sharing class OptimaProductAgentService {
             parts.add((l == 'es' ? 'Plazos ' : 'Terms ') + p.Min_Term_Months__c.intValue() + ' – ' + p.Max_Term_Months__c.intValue()
                 + (l == 'es' ? ' meses' : ' months'));
         }
-        if (p.Interest_Rate__c != null) {
+        if (OptimaProductCatalog.rate(p.Id) != null) {
             parts.add((l == 'es' ? 'Tasa desde ' : 'Rate from ') + rate(p) + (l == 'es' ? '% anual' : '% per year'));
         }
         return parts;
@@ -240,7 +242,7 @@ public without sharing class OptimaProductAgentService {
     }
 
     private static String rate(Product2 p) {
-        return p.Interest_Rate__c.stripTrailingZeros().toPlainString();
+        return OptimaProductCatalog.rate(p.Id).stripTrailingZeros().toPlainString();
     }
 
     private static String money(Decimal value) {

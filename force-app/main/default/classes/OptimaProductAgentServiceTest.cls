@@ -5,15 +5,17 @@ private class OptimaProductAgentServiceTest {
     static void setup() {
         Product2 loan = new Product2(Name = 'Seasonal Loan', Name_ES__c = 'Crédito de temporada', ProductCode = 'Loan_Seasonal',
             Family = 'Optima', IsActive = true, Display_on_Portal__c = true, Portal_Product_Type__c = 'Loan',
-            Portal_Category__c = 'Business', Tagline__c = 'Stock up for the season', Tagline_ES__c = 'Abastece tu negocio',
+            Tagline__c = 'Stock up for the season', Tagline_ES__c = 'Abastece tu negocio',
             Description = 'Working capital for peak seasons.', Description_ES__c = 'Capital de trabajo para temporadas altas.',
             Benefits__c = 'Agile process', Requirements__c = 'Over 21 years old', Requirements_ES__c = 'Ser mayor de 21 años',
             Min_Amount__c = 300, Max_Amount__c = 10000, Min_Term_Months__c = 1, Max_Term_Months__c = 6,
-            Min_Age__c = 21, Interest_Rate__c = 30, Portal_Sort_Order__c = 1);
+            Min_Age__c = 21, Portal_Sort_Order__c = 1);
         Product2 savings = new Product2(Name = 'Electronic Savings Account', Name_ES__c = 'Cuenta de ahorro electrónico',
             ProductCode = 'Savings_Electronic', Family = 'Optima', IsActive = true, Display_on_Portal__c = true,
-            Portal_Product_Type__c = 'Savings', Portal_Category__c = 'Personal', Min_Amount__c = 5, Portal_Sort_Order__c = 2);
+            Portal_Product_Type__c = 'Savings', Min_Amount__c = 5, Portal_Sort_Order__c = 2);
         Database.insert(new List<Product2>{ loan, savings }, AccessLevel.SYSTEM_MODE);
+        OptimaProductCatalog.assign(new Map<Id, String>{ loan.Id => 'Business', savings.Id => 'Personal' },
+            new Map<Id, Decimal>{ loan.Id => 30 });
         Database.insert(new List<Product_Document__c>{
             new Product_Document__c(Name = 'ID document (front)', Product__c = loan.Id, Name_EN__c = 'ID document (front)',
                 Name_ES__c = 'Documento de identidad (frente)', Required__c = true, Active__c = true, Sort_Order__c = 1),

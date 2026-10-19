@@ -1068,15 +1068,20 @@ public without sharing class OptimaPortalService {
                 SELECT Id, ProductCode, Name, IsActive, Name_ES__c, Tagline__c, Tagline_ES__c, Description,
                     Description_ES__c, Benefits__c, Benefits_ES__c, Requirements__c, Requirements_ES__c,
                     Min_Amount__c, Max_Amount__c, Min_Term_Months__c, Max_Term_Months__c, Min_Age__c,
-                    Portal_Image_Path__c, Portal_Sort_Order__c, Portal_Product_Type__c, Portal_Category__c,
-                    Interest_Rate__c
+                    Portal_Image_Path__c, Portal_Sort_Order__c, Portal_Product_Type__c
                 FROM Product2
                 WHERE Display_on_Portal__c = TRUE AND ProductCode != NULL
                 ORDER BY Portal_Sort_Order__c ASC NULLS LAST, Name ASC
             ]) {
                 productRecordByCode.put(p.ProductCode.toLowerCase(), p);
+            }
+            // Category and rate come from the FSC product catalogue (ProductCategory, ProductListRate).
+            Map<Id, Product2> byId = new Map<Id, Product2>(productRecordByCode.values());
+            OptimaProductCatalog.load(byId.keySet());
+            for (Product2 p : productRecordByCode.values()) {
                 productCache.add(toCatalogEntry(p));
             }
+            sortCatalog(productCache);
             if (!productCache.isEmpty()) {
                 return productCache;
             }
@@ -1111,6 +1116,23 @@ public without sharing class OptimaPortalService {
         return productCache;
     }
 
+    /** Keeps the website order (Portal Sort Order, then name) after building entries from a map. */
+    private static void sortCatalog(List<Optima_Product__mdt> entries) {
+        List<String> keys = new List<String>();
+        Map<String, Optima_Product__mdt> byKey = new Map<String, Optima_Product__mdt>();
+        for (Optima_Product__mdt e : entries) {
+            String key = String.valueOf(e.Sort_Order__c == null ? 99999 : e.Sort_Order__c.intValue()).leftPad(6, '0')
+                + '|' + (e.Name_EN__c == null ? '' : e.Name_EN__c) + '|' + e.DeveloperName;
+            keys.add(key);
+            byKey.put(key, e);
+        }
+        keys.sort();
+        entries.clear();
+        for (String key : keys) {
+            entries.add(byKey.get(key));
+        }
+    }
+
     /** Maps a Product record into the catalogue shape used across the portal. */
     private static Optima_Product__mdt toCatalogEntry(Product2 p) {
         Map<String, Object> fields = new Map<String, Object>{
@@ -1118,7 +1140,7 @@ public without sharing class OptimaPortalService {
             'MasterLabel' => p.Name,
             'Active__c' => p.IsActive,
             'Product_Type__c' => p.Portal_Product_Type__c,
-            'Category__c' => p.Portal_Category__c,
+            'Category__c' => OptimaProductCatalog.category(p.Id),
             'Name_EN__c' => p.Name,
             'Name_ES__c' => p.Name_ES__c,
             'Tagline_EN__c' => p.Tagline__c,
@@ -1297,7 +1319,7 @@ public without sharing class OptimaPortalService {
         dto.minAge = toInteger(product.Min_Age__c);
         dto.imagePath = product.Image_Path__c;
         dto.sortOrder = toInteger(product.Sort_Order__c);
-        dto.interestRate = productRecord(product.DeveloperName)?.Interest_Rate__c;
+        dto.interestRate = OptimaProductCatalog.rate(productRecord(product.DeveloperName)?.Id);
         return dto;
     }
 
