@@ -9,6 +9,15 @@
         <type>Flexipage</type>
         <pageOrSobjectType>ApplicationForm</pageOrSobjectType>
     </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima applicant page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Applicant_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Applicant</pageOrSobjectType>
+    </actionOverrides>
     <brand>
         <headerColor>#0A0045</headerColor>
         <logo>optimalogo</logo>
