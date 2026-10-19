@@ -73,7 +73,7 @@
                                             <span class="option-name">{option.name}</span>
                                             <span class="option-meta">{option.amountLabel}</span>
                                         </span>
-                                        <span class="radio" aria-hidden="true"></span>
+                                        <span class="radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"></path></svg></span>
                                     </button>
                                 </template>
                             </div>
@@ -124,9 +124,9 @@
 
                     <aside class="aside">
                         <template lwc:if={selectedView}>
-                            <div class="o-card selected">
+                            <div class="o-card summary">
                                 <img src={selectedView.image} alt={selectedView.name} />
-                                <div class="selected-body">
+                                <div class="summary-body">
                                     <span class="option-type">{selectedView.typeLabel}</span>
                                     <h2 class="o-h3">{selectedView.name}</h2>
                                     <p>{selectedView.tagline}</p>

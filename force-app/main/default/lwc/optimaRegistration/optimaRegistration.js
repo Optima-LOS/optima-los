@@ -115,7 +115,7 @@ export default class OptimaRegistration extends LightningElement {
             return {
                 ...view,
                 pressed: selected ? 'true' : 'false',
-                cssClass: selected ? 'option selected' : 'option'
+                cssClass: selected ? 'option is-selected' : 'option'
             };
         });
     }
