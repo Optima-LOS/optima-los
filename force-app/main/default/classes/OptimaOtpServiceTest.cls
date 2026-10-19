@@ -5,6 +5,11 @@
  */
 @IsTest
 private class OptimaOtpServiceTest {
+
+    @TestSetup
+    static void createCatalog() {
+        OptimaTestDataFactory.createCatalog();
+    }
     private static final String EMAIL = 'otp.user@example.com';
     private static final String OTP_SETTINGS =
         '{"OTP_Enabled__c": true, "OTP_Length__c": 6, "OTP_Validity_Minutes__c": 10, "OTP_Max_Attempts__c": 3, ' +

@@ -29,7 +29,6 @@ public without sharing class OptimaPortalService {
         'Rejected' => 'Rejected'
     };
     private static final String TYPE_LOAN = 'Loan';
-    private static final String REQUIREMENT_ALL = 'All';
     private static final String STEP_PERSONAL = 'personal';
     private static final String STEP_DOCUMENTS = 'documents';
     private static final String STEP_REVIEW = 'review';
@@ -61,7 +60,6 @@ public without sharing class OptimaPortalService {
     private static Optima_Portal_Setting__mdt settingsCache;
     private static List<Optima_Product__mdt> productCache;
     private static Map<String, Product2> productRecordByCode;
-    private static List<Optima_Document_Requirement__mdt> requirementCache;
 
     // ------------------------------------------------------------------ catalogue
 
@@ -766,7 +764,7 @@ public without sharing class OptimaPortalService {
         }
     }
 
-    /** Document requirement for a product: from Product Documents, or the original metadata as a fallback. */
+    /** Document requirement for a product, from its active Product Documents. */
     public class DocTemplate {
         public String code;
         public String nameEn;
@@ -830,29 +828,6 @@ public without sharing class OptimaPortalService {
             t.required = pd.Required__c;
             t.sortOrder = pd.Sort_Order__c;
             t.productDocumentId = pd.Id;
-            templates.add(t);
-        }
-        if (!templates.isEmpty()) {
-            return templates;
-        }
-        // Fallback: the original metadata rules (type or product code match).
-        for (Optima_Document_Requirement__mdt requirement : allRequirements()) {
-            Boolean typeMatches =
-                requirement.Product_Type__c == REQUIREMENT_ALL ||
-                requirement.Product_Type__c == product.Product_Type__c;
-            Boolean codeMatches =
-                String.isBlank(requirement.Product_Code__c) || requirement.Product_Code__c == product.DeveloperName;
-            if (!requirement.Active__c || !typeMatches || !codeMatches) {
-                continue;
-            }
-            DocTemplate t = new DocTemplate();
-            t.code = requirement.DeveloperName;
-            t.nameEn = firstNonBlank(requirement.Name_EN__c, requirement.DeveloperName);
-            t.nameEs = firstNonBlank(requirement.Name_ES__c, t.nameEn);
-            t.helpEn = requirement.Help_EN__c;
-            t.helpEs = requirement.Help_ES__c;
-            t.required = requirement.Required__c;
-            t.sortOrder = requirement.Sort_Order__c;
             templates.add(t);
         }
         return templates;
@@ -1057,8 +1032,7 @@ public without sharing class OptimaPortalService {
 
     /**
      * Website catalogue from Product records marked Display on Portal, mapped into the
-     * Optima_Product__mdt shape the rest of the portal uses. Falls back to the original metadata
-     * catalogue when no portal products exist (e.g. tests that do not create products).
+     * Optima_Product__mdt shape the rest of the portal uses (the metadata type is only an in-memory shape).
      */
     private static List<Optima_Product__mdt> allProducts() {
         if (productCache == null) {
@@ -1082,36 +1056,6 @@ public without sharing class OptimaPortalService {
                 productCache.add(toCatalogEntry(p));
             }
             sortCatalog(productCache);
-            if (!productCache.isEmpty()) {
-                return productCache;
-            }
-            // SOQL (not getAll) so the long text fields are not truncated to 255 characters.
-            productCache = [
-                SELECT
-                    DeveloperName,
-                    Product_Type__c,
-                    Category__c,
-                    Name_EN__c,
-                    Name_ES__c,
-                    Tagline_EN__c,
-                    Tagline_ES__c,
-                    Description_EN__c,
-                    Description_ES__c,
-                    Features_EN__c,
-                    Features_ES__c,
-                    Requirements_EN__c,
-                    Requirements_ES__c,
-                    Min_Amount__c,
-                    Max_Amount__c,
-                    Min_Term_Months__c,
-                    Max_Term_Months__c,
-                    Min_Age__c,
-                    Image_Path__c,
-                    Sort_Order__c,
-                    Active__c
-                FROM Optima_Product__mdt
-                ORDER BY Sort_Order__c
-            ];
         }
         return productCache;
     }
@@ -1182,26 +1126,6 @@ public without sharing class OptimaPortalService {
         return null;
     }
 
-    private static List<Optima_Document_Requirement__mdt> allRequirements() {
-        if (requirementCache == null) {
-            requirementCache = [
-                SELECT
-                    DeveloperName,
-                    Product_Type__c,
-                    Product_Code__c,
-                    Name_EN__c,
-                    Name_ES__c,
-                    Help_EN__c,
-                    Help_ES__c,
-                    Required__c,
-                    Sort_Order__c,
-                    Active__c
-                FROM Optima_Document_Requirement__mdt
-                ORDER BY Sort_Order__c
-            ];
-        }
-        return requirementCache;
-    }
 
     private static ApplicationForm loadForm(Id formId) {
         return [

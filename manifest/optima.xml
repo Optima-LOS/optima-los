@@ -141,23 +141,11 @@
         <name>CustomField</name>
     </types>
     <types>
-        <members>Optima_Document_Requirement.Business_Evidence</members>
-        <members>Optima_Document_Requirement.DUI_Back</members>
-        <members>Optima_Document_Requirement.DUI_Front</members>
-        <members>Optima_Document_Requirement.Proof_of_Address</members>
-        <members>Optima_Document_Requirement.Proof_of_Income</members>
-        <members>Optima_Document_Requirement.Property_Proof</members>
         <members>Optima_Portal_Setting.Default</members>
-        <members>Optima_Product.Loan_Asset_Acquisition</members>
-        <members>Optima_Product.Loan_Home_Improvement</members>
-        <members>Optima_Product.Loan_Seasonal</members>
-        <members>Optima_Product.Loan_Working_Capital</members>
-        <members>Optima_Product.Savings_Electronic</members>
         <name>CustomMetadata</name>
     </types>
     <types>
         <members>Applicant__c</members>
-        <members>Application_Document__c</members>
         <members>Application_Form__c</members>
         <members>Application_Review__c</members>
         <members>Document_Verification_Rule__c</members>
@@ -180,7 +168,6 @@
     </types>
     <types>
         <members>Applicant__c</members>
-        <members>Application_Document__c</members>
         <members>Application_Form__c</members>
         <members>Optima_Email_Verification__c</members>
         <name>CustomTab</name>

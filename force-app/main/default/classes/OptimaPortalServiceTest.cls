@@ -3,6 +3,11 @@
  */
 @IsTest
 private class OptimaPortalServiceTest {
+
+    @TestSetup
+    static void createCatalog() {
+        OptimaTestDataFactory.createCatalog();
+    }
     private static Optima_Portal_Setting__mdt settings(String jsonBody) {
         return (Optima_Portal_Setting__mdt) JSON.deserialize(jsonBody, Optima_Portal_Setting__mdt.class);
     }

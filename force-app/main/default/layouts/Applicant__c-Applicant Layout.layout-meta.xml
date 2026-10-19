@@ -189,17 +189,6 @@
         <relatedList>Application_Form__c.Primary_Applicant__c</relatedList>
     </relatedLists>
     <relatedLists>
-        <fields>NAME</fields>
-        <fields>Sort_Order__c</fields>
-        <fields>Application_Form__c</fields>
-        <fields>Required__c</fields>
-        <fields>Status__c</fields>
-        <fields>Uploaded_Date__c</fields>
-        <relatedList>Application_Document__c.Applicant__c</relatedList>
-        <sortField>Sort_Order__c</sortField>
-        <sortOrder>Asc</sortOrder>
-    </relatedLists>
-    <relatedLists>
         <relatedList>RelatedFileList</relatedList>
     </relatedLists>
     <relatedLists>

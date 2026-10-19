@@ -110,7 +110,6 @@
     </types>
     <types>
         <members>Applicant__c</members>
-        <members>Application_Document__c</members>
         <members>Application_Form__c</members>
         <members>Optima_Email_Verification__c</members>
         <name>CustomTab</name>

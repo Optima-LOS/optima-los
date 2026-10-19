@@ -1,7 +1,6 @@
 /**
- * End-to-end tests of the guest journey through OptimaPortalController. Relies on the deployed
- * Optima_Product__mdt / Optima_Document_Requirement__mdt records (CMDT is visible to tests
- * without SeeAllData); amounts and terms are derived from those records rather than hard-coded.
+ * End-to-end tests of the guest journey through OptimaPortalController. The catalogue (products and
+ * their documents) comes from OptimaTestDataFactory; amounts and terms are derived from it.
  */
 @IsTest
 private class OptimaPortalControllerTest {
@@ -18,20 +17,24 @@ private class OptimaPortalControllerTest {
 
     // ------------------------------------------------------------------ helpers
 
+    @TestSetup
+    static void createCatalog() {
+        OptimaTestDataFactory.createCatalog();
+    }
+
     private static Optima_Product__mdt productRecord(String code) {
-        return [
-            SELECT
-                DeveloperName,
-                Product_Type__c,
-                Name_EN__c,
-                Min_Amount__c,
-                Max_Amount__c,
-                Min_Term_Months__c,
-                Max_Term_Months__c,
-                Min_Age__c
-            FROM Optima_Product__mdt
-            WHERE DeveloperName = :code
+        Product2 p = [
+            SELECT ProductCode, Portal_Product_Type__c, Name, Min_Amount__c, Max_Amount__c, Min_Term_Months__c,
+                Max_Term_Months__c, Min_Age__c
+            FROM Product2
+            WHERE ProductCode = :code
         ];
+        return (Optima_Product__mdt) JSON.deserialize(JSON.serialize(new Map<String, Object>{
+            'DeveloperName' => p.ProductCode, 'Product_Type__c' => p.Portal_Product_Type__c, 'Name_EN__c' => p.Name,
+            'Min_Amount__c' => p.Min_Amount__c, 'Max_Amount__c' => p.Max_Amount__c,
+            'Min_Term_Months__c' => p.Min_Term_Months__c, 'Max_Term_Months__c' => p.Max_Term_Months__c,
+            'Min_Age__c' => p.Min_Age__c
+        }), Optima_Product__mdt.class);
     }
 
     private static Map<String, Object> payload(String productCode, String email) {
@@ -189,7 +192,7 @@ private class OptimaPortalControllerTest {
 
     @IsTest
     static void getProductsReturnsActiveCatalogueInOrder() {
-        List<Optima_Product__mdt> active = [SELECT DeveloperName FROM Optima_Product__mdt WHERE Active__c = TRUE];
+        List<Product2> active = [SELECT Id FROM Product2 WHERE IsActive = TRUE AND Display_on_Portal__c = TRUE];
 
         Test.startTest();
         List<OptimaPortalModels.ProductDTO> products = OptimaPortalController.getProducts();
@@ -295,15 +298,10 @@ private class OptimaPortalControllerTest {
         Assert.isFalse(applicant.Personal_Info_Completed__c);
 
         Set<String> expectedCodes = new Set<String>();
-        for (Optima_Document_Requirement__mdt requirement : [
-            SELECT DeveloperName, Product_Type__c, Product_Code__c, Active__c
-            FROM Optima_Document_Requirement__mdt
+        for (Product_Document__c pd : [
+            SELECT Document_Code__c FROM Product_Document__c WHERE Product__r.ProductCode = :LOAN_CODE AND Active__c = TRUE
         ]) {
-            Boolean typeMatches = requirement.Product_Type__c == 'All' || requirement.Product_Type__c == 'Loan';
-            Boolean codeMatches = String.isBlank(requirement.Product_Code__c) || requirement.Product_Code__c == LOAN_CODE;
-            if (requirement.Active__c && typeMatches && codeMatches) {
-                expectedCodes.add(requirement.DeveloperName);
-            }
+            expectedCodes.add(pd.Document_Code__c);
         }
         Set<String> actualCodes = new Set<String>();
         for (DocumentChecklistItem doc : [
@@ -315,7 +313,7 @@ private class OptimaPortalControllerTest {
             Assert.areEqual('New', doc.Status);
             Assert.areEqual(form.Primary_Applicant__c, doc.Application_Applicant__c);
         }
-        Assert.areEqual(expectedCodes, actualCodes, 'Checklist follows the requirement metadata');
+        Assert.areEqual(expectedCodes, actualCodes, 'Checklist follows the product documents');
     }
 
     @IsTest

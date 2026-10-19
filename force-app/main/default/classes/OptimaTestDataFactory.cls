@@ -52,6 +52,38 @@ public class OptimaTestDataFactory {
 
     private static final Map<String, String> CATEGORY_BY_CODE = new Map<String, String>();
 
+    /** Website catalogue for tests: products (with categories and a rate) and the documents each needs. */
+    public static List<Product2> createCatalog() {
+        List<Product2> products = createPortalProducts();
+        createProductDocuments(products);
+        return products;
+    }
+
+    /** DUI front/back and proof of address for every product; income and business evidence for loans; property proof for home improvement. */
+    public static List<Product_Document__c> createProductDocuments(List<Product2> products) {
+        List<Product_Document__c> docs = new List<Product_Document__c>();
+        for (Product2 p : products) {
+            docs.add(document(p, 'DUI_Front', 'ID document (front)', true, 10));
+            docs.add(document(p, 'DUI_Back', 'ID document (back)', true, 20));
+            docs.add(document(p, 'Proof_of_Address', 'Proof of address', false, 30));
+            if (p.Portal_Product_Type__c == 'Loan') {
+                docs.add(document(p, 'Proof_of_Income', 'Proof of income', true, 40));
+                docs.add(document(p, 'Business_Evidence', 'Business evidence', true, 50));
+            }
+            if (p.ProductCode == 'Loan_Home_Improvement') {
+                docs.add(document(p, 'Property_Proof', 'Proof of home ownership', true, 60));
+            }
+        }
+        insert docs;
+        return docs;
+    }
+
+    private static Product_Document__c document(Product2 p, String code, String name, Boolean required, Integer sortOrder) {
+        return new Product_Document__c(Name = name, Product__c = p.Id, Document_Code__c = code, Name_EN__c = name,
+            Name_ES__c = name + ' (ES)', Help_EN__c = 'Upload your ' + name.toLowerCase(), Required__c = required,
+            Active__c = true, Sort_Order__c = sortOrder);
+    }
+
     public static List<Product2> createPortalProducts() {
         List<Product2> products = new List<Product2>{
             product(
