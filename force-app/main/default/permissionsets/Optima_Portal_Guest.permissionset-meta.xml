@@ -5,6 +5,30 @@
         <enabled>true</enabled>
     </classAccesses>
     <description>Assign to the Optima portal site guest user. Grants Apex class access only; all data access goes through OptimaPortalController (without sharing).</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Subject__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Html_Body__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Optima_Email_Verification__c.Email_Text_Body__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Optima Portal Guest</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Optima_Email_Verification__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
 </PermissionSet>

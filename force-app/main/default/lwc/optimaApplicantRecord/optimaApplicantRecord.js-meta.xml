@@ -11,7 +11,6 @@
         <targetConfig targets="lightning__RecordPage">
             <objects>
                 <object>Applicant</object>
-                <object>Applicant__c</object>
             </objects>
         </targetConfig>
     </targetConfigs>

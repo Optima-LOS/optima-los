@@ -57,6 +57,7 @@
             <targetReference>Send_Code_Email</targetReference>
         </connector>
     </start>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <status>Active</status>
     <variables>
         <name>errorMessage</name>
