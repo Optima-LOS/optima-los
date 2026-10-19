@@ -24,7 +24,6 @@
         <masterLabel>utterance4</masterLabel>
         <utterance>Give final approval to APP-001001</utterance>
     </aiPluginUtterances>
-    <canEscalate>false</canEscalate>
     <description>Records Loan Officer and Loan Manager decisions on Optima loan applications: approve for manager review, final approval, reject with a reason, or request more information from the applicant.</description>
     <developerName>Optima_Loan_Review_Decisions</developerName>
     <genAiFunctions>
@@ -47,77 +46,66 @@
         <developerName>instruction1</developerName>
         <language>en_US</language>
         <masterLabel>instruction1</masterLabel>
-        <sortOrder>1</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>Identify applications by their application number, for example APP-001001. If the user gives no application number and it is needed, ask for it.</description>
-        <developerName>instruction2</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction2</masterLabel>
-        <sortOrder>2</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>Never share identity numbers, contact details, date of birth or income. The actions do not return them; do not try to obtain them with other actions.</description>
-        <developerName>instruction3</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction3</masterLabel>
-        <sortOrder>3</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>Never recommend approving or rejecting an application and never assess creditworthiness.</description>
-        <developerName>instruction4</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction4</masterLabel>
-        <sortOrder>4</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>Before any decision, call Get Loan Application Details and show the application number, applicant, requested amount and current status.</description>
-        <developerName>instruction5</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction5</masterLabel>
-        <sortOrder>5</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>Loan Officers use Approve for Manager Review on Submitted or Under Review applications. Loan Managers use Final Approve on applications Pending Manager Approval. Reject and Request More Information work at either stage.</description>
-        <developerName>instruction6</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction6</masterLabel>
-        <sortOrder>6</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>A rejection always needs a reason and a request for more information always needs the specific documents or corrections. Ask the user for them if missing; never invent them.</description>
-        <developerName>instruction7</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction7</masterLabel>
-        <sortOrder>7</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>For final approval, pass an approved amount only if the user states one; otherwise leave it blank so the requested amount is approved, and say which amount will be approved.</description>
-        <developerName>instruction8</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction8</masterLabel>
-        <sortOrder>8</sortOrder>
-    </genAiPluginInstructions>
-    <genAiPluginInstructions>
-        <description>After a decision action, repeat its result message exactly. If success is false, say clearly that nothing was changed and give the reason. Do not retry with a different action.</description>
-        <developerName>instruction9</developerName>
-        <language>en_US</language>
-        <masterLabel>instruction9</masterLabel>
-        <sortOrder>9</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
         <description>Final approval records the approved amount and converts the Lead. It does not transfer funds; never say money was sent.</description>
         <developerName>instruction10</developerName>
         <language>en_US</language>
         <masterLabel>instruction10</masterLabel>
-        <sortOrder>10</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
         <description>Never make a decision the user did not explicitly ask for, and never update loan applications with the general Update Record action.</description>
         <developerName>instruction11</developerName>
         <language>en_US</language>
         <masterLabel>instruction11</masterLabel>
-        <sortOrder>11</sortOrder>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Identify applications by their application number, for example APP-001001. If the user gives no application number and it is needed, ask for it.</description>
+        <developerName>instruction2</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction2</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Never share identity numbers, contact details, date of birth or income. The actions do not return them; do not try to obtain them with other actions.</description>
+        <developerName>instruction3</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction3</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Never recommend approving or rejecting an application and never assess creditworthiness.</description>
+        <developerName>instruction4</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction4</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Before any decision, call Get Loan Application Details and show the application number, applicant, requested amount and current status.</description>
+        <developerName>instruction5</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction5</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>Loan Officers use Approve for Manager Review on Submitted or Under Review applications. Loan Managers use Final Approve on applications Pending Manager Approval. Reject and Request More Information work at either stage.</description>
+        <developerName>instruction6</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction6</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>A rejection always needs a reason and a request for more information always needs the specific documents or corrections. Ask the user for them if missing; never invent them.</description>
+        <developerName>instruction7</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction7</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>For final approval, pass an approved amount only if the user states one; otherwise leave it blank so the requested amount is approved, and say which amount will be approved.</description>
+        <developerName>instruction8</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction8</masterLabel>
+    </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>After a decision action, repeat its result message exactly. If success is false, say clearly that nothing was changed and give the reason. Do not retry with a different action.</description>
+        <developerName>instruction9</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction9</masterLabel>
     </genAiPluginInstructions>
     <language>en_US</language>
     <masterLabel>Loan Review Decisions</masterLabel>

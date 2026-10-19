@@ -1,40 +1,36 @@
 {
-    "required": [
-        "productName",
-        "amount",
-        "termMonths"
-    ],
-    "unevaluatedProperties": false,
-    "properties": {
-        "productName": {
-            "title": "productName",
-            "description": "Loan name in English or Spanish.",
-            "lightning:type": "lightning__textType",
-            "lightning:isPII": false,
-            "copilotAction:isUserInput": true
-        },
-        "amount": {
-            "title": "amount",
-            "description": "Loan amount in USD.",
-            "lightning:type": "lightning__numberType",
-            "lightning:isPII": false,
-            "copilotAction:isUserInput": true
-        },
-        "termMonths": {
-            "title": "termMonths",
-            "description": "Loan term in months.",
-            "lightning:type": "lightning__integerType",
-            "lightning:isPII": false,
-            "copilotAction:isUserInput": true
-        },
-        "language": {
-            "title": "language",
-            "description": "en for English, es for Spanish. Use the language the customer is writing in.",
-            "lightning:type": "lightning__textType",
-            "lightning:isPII": false,
-            "copilotAction:isUserInput": true
-        }
+  "required" : [ "productName", "amount", "termMonths" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "productName" : {
+      "title" : "productName",
+      "description" : "Loan name in English or Spanish.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
     },
-    "lightning:type": "lightning__objectType",
-    "lightning:textIndexed": true
+    "amount" : {
+      "title" : "amount",
+      "description" : "Loan amount in USD.",
+      "lightning:type" : "lightning__numberType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "termMonths" : {
+      "title" : "termMonths",
+      "description" : "Loan term in months.",
+      "lightning:type" : "lightning__integerType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer is writing in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Display_on_Portal__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When checked (and the product is Active) the product is shown on the Optima guest portal.</description>
+    <inlineHelpText>Show this product on the customer portal (home page, product details and registration).</inlineHelpText>
+    <label>Display on Portal</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

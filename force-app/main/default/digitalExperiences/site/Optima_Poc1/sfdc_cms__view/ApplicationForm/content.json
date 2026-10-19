@@ -1,0 +1,181 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "ApplicationForm",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : {
+              "margin" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              },
+              "padding" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              }
+            },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"1bd7a03e-f895-4c2d-af8d-7c495acf2c1b\",\"columns\":[{\"UUID\":\"fea4f808-70ae-4ff7-85e6-0ee63e438a6e\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "hideApplyButton" : false,
+                "homePath" : "/",
+                "productsPath" : "/#products",
+                "registerPath" : "/register",
+                "resumePath" : "/resume"
+              },
+              "definition" : "c:optimaHeader",
+              "id" : "37c1a284-01e8-4b91-8305-fbbb978d1845",
+              "type" : "component"
+            } ],
+            "id" : "fea4f808-70ae-4ff7-85e6-0ee63e438a6e",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "1bd7a03e-f895-4c2d-af8d-7c495acf2c1b",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : {
+              "margin" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              },
+              "padding" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              }
+            },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"fd2bf58a-de83-45c5-9b67-d8d8cf844c00\",\"columns\":[{\"UUID\":\"2bcf7676-854f-4e89-b068-c72aba86c12b\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "homePath" : "/",
+                "resumePath" : "/resume"
+              },
+              "definition" : "c:optimaApplicationForm",
+              "id" : "afb42dd0-a86e-4d7f-b7c0-e2df6dc1d9e1",
+              "type" : "component"
+            } ],
+            "id" : "2bcf7676-854f-4e89-b068-c72aba86c12b",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "fd2bf58a-de83-45c5-9b67-d8d8cf844c00",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : {
+              "margin" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              },
+              "padding" : {
+                "bottom" : "0px",
+                "left" : "0px",
+                "right" : "0px",
+                "top" : "0px"
+              }
+            },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"6ac047ee-9337-4bf1-87d4-88e6ac2890c2\",\"columns\":[{\"UUID\":\"845c1522-c27f-4fd6-bc0d-b67716815c8f\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "homePath" : "/",
+                "productsPath" : "/#products",
+                "registerPath" : "/register",
+                "resumePath" : "/resume"
+              },
+              "definition" : "c:optimaFooter",
+              "id" : "201ae3f9-247e-4d69-9931-69c1850490a2",
+              "type" : "component"
+            } ],
+            "id" : "845c1522-c27f-4fd6-bc0d-b67716815c8f",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "6ac047ee-9337-4bf1-87d4-88e6ac2890c2",
+          "type" : "component"
+        } ],
+        "id" : "b25d1289-0f02-4ec2-9930-4c3b10e22963",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "ApplicationForm",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "16a21d3d-3e35-43d7-9320-7493780085f7",
+          "type" : "component"
+        } ],
+        "id" : "7210e1d0-34a7-4989-acab-a38cfa5f6774",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "8da4c528-3841-4766-9b19-f7f4876b93b9",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-applicationform"
+  },
+  "urlName" : "applicationform"
+}

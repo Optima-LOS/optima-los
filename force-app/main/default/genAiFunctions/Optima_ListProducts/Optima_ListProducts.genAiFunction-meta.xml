@@ -4,7 +4,5 @@
     <invocationTarget>OptimaListProductsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>List Optima Products</masterLabel>
-    <progressIndicatorMessage>Looking up Optima products</progressIndicatorMessage>
 </GenAiFunction>

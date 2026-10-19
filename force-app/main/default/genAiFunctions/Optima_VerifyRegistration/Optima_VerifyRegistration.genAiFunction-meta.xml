@@ -4,7 +4,5 @@
     <invocationTarget>OptimaVerifyRegistrationAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Verify Optima Registration Code</masterLabel>
-    <progressIndicatorMessage>Checking your code</progressIndicatorMessage>
 </GenAiFunction>

@@ -5,5 +5,6 @@
     <description>Inactive checks are not shown to reviewers.</description>
     <label>Active</label>
     <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

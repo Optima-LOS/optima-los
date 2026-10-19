@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Document_Code__c</fullName>
     <description>Document type code, e.g. DUI_Front.</description>
+    <externalId>false</externalId>
     <label>Document Code</label>
     <length>80</length>
     <required>false</required>

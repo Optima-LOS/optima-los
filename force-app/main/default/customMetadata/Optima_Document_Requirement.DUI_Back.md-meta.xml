@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>ID Document Back</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Help_EN__c</field>
+        <value xsi:type="xsd:string">Clear photo of the back of your ID card (or the photo page of your passport)</value>
+    </values>
+    <values>
+        <field>Help_ES__c</field>
+        <value xsi:type="xsd:string">Foto clara del reverso de tu documento de identidad (o la página de datos de tu pasaporte)</value>
+    </values>
+    <values>
+        <field>Name_EN__c</field>
+        <value xsi:type="xsd:string">ID document (back)</value>
+    </values>
+    <values>
+        <field>Name_ES__c</field>
+        <value xsi:type="xsd:string">Documento de identidad (reverso)</value>
+    </values>
+    <values>
+        <field>Product_Code__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Product_Type__c</field>
+        <value xsi:type="xsd:string">All</value>
+    </values>
+    <values>
+        <field>Required__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">20.0</value>
+    </values>
+</CustomMetadata>

@@ -4,7 +4,5 @@
     <invocationTarget>GetReviewNextStepsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Get Loan Review Next Steps</masterLabel>
-    <progressIndicatorMessage>Checking next steps</progressIndicatorMessage>
 </GenAiFunction>

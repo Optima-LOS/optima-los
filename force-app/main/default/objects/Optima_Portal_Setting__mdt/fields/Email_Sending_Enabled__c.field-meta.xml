@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Sending_Enabled__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Master switch for portal emails (OTP code, application link, confirmation). Unchecked = emails are not sent (treated as sent) to save the daily email limit while testing.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Uncheck to stop the portal sending emails (e.g. while testing in a trial org with a 15/day limit).</inlineHelpText>
+    <label>Email Sending Enabled</label>
+    <type>Checkbox</type>
+</CustomField>

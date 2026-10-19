@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Asset Acquisition Loan</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">Business</value>
+    </values>
+    <values>
+        <field>Description_EN__c</field>
+        <value xsi:type="xsd:string">Finance the equipment, furniture or vehicle your business needs to keep growing.</value>
+    </values>
+    <values>
+        <field>Description_ES__c</field>
+        <value xsi:type="xsd:string">Financia el equipo, mobiliario o vehículo que tu negocio necesita para seguir creciendo.</value>
+    </values>
+    <values>
+        <field>Features_EN__c</field>
+        <value xsi:type="xsd:string">Purchase equipment and furniture for your business
+Acquire a new or used vehicle for productive use
+Amounts from $500 to $25,000
+Terms from 12 to 84 months</value>
+    </values>
+    <values>
+        <field>Features_ES__c</field>
+        <value xsi:type="xsd:string">Compra de equipo y mobiliario para tu negocio
+Adquisición de vehículo nuevo o usado para uso productivo
+Montos desde $500 hasta $25,000
+Plazos de 12 a 84 meses</value>
+    </values>
+    <values>
+        <field>Image_Path__c</field>
+        <value xsi:type="xsd:string">img/c_negocios_activos.jpg</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:type="xsd:double">25000.0</value>
+    </values>
+    <values>
+        <field>Max_Term_Months__c</field>
+        <value xsi:type="xsd:double">84.0</value>
+    </values>
+    <values>
+        <field>Min_Age__c</field>
+        <value xsi:type="xsd:double">21.0</value>
+    </values>
+    <values>
+        <field>Min_Amount__c</field>
+        <value xsi:type="xsd:double">500.0</value>
+    </values>
+    <values>
+        <field>Min_Term_Months__c</field>
+        <value xsi:type="xsd:double">12.0</value>
+    </values>
+    <values>
+        <field>Name_EN__c</field>
+        <value xsi:type="xsd:string">Asset Acquisition Loan</value>
+    </values>
+    <values>
+        <field>Name_ES__c</field>
+        <value xsi:type="xsd:string">Crédito para adquisición de activos</value>
+    </values>
+    <values>
+        <field>Product_Type__c</field>
+        <value xsi:type="xsd:string">Loan</value>
+    </values>
+    <values>
+        <field>Requirements_EN__c</field>
+        <value xsi:type="xsd:string">Salvadoran citizen or permanent resident
+Over 21 years old
+Good credit record
+At least 3 years of business experience</value>
+    </values>
+    <values>
+        <field>Requirements_ES__c</field>
+        <value xsi:type="xsd:string">Ser salvadoreño o residente permanente
+Ser mayor de 21 años
+Buen récord crediticio
+Experiencia mínima de 3 años en el negocio</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>Tagline_EN__c</field>
+        <value xsi:type="xsd:string">Get the assets you need right away!</value>
+    </values>
+    <values>
+        <field>Tagline_ES__c</field>
+        <value xsi:type="xsd:string">¡Cuenta con tus activos de inmediato!</value>
+    </values>
+</CustomMetadata>

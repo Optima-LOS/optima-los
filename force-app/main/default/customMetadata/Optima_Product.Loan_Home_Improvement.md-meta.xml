@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Home Improvement Loan</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">Personal</value>
+    </values>
+    <values>
+        <field>Description_EN__c</field>
+        <value xsi:type="xsd:string">Remodel, extend or improve your home or business premises, or transfer your debt, with an agile process.</value>
+    </values>
+    <values>
+        <field>Description_ES__c</field>
+        <value xsi:type="xsd:string">Remodela, amplía o mejora tu vivienda o local de negocio, o traslada tu deuda, con un proceso ágil.</value>
+    </values>
+    <values>
+        <field>Features_EN__c</field>
+        <value xsi:type="xsd:string">Agile process
+Extension or remodeling of your home or business premises
+Debt transfer
+Amounts from $500 to $25,000
+Terms from 6 to 84 months</value>
+    </values>
+    <values>
+        <field>Features_ES__c</field>
+        <value xsi:type="xsd:string">Proceso ágil
+Ampliación o remodelación de tu vivienda o local de negocio
+Traslado de deuda
+Montos desde $500 hasta $25,000
+Plazos de 6 a 84 meses</value>
+    </values>
+    <values>
+        <field>Image_Path__c</field>
+        <value xsi:type="xsd:string">img/c_personales_vivienda.jpg</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:type="xsd:double">25000.0</value>
+    </values>
+    <values>
+        <field>Max_Term_Months__c</field>
+        <value xsi:type="xsd:double">84.0</value>
+    </values>
+    <values>
+        <field>Min_Age__c</field>
+        <value xsi:type="xsd:double">21.0</value>
+    </values>
+    <values>
+        <field>Min_Amount__c</field>
+        <value xsi:type="xsd:double">500.0</value>
+    </values>
+    <values>
+        <field>Min_Term_Months__c</field>
+        <value xsi:type="xsd:double">6.0</value>
+    </values>
+    <values>
+        <field>Name_EN__c</field>
+        <value xsi:type="xsd:string">Home Improvement Loan</value>
+    </values>
+    <values>
+        <field>Name_ES__c</field>
+        <value xsi:type="xsd:string">Crédito para remodelación de vivienda</value>
+    </values>
+    <values>
+        <field>Product_Type__c</field>
+        <value xsi:type="xsd:string">Loan</value>
+    </values>
+    <values>
+        <field>Requirements_EN__c</field>
+        <value xsi:type="xsd:string">Over 21 years old
+Good credit record
+At least 2 years of experience in your business
+Own your home</value>
+    </values>
+    <values>
+        <field>Requirements_ES__c</field>
+        <value xsi:type="xsd:string">Ser mayor de 21 años
+Buen récord crediticio
+Experiencia mínima de 2 años en el negocio
+Vivienda propia</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">50.0</value>
+    </values>
+    <values>
+        <field>Tagline_EN__c</field>
+        <value xsi:type="xsd:string">Remodeling your home is possible!</value>
+    </values>
+    <values>
+        <field>Tagline_ES__c</field>
+        <value xsi:type="xsd:string">¡Remodelar tu hogar es posible!</value>
+    </values>
+</CustomMetadata>

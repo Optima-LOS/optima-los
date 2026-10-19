@@ -1,17 +1,15 @@
 {
-    "required":  [
-
-                 ],
-    "unevaluatedProperties":  false,
-    "properties":  {
-                       "reviewerId":  {
-                                          "title":  "reviewerId",
-                                          "description":  "Optional Salesforce User Id to list only that owner\u0027s applications. Leave blank for all.",
-                                          "lightning:type":  "lightning__textType",
-                                          "lightning:isPII":  false,
-                                          "copilotAction:isUserInput":  true
-                                      }
-                   },
-    "lightning:type":  "lightning__objectType",
-    "lightning:textIndexed":  true
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "reviewerId" : {
+      "title" : "reviewerId",
+      "description" : "Optional Salesforce User Id to list only that owner's applications. Leave blank for all.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

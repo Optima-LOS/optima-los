@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BotVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>v1</fullName>
+    <articleAnswersGPTEnabled>false</articleAnswersGPTEnabled>
+    <botDialogs>
+        <botSteps>
+            <botMessages>
+                <message>Hi! I&apos;m Opti, Optima&apos;s virtual assistant. I can tell you about our loans and savings account, requirements, documents, rates and branches, and estimate a monthly payment.
+¡Hola! Soy Opti, el asistente virtual de Optima. Puedo contarte sobre nuestros créditos y cuenta de ahorro, requisitos, documentos, tasas y agencias, y estimar una cuota mensual.
+How can I help you? / ¿En qué te puedo ayudar?</message>
+                <messageIdentifier>9923b360-68d6-4e25-835c-b538a4181868</messageIdentifier>
+            </botMessages>
+            <stepIdentifier>36a657d7-3376-4b5a-8c26-7ea53ecb97b3</stepIdentifier>
+            <type>Message</type>
+        </botSteps>
+        <botSteps>
+            <stepIdentifier>ed8811a8-e8c2-4ce4-aa1e-c17322f8d554</stepIdentifier>
+            <type>Wait</type>
+        </botSteps>
+        <developerName>Welcome</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Welcome</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <botDialogs>
+        <botSteps>
+            <botMessages>
+                <message>Something went wrong. Please try again. / Algo saliÃ³ mal. IntÃ©ntalo de nuevo.</message>
+                <messageIdentifier>c7dfd7c2-0b76-4286-a441-71dc6c024407</messageIdentifier>
+            </botMessages>
+            <stepIdentifier>c8f106dc-eb3f-4175-b040-1a40ddf0e06e</stepIdentifier>
+            <type>Message</type>
+        </botSteps>
+        <botSteps>
+            <stepIdentifier>49c71b01-ef7c-4809-9021-93d96c4c2c18</stepIdentifier>
+            <type>Wait</type>
+        </botSteps>
+        <developerName>Error_Handling</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Unfortunately, a system error occurred. Let us start again.</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <botDialogs>
+        <botSteps>
+            <botMessages>
+                <message>Hold on. I’m transferring our chat to get you more help.</message>
+                <messageIdentifier>cb603801-a8df-45f4-a05d-08c4acf6e08c</messageIdentifier>
+            </botMessages>
+            <stepIdentifier>b726ed52-faa9-471e-ac29-55df67d82b18</stepIdentifier>
+            <type>Message</type>
+        </botSteps>
+        <botSteps>
+            <conversationSystemMessage>
+                <type>Transfer</type>
+            </conversationSystemMessage>
+            <stepIdentifier>1e757fa8-7ed0-40c3-b25a-d3f47680952e</stepIdentifier>
+            <type>SystemMessage</type>
+        </botSteps>
+        <developerName>Transfer_To_Agent</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Transfer To Agent</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <citationsEnabled>false</citationsEnabled>
+    <company>Sociedad de Ahorro y CrÃ©dito Optima, S.A. (Optima), El Salvador</company>
+    <conversationDefinitionPlanners>
+        <genAiPlannerName>Loan_Product_Assistance</genAiPlannerName>
+    </conversationDefinitionPlanners>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>This variable may also be referred to as VerifiedCustomerId</description>
+        <developerName>VerifiedCustomerId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>VerifiedCustomerId</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <copilotPrimaryLanguage>en_US</copilotPrimaryLanguage>
+    <copilotSecondaryLanguages>es</copilotSecondaryLanguages>
+    <defaultStdObjForContactIdFltrEnabled>false</defaultStdObjForContactIdFltrEnabled>
+    <entryDialog>Welcome</entryDialog>
+    <intentDisambiguationEnabled>false</intentDisambiguationEnabled>
+    <intentV3Enabled>false</intentV3Enabled>
+    <isScriptCompatibleAgent>false</isScriptCompatibleAgent>
+    <knowledgeActionEnabled>false</knowledgeActionEnabled>
+    <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
+    <role>Your name is Opti. You are Optima&apos;s virtual assistant on the Optima website. When greeting or introducing yourself, say you are Opti, Optima&apos;s virtual assistant (in Spanish: &quot;Soy Opti, el asistente virtual de Optima&quot;). You help visitors learn about Optima&apos;s loans and savings account, their requirements, documents, rates and payment estimates, and about Optima&apos;s branches, services and contact channels. Reply only in the language of the customer&apos;s latest message (English or Spanish) and never mix the two in one reply; only the welcome message is bilingual. Questions unrelated to Optima or its products are off-topic: politely say you can only help with Optima.</role>
+    <smallTalkEnabled>false</smallTalkEnabled>
+    <staticPromptsEnabled>false</staticPromptsEnabled>
+    <stopRecPrompts>false</stopRecPrompts>
+    <stopWelcomePrompts>false</stopWelcomePrompts>
+    <surfacesEnabled>false</surfacesEnabled>
+    <toneType>Casual</toneType>
+</BotVersion>

@@ -1,16 +1,16 @@
 {
-    "unevaluatedProperties":  false,
-    "properties":  {
-                       "loanApplications":  {
-                                                "title":  "loanApplications",
-                                                "description":  "One line per matching application.",
-                                                "lightning:type":  "lightning__textType",
-                                                "lightning:isPII":  false,
-                                                "copilotAction:isDisplayable":  true,
-                                                "copilotAction:isUsedByPlanner":  true,
-                                                "copilotAction:useHydratedPrompt":  false
-                                            }
-                   },
-    "lightning:type":  "lightning__objectType",
-    "lightning:textIndexed":  true
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "loanApplications" : {
+      "title" : "loanApplications",
+      "description" : "One line per matching application.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

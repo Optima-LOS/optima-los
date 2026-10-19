@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Electronic Savings Account</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">Personal</value>
+    </values>
+    <values>
+        <field>Description_EN__c</field>
+        <value xsi:type="xsd:string">Your money is safe with us, earning competitive rates, with easy online access whenever you need it.</value>
+    </values>
+    <values>
+        <field>Description_ES__c</field>
+        <value xsi:type="xsd:string">Tu dinero está seguro con nosotros, con tasas competitivas y fácil acceso en línea cuando lo necesites.</value>
+    </values>
+    <values>
+        <field>Features_EN__c</field>
+        <value xsi:type="xsd:string">Security and availability of your money
+A profitable savings account
+Check your balances on our digital channels
+Backed by the Instituto de Garantía de Depósitos (IGD)</value>
+    </values>
+    <values>
+        <field>Features_ES__c</field>
+        <value xsi:type="xsd:string">Seguridad y disponibilidad de tu dinero
+Cuenta de ahorro rentable
+Consulta tus saldos en nuestros canales digitales
+Respaldada por el Instituto de Garantía de Depósitos (IGD)</value>
+    </values>
+    <values>
+        <field>Image_Path__c</field>
+        <value xsi:type="xsd:string">img/cuenta-electronica.png</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Max_Term_Months__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Min_Age__c</field>
+        <value xsi:type="xsd:double">16.0</value>
+    </values>
+    <values>
+        <field>Min_Amount__c</field>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>Min_Term_Months__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Name_EN__c</field>
+        <value xsi:type="xsd:string">Electronic Savings Account</value>
+    </values>
+    <values>
+        <field>Name_ES__c</field>
+        <value xsi:type="xsd:string">Cuenta de ahorro electrónico</value>
+    </values>
+    <values>
+        <field>Product_Type__c</field>
+        <value xsi:type="xsd:string">Savings</value>
+    </values>
+    <values>
+        <field>Requirements_EN__c</field>
+        <value xsi:type="xsd:string">DUI, passport, resident card or minor&apos;s ID card
+Proof of address (water or electricity bill) if your address differs from your ID
+At least 16 years old
+Salvadoran citizen or permanent resident
+Minimum opening deposit of $5.00</value>
+    </values>
+    <values>
+        <field>Requirements_ES__c</field>
+        <value xsi:type="xsd:string">DUI, pasaporte, carné de residente o carné de minoridad
+Comprobante de domicilio (recibo de agua o luz) si tu dirección es distinta a la de tu documento
+Edad mínima de 16 años
+Ser salvadoreño o residente permanente
+Monto mínimo de apertura de $5.00</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>Tagline_EN__c</field>
+        <value xsi:type="xsd:string">Make your plans happen by saving with us!</value>
+    </values>
+    <values>
+        <field>Tagline_ES__c</field>
+        <value xsi:type="xsd:string">¡Concreta tus proyectos ahorrando con nosotros!</value>
+    </values>
+</CustomMetadata>

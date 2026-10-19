@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Test_OTP_Code__c</fullName>
+    <description>TESTING ONLY. When filled (4-9 digits) every OTP code is this value instead of a random code. Must be blank for demos/production.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Testing only: fixed verification code (e.g. 999999). Leave blank for real random codes.</inlineHelpText>
+    <label>Test OTP Code</label>
+    <length>9</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

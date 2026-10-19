@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Estimates the fixed monthly payment of an Optima loan for a given amount and term, using the product's starting rate.</description>
+    <description>Estimates the fixed monthly payment of an Optima loan for a given amount and term, using the product&apos;s starting rate.</description>
     <invocationTarget>OptimaEstimatePaymentAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Estimate Optima Loan Payment</masterLabel>
-    <progressIndicatorMessage>Estimating the monthly payment</progressIndicatorMessage>
 </GenAiFunction>

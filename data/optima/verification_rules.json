@@ -1,0 +1,772 @@
+[
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Front",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Front",
+        "name":  "Date of Birth Matches",
+        "compareWith":  "Date_of_Birth__c",
+        "mismatchReason":  "Date of birth does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Front",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Front",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Back",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "DUI_Back",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Issued in the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Older than 3 months",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Income Matches",
+        "compareWith":  "Monthly_Income__c",
+        "mismatchReason":  "Income does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Covers the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Does not cover the last 3 months",
+        "requiredToVerify":  false,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Business_Evidence",
+        "name":  "Business Name Matches",
+        "compareWith":  "Employer_Business_Name__c",
+        "mismatchReason":  "Business name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Asset_Acquisition",
+        "documentCode":  "Business_Evidence",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Front",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Front",
+        "name":  "Date of Birth Matches",
+        "compareWith":  "Date_of_Birth__c",
+        "mismatchReason":  "Date of birth does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Front",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Front",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Back",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "DUI_Back",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Issued in the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Older than 3 months",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Income Matches",
+        "compareWith":  "Monthly_Income__c",
+        "mismatchReason":  "Income does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Covers the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Does not cover the last 3 months",
+        "requiredToVerify":  false,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Business_Evidence",
+        "name":  "Business Name Matches",
+        "compareWith":  "Employer_Business_Name__c",
+        "mismatchReason":  "Business name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Business_Evidence",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Property_Proof",
+        "name":  "Owner Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Owner name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Property_Proof",
+        "name":  "Property Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Property address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Home_Improvement",
+        "documentCode":  "Property_Proof",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Front",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Front",
+        "name":  "Date of Birth Matches",
+        "compareWith":  "Date_of_Birth__c",
+        "mismatchReason":  "Date of birth does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Front",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Front",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Back",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "DUI_Back",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Issued in the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Older than 3 months",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Income Matches",
+        "compareWith":  "Monthly_Income__c",
+        "mismatchReason":  "Income does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Covers the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Does not cover the last 3 months",
+        "requiredToVerify":  false,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Business_Evidence",
+        "name":  "Business Name Matches",
+        "compareWith":  "Employer_Business_Name__c",
+        "mismatchReason":  "Business name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Seasonal",
+        "documentCode":  "Business_Evidence",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Front",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Front",
+        "name":  "Date of Birth Matches",
+        "compareWith":  "Date_of_Birth__c",
+        "mismatchReason":  "Date of birth does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Front",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Front",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Back",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "DUI_Back",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Issued in the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Older than 3 months",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Income Matches",
+        "compareWith":  "Monthly_Income__c",
+        "mismatchReason":  "Income does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Covers the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Does not cover the last 3 months",
+        "requiredToVerify":  false,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Proof_of_Income",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Business_Evidence",
+        "name":  "Business Name Matches",
+        "compareWith":  "Employer_Business_Name__c",
+        "mismatchReason":  "Business name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Loan_Working_Capital",
+        "documentCode":  "Business_Evidence",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Front",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Front",
+        "name":  "Date of Birth Matches",
+        "compareWith":  "Date_of_Birth__c",
+        "mismatchReason":  "Date of birth does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Front",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Front",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Back",
+        "name":  "ID Number Matches",
+        "compareWith":  "DUI_Number__c",
+        "mismatchReason":  "ID number does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "DUI_Back",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Name Matches",
+        "compareWith":  "First_Name__c;Last_Name__c",
+        "mismatchReason":  "Name does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  10
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Address Matches",
+        "compareWith":  "Address_Line__c;Municipality__c;Department__c",
+        "mismatchReason":  "Address does not match",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  20
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Issued in the Last 3 Months",
+        "compareWith":  null,
+        "mismatchReason":  "Older than 3 months",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  30
+    },
+    {
+        "productCode":  "Savings_Electronic",
+        "documentCode":  "Proof_of_Address",
+        "name":  "Clear, Complete and Not Expired",
+        "compareWith":  null,
+        "mismatchReason":  "Not clear, incomplete or expired",
+        "requiredToVerify":  true,
+        "active":  true,
+        "sortOrder":  40
+    }
+]

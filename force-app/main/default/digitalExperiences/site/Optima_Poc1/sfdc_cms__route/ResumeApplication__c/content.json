@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "ResumeApplication",
+  "contentBody" : {
+    "activeViewId" : "ResumeApplication",
+    "configurationTags" : [ ],
+    "pageAccess" : "Public",
+    "routeType" : "custom-resumeapplication",
+    "urlPrefix" : "resumeapplication"
+  },
+  "urlName" : "resumeapplication"
+}

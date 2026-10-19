@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "product",
+  "contentBody" : {
+    "activeViewId" : "product",
+    "configurationTags" : [ ],
+    "pageAccess" : "Public",
+    "routeType" : "custom-product",
+    "urlPrefix" : "product"
+  },
+  "urlName" : "product"
+}

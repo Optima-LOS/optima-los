@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Department__c</fullName>
+    <description>Department (departamento) of El Salvador. API values are ASCII; labels carry the accents.</description>
+    <label>Department</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Ahuachapan</fullName>
+                <default>false</default>
+                <label>Ahuachapán</label>
+            </value>
+            <value>
+                <fullName>Cabanas</fullName>
+                <default>false</default>
+                <label>Cabañas</label>
+            </value>
+            <value>
+                <fullName>Chalatenango</fullName>
+                <default>false</default>
+                <label>Chalatenango</label>
+            </value>
+            <value>
+                <fullName>Cuscatlan</fullName>
+                <default>false</default>
+                <label>Cuscatlán</label>
+            </value>
+            <value>
+                <fullName>La_Libertad</fullName>
+                <default>false</default>
+                <label>La Libertad</label>
+            </value>
+            <value>
+                <fullName>La_Paz</fullName>
+                <default>false</default>
+                <label>La Paz</label>
+            </value>
+            <value>
+                <fullName>La_Union</fullName>
+                <default>false</default>
+                <label>La Unión</label>
+            </value>
+            <value>
+                <fullName>Morazan</fullName>
+                <default>false</default>
+                <label>Morazán</label>
+            </value>
+            <value>
+                <fullName>San_Miguel</fullName>
+                <default>false</default>
+                <label>San Miguel</label>
+            </value>
+            <value>
+                <fullName>San_Salvador</fullName>
+                <default>false</default>
+                <label>San Salvador</label>
+            </value>
+            <value>
+                <fullName>San_Vicente</fullName>
+                <default>false</default>
+                <label>San Vicente</label>
+            </value>
+            <value>
+                <fullName>Santa_Ana</fullName>
+                <default>false</default>
+                <label>Santa Ana</label>
+            </value>
+            <value>
+                <fullName>Sonsonate</fullName>
+                <default>false</default>
+                <label>Sonsonate</label>
+            </value>
+            <value>
+                <fullName>Usulutan</fullName>
+                <default>false</default>
+                <label>Usulután</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

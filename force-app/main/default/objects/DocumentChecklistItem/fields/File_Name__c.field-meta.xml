@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>File_Name__c</fullName>
     <description>Name of the uploaded file.</description>
+    <externalId>false</externalId>
     <label>File Name</label>
     <length>255</length>
     <required>false</required>

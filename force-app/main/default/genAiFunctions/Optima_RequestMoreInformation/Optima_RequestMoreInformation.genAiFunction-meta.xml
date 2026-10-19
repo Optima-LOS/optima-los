@@ -4,7 +4,5 @@
     <invocationTarget>RequestMoreInformationAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Request More Information</masterLabel>
-    <progressIndicatorMessage>Requesting more information</progressIndicatorMessage>
 </GenAiFunction>

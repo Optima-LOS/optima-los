@@ -1,0 +1,32 @@
+[
+    {
+        "developerName":  "DUI_Front",
+        "label":  "ID document (front)",
+        "language":  "en_US"
+    },
+    {
+        "developerName":  "DUI_Back",
+        "label":  "ID document (back)",
+        "language":  "en_US"
+    },
+    {
+        "developerName":  "Proof_of_Address",
+        "label":  "Proof of address",
+        "language":  "en_US"
+    },
+    {
+        "developerName":  "Proof_of_Income",
+        "label":  "Proof of income",
+        "language":  "en_US"
+    },
+    {
+        "developerName":  "Business_Evidence",
+        "label":  "Business evidence",
+        "language":  "en_US"
+    },
+    {
+        "developerName":  "Property_Proof",
+        "label":  "Proof of home ownership",
+        "language":  "en_US"
+    }
+]

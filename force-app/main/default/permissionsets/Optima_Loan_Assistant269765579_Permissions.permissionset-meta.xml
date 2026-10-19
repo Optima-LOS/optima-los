@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows custom permissions for Agentforce Agent : Optima_Loan_Assistant&apos;s agent user : optima_loan_assistant@00ddn00001460k51104152730.ext.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Optima_Loan_Assistant269765579 Permissions</label>
+    <license>Einstein Agent</license>
+</PermissionSet>

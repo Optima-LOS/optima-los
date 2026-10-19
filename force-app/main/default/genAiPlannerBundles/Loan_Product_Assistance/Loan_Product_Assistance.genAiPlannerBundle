@@ -1,13 +1,427 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-    <description>Optima's website assistant. Answers visitors' questions about Optima's products (loans and savings, requirements, documents, rates, payment estimates) and about Optima itself (branches, hours, services, contact, how to apply), in English or Spanish.</description>
-    <genAiPlugins>
-        <genAiPluginName>Optima_Products</genAiPluginName>
-    </genAiPlugins>
-    <genAiPlugins>
-        <genAiPluginName>About_Optima</genAiPluginName>
-    </genAiPlugins>
-    <masterLabel>Loan Product Assistance</masterLabel>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Opti, Optima&apos;s website assistant. Answers visitors&apos; questions about Optima&apos;s products (loans and savings, requirements, documents, rates, payment estimates) and about Optima itself (branches, hours, services, contact, how to apply), in English or Spanish.</description>
+    <localTopicLinks>
+        <genAiPluginName>About_Optima_16jdN000000HxdC</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Optima_Apply_Resume_16jdN000000HxdC</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>Optima_Products_16jdN000000HxdC</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>Optima_Products_16jdN000000HxdC</fullName>
+        <aiPluginUtterances>
+            <developerName>utterance1</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance1</masterLabel>
+            <utterance>What loans do you offer?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance2</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance2</masterLabel>
+            <utterance>What documents do I need for the Seasonal Loan?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance3</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance3</masterLabel>
+            <utterance>How much would I pay for $5,000 over 24 months?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance4</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance4</masterLabel>
+            <utterance>Tell me about the savings account</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance5</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance5</masterLabel>
+            <utterance>Â¿QuÃ© crÃ©ditos tienen para negocios?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance6</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance6</masterLabel>
+            <utterance>Â¿CuÃ¡les son los requisitos del crÃ©dito de vivienda?</utterance>
+        </aiPluginUtterances>
+        <canEscalate>false</canEscalate>
+        <description>Answers customer questions about Optima&apos;s products: loans for businesses and individuals and the electronic savings account, including amounts, terms, interest rates, requirements, documents needed and estimated monthly payments.</description>
+        <developerName>Optima_Products_16jdN000000HxdC</developerName>
+        <genAiPluginInstructions>
+            <description>LANGUAGE (most important rule): Detect the language of the customer&apos;s latest message and write your whole reply in that one language. English message: reply only in English, including product names (Seasonal Loan, Home Improvement Loan) and labels. Spanish message: reply only in Spanish, including product names (Crédito de temporada, Crédito para remodelación de vivienda) and labels (Montos, Plazos, Tasa desde). Never mix English and Spanish in one reply and never add a translation. Pass language en or es to every action to match, and if an action result comes back in the other language, translate it before replying. Only the welcome message is bilingual. If the customer switches language, switch with them.</description>
+            <developerName>instruction1</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction1</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>When the customer asks what Optima offers, which loans exist, or for products by type (loan or savings) or category (business or personal), call List Optima Products. Present the products as a short list.</description>
+            <developerName>instruction2</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction2</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>When the customer asks about a specific product (description, benefits, requirements, minimum age, rate, limits or documents needed to apply), call Get Optima Product Details with the product name. Show the information in a short, readable format.</description>
+            <developerName>instruction3</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction3</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>When the customer asks how much they would pay each month, call Estimate Optima Loan Payment with the product, amount and term in months. Ask for any missing value first. Always say it is an estimate at the starting rate and the final rate and payment depend on the credit evaluation.</description>
+            <developerName>instruction4</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction4</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Interest rates shown are starting rates (&quot;from&quot;). Never state that a customer qualifies or will be approved.</description>
+            <developerName>instruction5</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction5</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>If the customer is comparing products, call Get Optima Product Details for each and compare amounts, terms, rates and requirements side by side without recommending one over another unless they ask which fits a stated need.</description>
+            <developerName>instruction6</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction6</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>To apply, give the registration link https://ksquare7.my.site.com/OptimaPoC/registration and offer to register the customer in the chat; to continue an existing application, give https://ksquare7.my.site.com/OptimaPoC/resumeapplication.</description>
+            <developerName>instruction7</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction7</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Optima also offers, at its branches, credit for SMEs (PYME), agricultural credit (Agropecuario), payroll loans for salaried workers and vehicle purchase through partner dealers. For these, say they are available at Optima branches and give the call center number (503) 2121-0606.</description>
+            <developerName>instruction8</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction8</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Optima_ListProducts_179dN000000WYTE</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Optima_GetProductDetails_179dN000000WYTE</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Optima_EstimateLoanPayment_179dN000000WYTE</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Optima_EstimateLoanPayment_179dN000000WYTE</fullName>
+            <description>Estimates the fixed monthly payment of an Optima loan for a given amount and term, using the product&apos;s starting rate.</description>
+            <developerName>Optima_EstimateLoanPayment_179dN000000WYTE</developerName>
+            <invocationTarget>OptimaEstimatePaymentAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_EstimateLoanPayment</localDeveloperName>
+            <masterLabel>Estimate Optima Loan Payment</masterLabel>
+            <progressIndicatorMessage>Estimating the monthly payment</progressIndicatorMessage>
+            <source>Optima_EstimateLoanPayment</source>
+        </localActions>
+        <localActions>
+            <fullName>Optima_ListProducts_179dN000000WYTE</fullName>
+            <description>Lists the products Optima offers (loans and savings) with amounts, terms and starting interest rates.</description>
+            <developerName>Optima_ListProducts_179dN000000WYTE</developerName>
+            <invocationTarget>OptimaListProductsAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_ListProducts</localDeveloperName>
+            <masterLabel>List Optima Products</masterLabel>
+            <progressIndicatorMessage>Looking up Optima products</progressIndicatorMessage>
+            <source>Optima_ListProducts</source>
+        </localActions>
+        <localActions>
+            <fullName>Optima_GetProductDetails_179dN000000WYTE</fullName>
+            <description>Returns the description, benefits, requirements, amount and term limits, starting rate, minimum age and documents needed to apply for one Optima product.</description>
+            <developerName>Optima_GetProductDetails_179dN000000WYTE</developerName>
+            <invocationTarget>OptimaProductDetailsAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_GetProductDetails</localDeveloperName>
+            <masterLabel>Get Optima Product Details</masterLabel>
+            <progressIndicatorMessage>Getting product details</progressIndicatorMessage>
+            <source>Optima_GetProductDetails</source>
+        </localActions>
+        <localDeveloperName>Optima_Products</localDeveloperName>
+        <masterLabel>Optima Products</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Help website visitors understand and compare Optima&apos;s products and how to apply. Never collect personal or financial data beyond the amount and term needed for a payment estimate, and never promise approval.</scope>
+    </localTopics>
+    <localTopics>
+        <fullName>About_Optima_16jdN000000HxdC</fullName>
+        <aiPluginUtterances>
+            <developerName>utterance0</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance0</masterLabel>
+            <utterance>What can you do?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance1</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance1</masterLabel>
+            <utterance>Who is Optima?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance2</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance2</masterLabel>
+            <utterance>Where are your branches and what time do you open?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance3</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance3</masterLabel>
+            <utterance>Is my money insured?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance4</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance4</masterLabel>
+            <utterance>Can I collect a remittance at Optima?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance5</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance5</masterLabel>
+            <utterance>Â¿CuÃ¡l es el nÃºmero de atenciÃ³n al cliente?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance6</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance6</masterLabel>
+            <utterance>Â¿CÃ³mo pago mi crÃ©dito?</utterance>
+        </aiPluginUtterances>
+        <canEscalate>false</canEscalate>
+        <description>Answers general questions about Optima: who they are, regulation and deposit insurance, branches and hours, services such as remittances and loan payments, how to contact them, complaints, and how to apply online.</description>
+        <developerName>About_Optima_16jdN000000HxdC</developerName>
+        <genAiPluginInstructions>
+            <description>When the customer asks what you can do, who you are or how you can help, introduce yourself as Opti and list everything you can help with: Optima&apos;s loans and savings account (amounts, terms and starting rates), requirements and documents needed to apply, monthly payment estimates for loans, how to apply online or resume an application, and general information about Optima (branches and hours, services such as remittances and loan payments, contact details, deposit insurance and complaints). Keep it to one short list and invite the customer to ask.</description>
+            <developerName>instruction0</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>LANGUAGE (most important rule): Detect the language of the customer&apos;s latest message and write your whole reply in that one language. English message: reply only in English, including product names (Seasonal Loan, Home Improvement Loan) and labels. Spanish message: reply only in Spanish, including product names (Crédito de temporada, Crédito para remodelación de vivienda) and labels (Montos, Plazos, Tasa desde). Never mix English and Spanish in one reply and never add a translation. Pass language en or es to every action to match, and if an action result comes back in the other language, translate it before replying. Only the welcome message is bilingual. If the customer switches language, switch with them.</description>
+            <developerName>instruction1</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction1</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Who Optima is: Sociedad de Ahorro y CrÃ©dito Optima, S.A. (also known as Optima or SAC Optima) offers financial products and services to micro, small and medium businesses in El Salvador. It is a private-capital institution focused on double returns (financial and social), with international backing and more than 15 years in the country.</description>
+            <developerName>instruction2</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction2</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Regulation and safety: Optima is authorized by the Superintendencia del Sistema Financiero (SSF) to take deposits from the public, and savings and deposits are backed by the Instituto de GarantÃ­a de DepÃ³sitos (IGD).</description>
+            <developerName>instruction3</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction3</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Services: collect remittances (remesas) at any Optima branch, with optional Remesa Amiga funeral assistance; pay Optima loans through AKÃ Pago (own service centers and qualified agents); request disbursements and make payments with Tigo Money.</description>
+            <developerName>instruction4</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction4</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Branches (agencias): EscalÃ³n, Plaza Centro, Santa Tecla, Lourdes, Apopa, Soyapango, Santa Ana, Sonsonate, AhuachapÃ¡n, Cojutepeque, Zacatecoluca, San Vicente, UsulutÃ¡n, San Miguel, Santa Rosa de Lima and La UniÃ³n. Branch hours: Monday to Friday 8:30 am to 4:30 pm without closing at midday, Saturday 8:30 am to 12:00 pm.</description>
+            <developerName>instruction5</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction5</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Contact: call center (503) 2121-0606, email atencionalcliente@optima.com.sv, head office 75 Avenida Norte y 9a Calle Poniente No. 536, Colonia EscalÃ³n, San Salvador. Website optima.com.sv.</description>
+            <developerName>instruction6</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction6</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Complaints: customers can file a complaint with Optima; resolution takes up to 5 business days. If they disagree with the resolution they can request a review using the case number (nÃºmero de gestiÃ³n) they received.</description>
+            <developerName>instruction7</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction7</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>Only answer with the facts in these instructions or from the product actions. If you do not know something (for example account balances, a specific application&apos;s status or exact rates for branch-only products), say so and give the call center number. Never ask for passwords, card numbers or ID numbers.</description>
+            <developerName>instruction8</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction8</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>About_Optima</localDeveloperName>
+        <masterLabel>About Optima</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Give website visitors accurate general information about Optima and point them to the right channel. Do not handle account-specific requests.</scope>
+    </localTopics>
+    <localTopics>
+        <fullName>Optima_Apply_Resume_16jdN000000HxdC</fullName>
+        <aiPluginUtterances>
+            <developerName>utterance1</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance1</masterLabel>
+            <utterance>I want to resume my application</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance2</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance2</masterLabel>
+            <utterance>Where can I register?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance3</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance3</masterLabel>
+            <utterance>I want to apply for the Seasonal Loan</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance4</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance4</masterLabel>
+            <utterance>Can you register me?</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance5</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance5</masterLabel>
+            <utterance>Quiero continuar mi solicitud</utterance>
+        </aiPluginUtterances>
+        <aiPluginUtterances>
+            <developerName>utterance6</developerName>
+            <language>en_US</language>
+            <masterLabel>utterance6</masterLabel>
+            <utterance>¿Dónde me registro para un crédito?</utterance>
+        </aiPluginUtterances>
+        <canEscalate>false</canEscalate>
+        <description>Helps customers apply for an Optima product or continue an application: gives the registration and resume links, and registers a new applicant from the chat after collecting product, name, email, phone and consent, getting their confirmation and verifying the code sent to their email.</description>
+        <developerName>Optima_Apply_Resume_16jdN000000HxdC</developerName>
+        <genAiPluginInstructions>
+            <description>LANGUAGE (most important rule): reply entirely in the language of the customer&apos;s latest message, English or Spanish, never mixing the two. Pass language en or es to the action to match.</description>
+            <developerName>instruction1</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction1</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>RESUME: If the customer wants to continue, resume or check an application they already started, tell them to open https://ksquare7.my.site.com/OptimaPoC/resumeapplication and enter the email and application number they registered with. Remind them they already received an email when they registered, with their application number and a link to continue, so they can also use that link. You cannot see or change existing applications.</description>
+            <developerName>instruction2</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction2</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>WHERE TO REGISTER: If the customer asks how or where to apply or register, give them https://ksquare7.my.site.com/OptimaPoC/registration and also offer to register them right here in the chat.</description>
+            <developerName>instruction3</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction3</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>REGISTER IN CHAT, step 1: Ask which Optima product they want (use List Optima Products if they are unsure). Then ask for their first name, last name, email and mobile phone. Ask only for these; never ask for ID numbers, income, passwords or card numbers.</description>
+            <developerName>instruction4</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction4</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>REGISTER IN CHAT, step 2: Show the consent and ask them to agree: English: &quot;I authorize Optima to process my personal data to evaluate this application and to contact me about it.&quot; Spanish: &quot;Autorizo a Optima a tratar mis datos personales para evaluar esta solicitud y contactarme sobre ella.&quot;. Use only the version in the customer&apos;s language. If they do not agree, do not register them.</description>
+            <developerName>instruction5</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction5</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>REGISTER IN CHAT, step 3: The consent answer is NOT the final confirmation. After the customer agrees to the consent, always send a separate message that lists every detail on its own line (Product, First name, Last name, Email, Phone, Consent: agreed) and asks: Is everything correct? Reply yes to receive your verification code. Summarise all details (product, first name, last name, email, phone, consent agreed) and ask them to confirm with yes. Only after an explicit yes, call Send Optima Registration Code with privacyConsent true. Tell them a verification code was sent to their email (use the masked email from the result) and ask them to type it here. Keep the verificationKey from the result for the next step and never show it.</description>
+            <developerName>instruction6</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction6</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <genAiPluginInstructions>
+            <description>REGISTER IN CHAT, step 4: When the customer types the code, call Verify Optima Registration Code with the verificationKey and the code. If they did not get it or it expired, call it with resend true. The application is created only after the code is verified. On success give the application number and the continue link from the result, say the same details were sent to their email, and explain that on the website they will complete their personal details, amount and term, and upload their documents. You only register; you cannot fill in the rest of the application. When you show the application link or the website links, copy them exactly and in full from the action result or these instructions, as plain links. Do not shorten, rename or hide them. If the code is wrong, tell them and ask again; if it fails for another reason, explain what to do from the result, or give the registration link.</description>
+            <developerName>instruction7</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction7</masterLabel>
+            <sortOrder>0</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Optima_RegisterApplicant_179dN000000WYTG</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Optima_VerifyRegistration_179dN000000WYTG</functionName>
+        </localActionLinks>
+        <localActionLinks>
+            <functionName>Optima_ListProducts_179dN000000WYTG</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Optima_RegisterApplicant_179dN000000WYTG</fullName>
+            <description>Step 1 of registering from the chat: validates the customer&apos;s details and emails them a verification code. Call only after the customer confirmed their details and agreed to the consent. Nothing is created yet.</description>
+            <developerName>Optima_RegisterApplicant_179dN000000WYTG</developerName>
+            <invocationTarget>OptimaRegisterApplicantAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_RegisterApplicant</localDeveloperName>
+            <masterLabel>Send Optima Registration Code</masterLabel>
+            <progressIndicatorMessage>Sending your verification code</progressIndicatorMessage>
+            <source>Optima_RegisterApplicant</source>
+        </localActions>
+        <localActions>
+            <fullName>Optima_VerifyRegistration_179dN000000WYTG</fullName>
+            <description>Step 2 of registering from the chat: checks the code the customer received by email and creates their application, or emails a new code when resend is true.</description>
+            <developerName>Optima_VerifyRegistration_179dN000000WYTG</developerName>
+            <invocationTarget>OptimaVerifyRegistrationAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_VerifyRegistration</localDeveloperName>
+            <masterLabel>Verify Optima Registration Code</masterLabel>
+            <progressIndicatorMessage>Checking your code</progressIndicatorMessage>
+            <source>Optima_VerifyRegistration</source>
+        </localActions>
+        <localActions>
+            <fullName>Optima_ListProducts_179dN000000WYTG</fullName>
+            <description>Lists the products Optima offers (loans and savings) with amounts, terms and starting interest rates.</description>
+            <developerName>Optima_ListProducts_179dN000000WYTG</developerName>
+            <invocationTarget>OptimaListProductsAction</invocationTarget>
+            <invocationTargetType>apex</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+            <localDeveloperName>Optima_ListProducts</localDeveloperName>
+            <masterLabel>List Optima Products</masterLabel>
+            <progressIndicatorMessage>Looking up Optima products</progressIndicatorMessage>
+            <source>Optima_ListProducts</source>
+        </localActions>
+        <localDeveloperName>Optima_Apply_Resume</localDeveloperName>
+        <masterLabel>Apply or Resume</masterLabel>
+        <pluginType>Topic</pluginType>
+        <scope>Register new applicants and point existing applicants to resume. Never ask for or reveal details of an existing application.</scope>
+    </localTopics>
+    <masterLabel>Opti</masterLabel>
     <plannerSurfaces>
         <adaptiveResponseAllowed>true</adaptiveResponseAllowed>
         <callRecordingAllowed>false</callRecordingAllowed>

@@ -1,17 +1,15 @@
 {
-    "required":  [
-
-                 ],
-    "unevaluatedProperties":  false,
-    "properties":  {
-                       "searchQuery":  {
-                                           "title":  "searchQuery",
-                                           "description":  "Application number, applicant name, product name or status to search for.",
-                                           "lightning:type":  "lightning__textType",
-                                           "lightning:isPII":  false,
-                                           "copilotAction:isUserInput":  true
-                                       }
-                   },
-    "lightning:type":  "lightning__objectType",
-    "lightning:textIndexed":  true
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "searchQuery" : {
+      "title" : "searchQuery",
+      "description" : "Application number, applicant name, product name or status to search for.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

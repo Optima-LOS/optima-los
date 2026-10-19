@@ -1,25 +1,25 @@
 {
-    "unevaluatedProperties":  false,
-    "properties":  {
-                       "success":  {
-                                       "title":  "success",
-                                       "description":  "True only when Salesforce saved the decision.",
-                                       "lightning:type":  "lightning__booleanType",
-                                       "lightning:isPII":  false,
-                                       "copilotAction:isDisplayable":  true,
-                                       "copilotAction:isUsedByPlanner":  true,
-                                       "copilotAction:useHydratedPrompt":  false
-                                   },
-                       "result":  {
-                                      "title":  "result",
-                                      "description":  "Message to show the user exactly as returned.",
-                                      "lightning:type":  "lightning__textType",
-                                      "lightning:isPII":  false,
-                                      "copilotAction:isDisplayable":  true,
-                                      "copilotAction:isUsedByPlanner":  true,
-                                      "copilotAction:useHydratedPrompt":  false
-                                  }
-                   },
-    "lightning:type":  "lightning__objectType",
-    "lightning:textIndexed":  true
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "success" : {
+      "title" : "success",
+      "description" : "True only when Salesforce saved the decision.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    },
+    "result" : {
+      "title" : "result",
+      "description" : "Message to show the user exactly as returned.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

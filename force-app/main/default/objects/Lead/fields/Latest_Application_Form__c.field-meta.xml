@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Latest_Application_Form__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Most recent Optima portal application for this lead.</description>
+    <label>Latest Application Form</label>
+    <referenceTo>Application_Form__c</referenceTo>
+    <relationshipLabel>Leads</relationshipLabel>
+    <relationshipName>Leads</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Lookup</type>
+</CustomField>

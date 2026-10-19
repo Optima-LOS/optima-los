@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <label>Optima Loan Officer</label>
-    <description>Loan Officer review decisions: approve for manager review, reject, request more information. Also manages products, product documents and verification rules. Assign together with Optima Loan Agent Access.</description>
-    <hasActivationRequired>false</hasActivationRequired>
     <classAccesses>
-        <apexClass>LoanReviewService</apexClass>
+        <apexClass>ApproveForManagerReviewAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>ApproveForManagerReviewAction</apexClass>
+        <apexClass>LoanReviewService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -19,6 +16,41 @@
         <apexClass>RequestMoreInformationAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Loan_Officer_Review</name>
+    </customPermissions>
+    <description>Loan Officer review decisions: approve for manager review, reject, request more information. Also manages products, product documents and verification rules. Assign together with Optima Loan Agent Access.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Verification_Rule__c.Active__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Verification_Rule__c.Compare_With__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Verification_Rule__c.Mismatch_Reason__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Verification_Rule__c.Required_to_Verify__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Document_Verification_Rule__c.Sort_Order__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Product2.Interest_Rate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Product_Document__c.Active__c</field>
@@ -64,40 +96,17 @@
         <field>Product_Document__c.Sort_Order__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Document_Verification_Rule__c.Active__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Document_Verification_Rule__c.Compare_With__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Document_Verification_Rule__c.Mismatch_Reason__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Document_Verification_Rule__c.Required_to_Verify__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Document_Verification_Rule__c.Sort_Order__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Product2.Interest_Rate__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <customPermissions>
-        <enabled>true</enabled>
-        <name>Loan_Officer_Review</name>
-    </customPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Optima Loan Officer</label>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Document_Verification_Rule__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
@@ -114,15 +123,6 @@
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>Product_Document__c</object>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>Document_Verification_Rule__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
 </PermissionSet>

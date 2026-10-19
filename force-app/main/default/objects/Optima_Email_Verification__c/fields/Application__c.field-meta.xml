@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Application (standard Application Form) being resumed, or created after a verified registration.</description>
+    <label>Application</label>
+    <referenceTo>ApplicationForm</referenceTo>
+    <relationshipLabel>Email Verifications</relationshipLabel>
+    <relationshipName>Optima_Email_Verifications</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

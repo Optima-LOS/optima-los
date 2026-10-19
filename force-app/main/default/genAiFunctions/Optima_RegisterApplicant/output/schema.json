@@ -1,34 +1,34 @@
 {
-    "unevaluatedProperties": false,
-    "properties": {
-        "codeSent": {
-            "title": "codeSent",
-            "description": "Whether a code was emailed.",
-            "lightning:type": "lightning__booleanType",
-            "lightning:isPII": false,
-            "copilotAction:isDisplayable": true,
-            "copilotAction:isUsedByPlanner": true,
-            "copilotAction:useHydratedPrompt": false
-        },
-        "verificationKey": {
-            "title": "verificationKey",
-            "description": "Internal key to pass to the verify step. Never show it.",
-            "lightning:type": "lightning__textType",
-            "lightning:isPII": false,
-            "copilotAction:isDisplayable": false,
-            "copilotAction:isUsedByPlanner": true,
-            "copilotAction:useHydratedPrompt": false
-        },
-        "message": {
-            "title": "message",
-            "description": "What to tell the customer.",
-            "lightning:type": "lightning__textType",
-            "lightning:isPII": false,
-            "copilotAction:isDisplayable": true,
-            "copilotAction:isUsedByPlanner": true,
-            "copilotAction:useHydratedPrompt": false
-        }
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "codeSent" : {
+      "title" : "codeSent",
+      "description" : "Whether a code was emailed.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
     },
-    "lightning:type": "lightning__objectType",
-    "lightning:textIndexed": true
+    "verificationKey" : {
+      "title" : "verificationKey",
+      "description" : "Internal key to pass to the verify step. Never show it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    },
+    "message" : {
+      "title" : "message",
+      "description" : "What to tell the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

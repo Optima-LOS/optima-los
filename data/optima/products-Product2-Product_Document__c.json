@@ -1,0 +1,530 @@
+{
+    "records": [
+        {
+            "attributes": {
+                "type": "Product2",
+                "referenceId": "Product2Ref1"
+            },
+            "Name": "Asset Acquisition Loan",
+            "ProductCode": "Loan_Asset_Acquisition",
+            "Family": "Optima",
+            "IsActive": true,
+            "Description": "Finance the equipment, furniture or vehicle your business needs to keep growing.",
+            "Display_on_Portal__c": true,
+            "Name_ES__c": "Crédito para adquisición de activos",
+            "Tagline__c": "Get the assets you need right away!",
+            "Tagline_ES__c": "¡Cuenta con tus activos de inmediato!",
+            "Description_ES__c": "Financia el equipo, mobiliario o vehículo que tu negocio necesita para seguir creciendo.",
+            "Benefits__c": "Purchase equipment and furniture for your business\nAcquire a new or used vehicle for productive use\nAmounts from $500 to $25,000\nTerms from 12 to 84 months",
+            "Benefits_ES__c": "Compra de equipo y mobiliario para tu negocio\nAdquisición de vehículo nuevo o usado para uso productivo\nMontos desde $500 hasta $25,000\nPlazos de 12 a 84 meses",
+            "Requirements__c": "Salvadoran citizen or permanent resident\nOver 21 years old\nGood credit record\nAt least 3 years of business experience",
+            "Requirements_ES__c": "Ser salvadoreño o residente permanente\nSer mayor de 21 años\nBuen récord crediticio\nExperiencia mínima de 3 años en el negocio",
+            "Min_Amount__c": 500,
+            "Max_Amount__c": 25000,
+            "Min_Term_Months__c": 12,
+            "Max_Term_Months__c": 84,
+            "Min_Age__c": 21,
+            "Interest_Rate__c": 22,
+            "Portal_Image_Path__c": "img/c_negocios_activos.jpg",
+            "Portal_Sort_Order__c": 30,
+            "Portal_Product_Type__c": "Loan",
+            "Portal_Category__c": "Business",
+            "Product_Documents__r": {
+                "records": [
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef1"
+                        },
+                        "Name": "Business evidence",
+                        "Document_Code__c": "Business_Evidence",
+                        "Name_EN__c": "Business evidence",
+                        "Name_ES__c": "Evidencia del negocio",
+                        "Help_EN__c": "Photos of your business, invoices or business registration",
+                        "Help_ES__c": "Fotos de tu negocio, facturas o registro del negocio",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 50
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef2"
+                        },
+                        "Name": "Proof of income",
+                        "Document_Code__c": "Proof_of_Income",
+                        "Name_EN__c": "Proof of income",
+                        "Name_ES__c": "Comprobante de ingresos",
+                        "Help_EN__c": "Sales records, payslips or bank statements from the last 3 months",
+                        "Help_ES__c": "Registros de ventas, boletas de pago o estados de cuenta de los últimos 3 meses",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 40
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef3"
+                        },
+                        "Name": "Proof of address",
+                        "Document_Code__c": "Proof_of_Address",
+                        "Name_EN__c": "Proof of address",
+                        "Name_ES__c": "Comprobante de domicilio",
+                        "Help_EN__c": "Water or electricity bill from the last 3 months",
+                        "Help_ES__c": "Recibo de agua o luz de los últimos 3 meses",
+                        "Required__c": false,
+                        "Active__c": true,
+                        "Sort_Order__c": 30
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef4"
+                        },
+                        "Name": "ID document (back)",
+                        "Document_Code__c": "DUI_Back",
+                        "Name_EN__c": "ID document (back)",
+                        "Name_ES__c": "Documento de identidad (reverso)",
+                        "Help_EN__c": "Clear photo of the back of your ID card (or the photo page of your passport)",
+                        "Help_ES__c": "Foto clara del reverso de tu DUI (o la página con foto de tu pasaporte)",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 20
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef5"
+                        },
+                        "Name": "ID document (front)",
+                        "Document_Code__c": "DUI_Front",
+                        "Name_EN__c": "ID document (front)",
+                        "Name_ES__c": "Documento de identidad (frente)",
+                        "Help_EN__c": "Clear photo of the front of your ID card or passport",
+                        "Help_ES__c": "Foto clara del frente de tu DUI o pasaporte",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 10
+                    }
+                ]
+            }
+        },
+        {
+            "attributes": {
+                "type": "Product2",
+                "referenceId": "Product2Ref2"
+            },
+            "Name": "Home Improvement Loan",
+            "ProductCode": "Loan_Home_Improvement",
+            "Family": "Optima",
+            "IsActive": true,
+            "Description": "Remodel, extend or improve your home or business premises, or transfer your debt, with an agile process.",
+            "Display_on_Portal__c": true,
+            "Name_ES__c": "Crédito para remodelación de vivienda",
+            "Tagline__c": "Remodeling your home is possible!",
+            "Tagline_ES__c": "¡Remodelar tu hogar es posible!",
+            "Description_ES__c": "Remodela, amplía o mejora tu vivienda o local de negocio, o traslada tu deuda, con un proceso ágil.",
+            "Benefits__c": "Agile process\nExtension or remodeling of your home or business premises\nDebt transfer\nAmounts from $500 to $25,000\nTerms from 6 to 84 months",
+            "Benefits_ES__c": "Proceso ágil\nAmpliación o remodelación de tu vivienda o local de negocio\nTraslado de deuda\nMontos desde $500 hasta $25,000\nPlazos de 6 a 84 meses",
+            "Requirements__c": "Over 21 years old\nGood credit record\nAt least 2 years of experience in your business\nOwn your home",
+            "Requirements_ES__c": "Ser mayor de 21 años\nBuen récord crediticio\nExperiencia mínima de 2 años en el negocio\nVivienda propia",
+            "Min_Amount__c": 500,
+            "Max_Amount__c": 25000,
+            "Min_Term_Months__c": 6,
+            "Max_Term_Months__c": 84,
+            "Min_Age__c": 21,
+            "Interest_Rate__c": 24,
+            "Portal_Image_Path__c": "img/c_personales_vivienda.jpg",
+            "Portal_Sort_Order__c": 50,
+            "Portal_Product_Type__c": "Loan",
+            "Portal_Category__c": "Personal",
+            "Product_Documents__r": {
+                "records": [
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef6"
+                        },
+                        "Name": "Proof of home ownership",
+                        "Document_Code__c": "Property_Proof",
+                        "Name_EN__c": "Proof of home ownership",
+                        "Name_ES__c": "Comprobante de propiedad de vivienda",
+                        "Help_EN__c": "Property deed or document proving home ownership",
+                        "Help_ES__c": "Escritura u otro documento que demuestre la propiedad de la vivienda",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 60
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef7"
+                        },
+                        "Name": "Business evidence",
+                        "Document_Code__c": "Business_Evidence",
+                        "Name_EN__c": "Business evidence",
+                        "Name_ES__c": "Evidencia del negocio",
+                        "Help_EN__c": "Photos of your business, invoices or business registration",
+                        "Help_ES__c": "Fotos de tu negocio, facturas o registro del negocio",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 50
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef8"
+                        },
+                        "Name": "Proof of income",
+                        "Document_Code__c": "Proof_of_Income",
+                        "Name_EN__c": "Proof of income",
+                        "Name_ES__c": "Comprobante de ingresos",
+                        "Help_EN__c": "Sales records, payslips or bank statements from the last 3 months",
+                        "Help_ES__c": "Registros de ventas, boletas de pago o estados de cuenta de los últimos 3 meses",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 40
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef9"
+                        },
+                        "Name": "Proof of address",
+                        "Document_Code__c": "Proof_of_Address",
+                        "Name_EN__c": "Proof of address",
+                        "Name_ES__c": "Comprobante de domicilio",
+                        "Help_EN__c": "Water or electricity bill from the last 3 months",
+                        "Help_ES__c": "Recibo de agua o luz de los últimos 3 meses",
+                        "Required__c": false,
+                        "Active__c": true,
+                        "Sort_Order__c": 30
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef10"
+                        },
+                        "Name": "ID document (back)",
+                        "Document_Code__c": "DUI_Back",
+                        "Name_EN__c": "ID document (back)",
+                        "Name_ES__c": "Documento de identidad (reverso)",
+                        "Help_EN__c": "Clear photo of the back of your ID card (or the photo page of your passport)",
+                        "Help_ES__c": "Foto clara del reverso de tu DUI (o la página con foto de tu pasaporte)",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 20
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef11"
+                        },
+                        "Name": "ID document (front)",
+                        "Document_Code__c": "DUI_Front",
+                        "Name_EN__c": "ID document (front)",
+                        "Name_ES__c": "Documento de identidad (frente)",
+                        "Help_EN__c": "Clear photo of the front of your ID card or passport",
+                        "Help_ES__c": "Foto clara del frente de tu DUI o pasaporte",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 10
+                    }
+                ]
+            }
+        },
+        {
+            "attributes": {
+                "type": "Product2",
+                "referenceId": "Product2Ref3"
+            },
+            "Name": "Seasonal Loan",
+            "ProductCode": "Loan_Seasonal",
+            "Family": "Optima",
+            "IsActive": true,
+            "Description": "Working capital to stock your business for its busiest seasons, with an agile process.",
+            "Display_on_Portal__c": true,
+            "Name_ES__c": "Crédito de temporada",
+            "Tagline__c": "Invest in your inventory, we finance you!",
+            "Tagline_ES__c": "¡Invierte en tu inventario, nosotros te financiamos!",
+            "Description_ES__c": "Capital de trabajo para abastecer tu negocio en sus temporadas de mayor venta, con un proceso ágil.",
+            "Benefits__c": "Working capital for peak seasons\nAgile process\nAmounts from $300 to $10,000\nTerms from 1 to 6 months",
+            "Benefits_ES__c": "Capital de trabajo para temporadas altas\nProceso ágil\nMontos desde $300 hasta $10,000\nPlazos de 1 a 6 meses",
+            "Requirements__c": "Salvadoran citizen or permanent resident\nOver 21 years old\nGood credit record\nAt least 3 years of business experience",
+            "Requirements_ES__c": "Ser salvadoreño o residente permanente\nSer mayor de 21 años\nBuen récord crediticio\nExperiencia mínima de 3 años en el negocio",
+            "Min_Amount__c": 300,
+            "Max_Amount__c": 10000,
+            "Min_Term_Months__c": 1,
+            "Max_Term_Months__c": 6,
+            "Min_Age__c": 21,
+            "Interest_Rate__c": 30,
+            "Portal_Image_Path__c": "img/c_negocios_temporada.jpg",
+            "Portal_Sort_Order__c": 40,
+            "Portal_Product_Type__c": "Loan",
+            "Portal_Category__c": "Business",
+            "Product_Documents__r": {
+                "records": [
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef12"
+                        },
+                        "Name": "Business evidence",
+                        "Document_Code__c": "Business_Evidence",
+                        "Name_EN__c": "Business evidence",
+                        "Name_ES__c": "Evidencia del negocio",
+                        "Help_EN__c": "Photos of your business, invoices or business registration",
+                        "Help_ES__c": "Fotos de tu negocio, facturas o registro del negocio",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 50
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef13"
+                        },
+                        "Name": "Proof of income",
+                        "Document_Code__c": "Proof_of_Income",
+                        "Name_EN__c": "Proof of income",
+                        "Name_ES__c": "Comprobante de ingresos",
+                        "Help_EN__c": "Sales records, payslips or bank statements from the last 3 months",
+                        "Help_ES__c": "Registros de ventas, boletas de pago o estados de cuenta de los últimos 3 meses",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 40
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef14"
+                        },
+                        "Name": "Proof of address",
+                        "Document_Code__c": "Proof_of_Address",
+                        "Name_EN__c": "Proof of address",
+                        "Name_ES__c": "Comprobante de domicilio",
+                        "Help_EN__c": "Water or electricity bill from the last 3 months",
+                        "Help_ES__c": "Recibo de agua o luz de los últimos 3 meses",
+                        "Required__c": false,
+                        "Active__c": true,
+                        "Sort_Order__c": 30
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef15"
+                        },
+                        "Name": "ID document (back)",
+                        "Document_Code__c": "DUI_Back",
+                        "Name_EN__c": "ID document (back)",
+                        "Name_ES__c": "Documento de identidad (reverso)",
+                        "Help_EN__c": "Clear photo of the back of your ID card (or the photo page of your passport)",
+                        "Help_ES__c": "Foto clara del reverso de tu DUI (o la página con foto de tu pasaporte)",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 20
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef16"
+                        },
+                        "Name": "ID document (front)",
+                        "Document_Code__c": "DUI_Front",
+                        "Name_EN__c": "ID document (front)",
+                        "Name_ES__c": "Documento de identidad (frente)",
+                        "Help_EN__c": "Clear photo of the front of your ID card or passport",
+                        "Help_ES__c": "Foto clara del frente de tu DUI o pasaporte",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 10
+                    }
+                ]
+            }
+        },
+        {
+            "attributes": {
+                "type": "Product2",
+                "referenceId": "Product2Ref4"
+            },
+            "Name": "Working Capital Loan",
+            "ProductCode": "Loan_Working_Capital",
+            "Family": "Optima",
+            "IsActive": true,
+            "Description": "Get the working capital your business needs to buy inventory, cover operating expenses and seize growth opportunities.",
+            "Display_on_Portal__c": true,
+            "Name_ES__c": "Crédito para capital de trabajo",
+            "Tagline__c": "Loans to help your business grow!",
+            "Tagline_ES__c": "¡Créditos para el desarrollo de tu negocio!",
+            "Description_ES__c": "Obtén el capital de trabajo que tu negocio necesita para comprar inventario, cubrir gastos de operación y aprovechar oportunidades de crecimiento.",
+            "Benefits__c": "Buy inventory\nCover operating expenses\nSeize growth opportunities\nPersonalized advice\nAmounts from $500 to $25,000\nTerms from 12 to 84 months",
+            "Benefits_ES__c": "Compra de inventario\nCubre gastos de operación\nAprovecha oportunidades de crecimiento\nAsesoría personalizada\nMontos desde $500 hasta $25,000\nPlazos de 12 a 84 meses",
+            "Requirements__c": "Salvadoran citizen or permanent resident\nOver 21 years old\nGood credit record\nAt least 3 years of business experience",
+            "Requirements_ES__c": "Ser salvadoreño o residente permanente\nSer mayor de 21 años\nBuen récord crediticio\nExperiencia mínima de 3 años en el negocio",
+            "Min_Amount__c": 500,
+            "Max_Amount__c": 25000,
+            "Min_Term_Months__c": 12,
+            "Max_Term_Months__c": 84,
+            "Min_Age__c": 21,
+            "Interest_Rate__c": 22,
+            "Portal_Image_Path__c": "img/c_negocios_trabajo.jpg",
+            "Portal_Sort_Order__c": 20,
+            "Portal_Product_Type__c": "Loan",
+            "Portal_Category__c": "Business",
+            "Product_Documents__r": {
+                "records": [
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef17"
+                        },
+                        "Name": "Business evidence",
+                        "Document_Code__c": "Business_Evidence",
+                        "Name_EN__c": "Business evidence",
+                        "Name_ES__c": "Evidencia del negocio",
+                        "Help_EN__c": "Photos of your business, invoices or business registration",
+                        "Help_ES__c": "Fotos de tu negocio, facturas o registro del negocio",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 50
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef18"
+                        },
+                        "Name": "Proof of income",
+                        "Document_Code__c": "Proof_of_Income",
+                        "Name_EN__c": "Proof of income",
+                        "Name_ES__c": "Comprobante de ingresos",
+                        "Help_EN__c": "Sales records, payslips or bank statements from the last 3 months",
+                        "Help_ES__c": "Registros de ventas, boletas de pago o estados de cuenta de los últimos 3 meses",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 40
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef19"
+                        },
+                        "Name": "Proof of address",
+                        "Document_Code__c": "Proof_of_Address",
+                        "Name_EN__c": "Proof of address",
+                        "Name_ES__c": "Comprobante de domicilio",
+                        "Help_EN__c": "Water or electricity bill from the last 3 months",
+                        "Help_ES__c": "Recibo de agua o luz de los últimos 3 meses",
+                        "Required__c": false,
+                        "Active__c": true,
+                        "Sort_Order__c": 30
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef20"
+                        },
+                        "Name": "ID document (back)",
+                        "Document_Code__c": "DUI_Back",
+                        "Name_EN__c": "ID document (back)",
+                        "Name_ES__c": "Documento de identidad (reverso)",
+                        "Help_EN__c": "Clear photo of the back of your ID card (or the photo page of your passport)",
+                        "Help_ES__c": "Foto clara del reverso de tu DUI (o la página con foto de tu pasaporte)",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 20
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef21"
+                        },
+                        "Name": "ID document (front)",
+                        "Document_Code__c": "DUI_Front",
+                        "Name_EN__c": "ID document (front)",
+                        "Name_ES__c": "Documento de identidad (frente)",
+                        "Help_EN__c": "Clear photo of the front of your ID card or passport",
+                        "Help_ES__c": "Foto clara del frente de tu DUI o pasaporte",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 10
+                    }
+                ]
+            }
+        },
+        {
+            "attributes": {
+                "type": "Product2",
+                "referenceId": "Product2Ref5"
+            },
+            "Name": "Electronic Savings Account",
+            "ProductCode": "Savings_Electronic",
+            "Family": "Optima",
+            "IsActive": true,
+            "Description": "Your money is safe with us, earning competitive rates, with easy online access whenever you need it.",
+            "Display_on_Portal__c": true,
+            "Name_ES__c": "Cuenta de ahorro electrónico",
+            "Tagline__c": "Make your plans happen by saving with us!",
+            "Tagline_ES__c": "¡Concreta tus proyectos ahorrando con nosotros!",
+            "Description_ES__c": "Tu dinero está seguro con nosotros, con tasas competitivas y fácil acceso en línea cuando lo necesites.",
+            "Benefits__c": "Security and availability of your money\nA profitable savings account\nCheck your balances on our digital channels\nBacked by the Instituto de Garantía de Depósitos (IGD)",
+            "Benefits_ES__c": "Seguridad y disponibilidad de tu dinero\nCuenta de ahorro rentable\nConsulta tus saldos en nuestros canales digitales\nRespaldada por el Instituto de Garantía de Depósitos (IGD)",
+            "Requirements__c": "DUI, passport, resident card or minor's ID card\nProof of address (water or electricity bill) if your address differs from your ID\nAt least 16 years old\nSalvadoran citizen or permanent resident\nMinimum opening deposit of $5.00",
+            "Requirements_ES__c": "DUI, pasaporte, carné de residente o carné de minoridad\nComprobante de domicilio (recibo de agua o luz) si tu dirección es distinta a la de tu documento\nEdad mínima de 16 años\nSer salvadoreño o residente permanente\nMonto mínimo de apertura de $5.00",
+            "Min_Amount__c": 5,
+            "Min_Age__c": 16,
+            "Portal_Image_Path__c": "img/cuenta-electronica.png",
+            "Portal_Sort_Order__c": 10,
+            "Portal_Product_Type__c": "Savings",
+            "Portal_Category__c": "Personal",
+            "Product_Documents__r": {
+                "records": [
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef22"
+                        },
+                        "Name": "Proof of address",
+                        "Document_Code__c": "Proof_of_Address",
+                        "Name_EN__c": "Proof of address",
+                        "Name_ES__c": "Comprobante de domicilio",
+                        "Help_EN__c": "Water or electricity bill from the last 3 months",
+                        "Help_ES__c": "Recibo de agua o luz de los últimos 3 meses",
+                        "Required__c": false,
+                        "Active__c": true,
+                        "Sort_Order__c": 30
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef23"
+                        },
+                        "Name": "ID document (back)",
+                        "Document_Code__c": "DUI_Back",
+                        "Name_EN__c": "ID document (back)",
+                        "Name_ES__c": "Documento de identidad (reverso)",
+                        "Help_EN__c": "Clear photo of the back of your ID card (or the photo page of your passport)",
+                        "Help_ES__c": "Foto clara del reverso de tu DUI (o la página con foto de tu pasaporte)",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 20
+                    },
+                    {
+                        "attributes": {
+                            "type": "Product_Document__c",
+                            "referenceId": "Product_Document__cRef24"
+                        },
+                        "Name": "ID document (front)",
+                        "Document_Code__c": "DUI_Front",
+                        "Name_EN__c": "ID document (front)",
+                        "Name_ES__c": "Documento de identidad (frente)",
+                        "Help_EN__c": "Clear photo of the front of your ID card or passport",
+                        "Help_ES__c": "Foto clara del frente de tu DUI o pasaporte",
+                        "Required__c": true,
+                        "Active__c": true,
+                        "Sort_Order__c": 10
+                    }
+                ]
+            }
+        }
+    ]
+}

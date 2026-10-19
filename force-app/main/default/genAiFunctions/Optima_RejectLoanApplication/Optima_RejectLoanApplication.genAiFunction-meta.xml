@@ -4,7 +4,5 @@
     <invocationTarget>RejectLoanApplicationAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Reject Loan Application</masterLabel>
-    <progressIndicatorMessage>Recording the rejection</progressIndicatorMessage>
 </GenAiFunction>

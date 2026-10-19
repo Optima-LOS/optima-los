@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Application_Page_Path__c</field>
+        <value xsi:type="xsd:string">/applicationform</value>
+    </values>
+    <values>
+        <field>Email_Sending_Enabled__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Max_File_Size_MB__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>OTP_Enabled__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>OTP_Length__c</field>
+        <value xsi:type="xsd:double">6.0</value>
+    </values>
+    <values>
+        <field>OTP_Max_Attempts__c</field>
+        <value xsi:type="xsd:double">5.0</value>
+    </values>
+    <values>
+        <field>OTP_Max_Resends__c</field>
+        <value xsi:type="xsd:double">3.0</value>
+    </values>
+    <values>
+        <field>OTP_Resend_Cooldown_Seconds__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>OTP_Validity_Minutes__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>Org_Wide_Email_Address__c</field>
+        <value xsi:type="xsd:string">khateeja.k@theksquaregroup.com</value>
+    </values>
+    <values>
+        <field>Sender_Name__c</field>
+        <value xsi:type="xsd:string">Optima</value>
+    </values>
+    <values>
+        <field>Site_Base_URL__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Support_Email__c</field>
+        <value xsi:type="xsd:string">atencionalcliente@optima.com.sv</value>
+    </values>
+    <values>
+        <field>Support_Phone__c</field>
+        <value xsi:type="xsd:string">(503) 2121-0606</value>
+    </values>
+    <values>
+        <field>Test_OTP_Code__c</field>
+        <value xsi:type="xsd:string">999999</value>
+    </values>
+    <values>
+        <field>Token_Validity_Hours__c</field>
+        <value xsi:type="xsd:double">168.0</value>
+    </values>
+</CustomMetadata>

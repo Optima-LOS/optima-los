@@ -4,7 +4,5 @@
     <invocationTarget>ListPendingApplicationsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>List Pending Review Applications</masterLabel>
-    <progressIndicatorMessage>Finding applications pending review</progressIndicatorMessage>
 </GenAiFunction>

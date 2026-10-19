@@ -4,7 +4,5 @@
     <invocationTarget>GetLoanApplicationDetailsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Get Loan Application Details</masterLabel>
-    <progressIndicatorMessage>Getting application details</progressIndicatorMessage>
 </GenAiFunction>

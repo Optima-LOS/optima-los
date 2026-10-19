@@ -1,24 +1,22 @@
 {
-    "required":  [
-                     "loanApplicationId"
-                 ],
-    "unevaluatedProperties":  false,
-    "properties":  {
-                       "loanApplicationId":  {
-                                                 "title":  "loanApplicationId",
-                                                 "description":  "Application number, for example APP-001001, or the record Id.",
-                                                 "lightning:type":  "lightning__textType",
-                                                 "lightning:isPII":  false,
-                                                 "copilotAction:isUserInput":  true
-                                             },
-                       "comments":  {
-                                        "title":  "comments",
-                                        "description":  "Loan Officer review comments.",
-                                        "lightning:type":  "lightning__textType",
-                                        "lightning:isPII":  false,
-                                        "copilotAction:isUserInput":  true
-                                    }
-                   },
-    "lightning:type":  "lightning__objectType",
-    "lightning:textIndexed":  true
+  "required" : [ "loanApplicationId" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "loanApplicationId" : {
+      "title" : "loanApplicationId",
+      "description" : "Application number, for example APP-001001, or the record Id.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "comments" : {
+      "title" : "comments",
+      "description" : "Loan Officer review comments.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
 }

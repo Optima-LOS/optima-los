@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Requirements_EN__c</fullName>
+    <description>One requirement per line.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Requirements (EN)</label>
+    <length>5000</length>
+    <type>LongTextArea</type>
+    <visibleLines>5</visibleLines>
+</CustomField>

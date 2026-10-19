@@ -4,7 +4,5 @@
     <invocationTarget>ApproveForManagerReviewAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Approve for Manager Review</masterLabel>
-    <progressIndicatorMessage>Recording the Loan Officer approval</progressIndicatorMessage>
 </GenAiFunction>

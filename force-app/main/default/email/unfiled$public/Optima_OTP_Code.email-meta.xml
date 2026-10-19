@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
     <available>true</available>
     <description>Optima verification code email (registration and resume, English and Spanish). The subject and body are rendered by OptimaEmailService when the code is issued, so it looks exactly like the other Optima emails.</description>
     <encodingKey>UTF-8</encodingKey>

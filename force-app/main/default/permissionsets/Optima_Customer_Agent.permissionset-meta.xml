@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <label>Optima Customer Agent</label>
-    <description>For the Loan Product Assistance agent user on the Optima website: runs the product actions and reads the public product catalogue and the documents each product needs.</description>
-    <hasActivationRequired>false</hasActivationRequired>
     <classAccesses>
-        <apexClass>OptimaVerifyRegistrationAction</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>OptimaRegisterApplicantAction</apexClass>
+        <apexClass>OptimaEstimatePaymentAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -16,17 +9,24 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>OptimaProductAgentService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>OptimaProductDetailsAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>OptimaEstimatePaymentAction</apexClass>
+        <apexClass>OptimaRegisterApplicantAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>OptimaProductAgentService</apexClass>
+        <apexClass>OptimaVerifyRegistrationAction</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <description>For the Loan Product Assistance agent user on the Optima website: runs the product actions and reads the public product catalogue and the documents each product needs.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Optima Customer Agent</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>

@@ -4,7 +4,5 @@
     <invocationTarget>FinalApproveLoanAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
-    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
     <masterLabel>Final Approve Loan Application</masterLabel>
-    <progressIndicatorMessage>Recording the final approval</progressIndicatorMessage>
 </GenAiFunction>
