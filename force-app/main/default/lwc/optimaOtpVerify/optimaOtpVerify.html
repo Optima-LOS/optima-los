@@ -1,0 +1,69 @@
+<template>
+    <div class="otp o-fade-up">
+        <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 6.5h16v11H4z"></path><path d="M4 7l8 6 8-6"></path></svg>
+            <span class="badge">
+                <svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"></path></svg>
+            </span>
+        </div>
+        <h2 class="o-h2 title">{L.otpTitle}</h2>
+        <p class="o-lead subtitle">{subtitle}</p>
+
+        <form class="form" novalidate onsubmit={handleSubmit}>
+            <fieldset class="digits" aria-label={L.otpCodeLabel}>
+                <template for:each={digits} for:item="digit">
+                    <input
+                        key={digit.key}
+                        class={digit.cssClass}
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="1"
+                        autocomplete={digit.autocomplete}
+                        aria-label={digit.ariaLabel}
+                        value={digit.value}
+                        data-index={digit.index}
+                        oninput={handleDigitInput}
+                        onkeydown={handleKeyDown}
+                        onpaste={handlePaste}
+                        onfocus={handleFocus}
+                        disabled={verifying}
+                    />
+                </template>
+            </fieldset>
+
+            <template lwc:if={errorText}>
+                <p class="o-error-text error" role="alert">{errorText}</p>
+            </template>
+            <template lwc:elseif={infoText}>
+                <p class="info" role="status">{infoText}</p>
+            </template>
+
+            <button class="o-btn o-btn-primary o-btn-block" type="submit" disabled={verifyDisabled}>
+                <template lwc:if={verifying}><span class="o-spinner"></span>{L.verifying}</template>
+                <template lwc:else>{L.verify}</template>
+            </button>
+        </form>
+
+        <div class="meta">
+            <span class={expiryClass}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
+                {expiryText}
+            </span>
+            <template lwc:if={canResend}>
+                <button class="link" type="button" onclick={handleResend} disabled={resending}>
+                    <template lwc:if={resending}>{L.resending}</template>
+                    <template lwc:else>{L.resendCode}</template>
+                </button>
+            </template>
+            <template lwc:elseif={showResendTimer}>
+                <span class="muted">{resendText}</span>
+            </template>
+        </div>
+
+        <p class="hint">{L.otpSpamHint}</p>
+        <button class="back" type="button" onclick={handleBack}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+            {L.changeDetails}
+        </button>
+    </div>
+</template>

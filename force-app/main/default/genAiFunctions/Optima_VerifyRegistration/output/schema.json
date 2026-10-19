@@ -1,0 +1,25 @@
+{
+    "unevaluatedProperties": false,
+    "properties": {
+        "success": {
+            "title": "success",
+            "description": "Whether the application was created.",
+            "lightning:type": "lightning__booleanType",
+            "lightning:isPII": false,
+            "copilotAction:isDisplayable": true,
+            "copilotAction:isUsedByPlanner": true,
+            "copilotAction:useHydratedPrompt": false
+        },
+        "message": {
+            "title": "message",
+            "description": "Application number and continue link, or what to do next.",
+            "lightning:type": "lightning__textType",
+            "lightning:isPII": false,
+            "copilotAction:isDisplayable": true,
+            "copilotAction:isUsedByPlanner": true,
+            "copilotAction:useHydratedPrompt": false
+        }
+    },
+    "lightning:type": "lightning__objectType",
+    "lightning:textIndexed": true
+}

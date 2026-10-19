@@ -1,0 +1,177 @@
+<template>
+    <!-- Hero -->
+    <section class="hero">
+        <div class="o-container hero-grid">
+            <div class="hero-copy o-fade-up">
+                <span class="o-eyebrow"><span class="dot"></span>{L.heroEyebrow}</span>
+                <h1 class="o-h1 hero-title">{L.heroTitle}</h1>
+                <p class="o-lead hero-sub">{L.heroSubtitle}</p>
+                <div class="hero-ctas">
+                    <a class="o-btn o-btn-navy" href={registerUrl}>
+                        {L.heroPrimary}
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    </a>
+                    <button class="o-btn o-btn-outline" type="button" onclick={scrollToCalculator}>{L.calcTitle}</button>
+                </div>
+                <ul class="hero-badges">
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{L.heroBadgeOnline}</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{L.heroBadgeAdvice}</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{L.heroBadgeIgd}</li>
+                </ul>
+            </div>
+
+            <div class="hero-visual o-fade-up">
+                <div class="hero-photo" style={heroPhotoStyle} role="img" aria-label={L.heroEyebrow}></div>
+                <div class="float-card">
+                    <p class="float-title">{L.heroCardTitle}</p>
+                    <ol class="float-steps">
+                        <li class="done"><span class="tick">1</span>{L.heroCardStep1}</li>
+                        <li class="done"><span class="tick">2</span>{L.heroCardStep2}</li>
+                        <li><span class="tick">3</span>{L.heroCardStep3}</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Optima -->
+    <section class="o-section why">
+        <div class="o-container">
+            <div class="section-head">
+                <h2 class="o-h2">{L.whyTitle}</h2>
+                <p class="o-lead">{L.whySubtitle}</p>
+            </div>
+            <div class="why-grid">
+                <article class="why-item">
+                    <span class="why-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span>
+                    <h3 class="o-h3">{L.why1Title}</h3>
+                    <p>{L.why1Text}</p>
+                </article>
+                <article class="why-item">
+                    <span class="why-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5"></path></svg></span>
+                    <h3 class="o-h3">{L.why2Title}</h3>
+                    <p>{L.why2Text}</p>
+                </article>
+                <article class="why-item">
+                    <span class="why-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"></path><path d="M8.8 12.2l2.3 2.3 4.2-4.6"></path></svg></span>
+                    <h3 class="o-h3">{L.why3Title}</h3>
+                    <p>{L.why3Text}</p>
+                </article>
+                <article class="why-item">
+                    <span class="why-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10"></path><path d="M9.5 20v-5.5h5V20"></path></svg></span>
+                    <h3 class="o-h3">{L.why4Title}</h3>
+                    <p>{L.why4Text}</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products -->
+    <section class="o-section products" data-id="products">
+        <div class="o-container">
+            <div class="section-head split">
+                <div class="head-text">
+                    <span class="o-eyebrow">{L.productsEyebrow}</span>
+                    <h2 class="o-h2">{L.productsTitle}</h2>
+                    <p class="o-lead">{L.productsSubtitle}</p>
+                </div>
+                <div class="filters" role="tablist">
+                    <template for:each={filters} for:item="filter">
+                        <button key={filter.value} class={filter.cssClass} type="button" role="tab" aria-selected={filter.selected} data-value={filter.value} onclick={handleFilter}>
+                            {filter.label}
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={loading}>
+                <div class="loading"><span class="o-spinner"></span><span>{L.loadingProducts}</span></div>
+            </template>
+            <template lwc:elseif={errorText}>
+                <div class="o-alert o-alert-error">{errorText}</div>
+            </template>
+            <template lwc:else>
+                <div class="product-grid">
+                    <template for:each={visibleProducts} for:item="product">
+                        <article key={product.code} class="product-card">
+                            <a class="product-media" href={product.detailUrl} aria-label={product.name}>
+                                <img src={product.image} alt={product.name} loading="lazy" />
+                            </a>
+                            <div class="product-body">
+                                <div class="product-meta">
+                                    <span class={product.typeClass}>{product.typeLabel}</span>
+                                    <span class="product-category">{product.categoryLabel}</span>
+                                </div>
+                                <h3 class="o-h3">{product.name}</h3>
+                                <p class="product-tagline">{product.tagline}</p>
+                                <dl class="product-facts">
+                                    <div>
+                                        <dt>{product.amountCaption}</dt>
+                                        <dd>{product.amountLabel}</dd>
+                                    </div>
+                                    <template lwc:if={product.hasTerm}>
+                                        <div>
+                                            <dt>{L.term}</dt>
+                                            <dd>{product.termLabel}</dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                                <div class="product-actions">
+                                    <a class="o-btn o-btn-outline" href={product.detailUrl}>{L.viewDetails}</a>
+                                    <a class="o-btn o-btn-navy" href={product.applyUrl}>{L.apply}</a>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- EMI calculator -->
+    <section class="o-section calculator" data-id="calculator">
+        <div class="o-container">
+            <c-optima-emi-calculator register-path={registerPath} default-rate={calculatorRate}></c-optima-emi-calculator>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="o-section how">
+        <div class="o-container">
+            <div class="section-head">
+                <span class="o-eyebrow">{L.howEyebrow}</span>
+                <h2 class="o-h2">{L.howTitle}</h2>
+            </div>
+            <ol class="how-grid">
+                <li class="how-step">
+                    <span class="how-num">01</span>
+                    <h3 class="o-h3">{L.how1Title}</h3>
+                    <p>{L.how1Text}</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-num">02</span>
+                    <h3 class="o-h3">{L.how2Title}</h3>
+                    <p>{L.how2Text}</p>
+                </li>
+                <li class="how-step">
+                    <span class="how-num">03</span>
+                    <h3 class="o-h3">{L.how3Title}</h3>
+                    <p>{L.how3Text}</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Resume band -->
+    <section class="resume">
+        <div class="o-container">
+            <div class="resume-inner">
+                <div>
+                    <h2 class="o-h2 resume-title">{L.resumeBandTitle}</h2>
+                    <p class="resume-text">{L.resumeBandText}</p>
+                </div>
+                <a class="o-btn o-btn-primary" href={resumeUrl}>{L.resumeBandButton}</a>
+            </div>
+        </div>
+    </section>
+</template>

@@ -1,0 +1,234 @@
+@import 'c/optimaStyles';
+
+.wrap {
+    display: grid;
+    gap: 20px;
+}
+
+.progress-row {
+    display: grid;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: var(--o-bg);
+}
+
+.progress-text {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--o-ink);
+}
+
+.bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--o-line);
+    overflow: hidden;
+}
+
+.fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--o-green);
+    transition: width 0.4s ease;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1.5px dashed var(--o-line);
+    background: var(--o-white);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.item.done {
+    border-style: solid;
+    border-color: rgba(141, 198, 63, 0.6);
+    background: #fbfdf7;
+}
+
+.doc-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--o-sky-soft);
+}
+
+.doc-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #0b6a94;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.item.done .doc-icon {
+    background: var(--o-green);
+}
+
+.item.done .doc-icon svg {
+    stroke: var(--o-navy);
+    stroke-width: 2.6;
+}
+
+.doc-body {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.doc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.doc-name {
+    font-weight: 700;
+    color: var(--o-ink);
+    font-size: 15px;
+}
+
+.tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--o-bg);
+    color: var(--o-muted);
+}
+
+.tag-req {
+    background: rgba(10, 0, 69, 0.08);
+    color: var(--o-navy);
+}
+
+.doc-help {
+    font-size: 13px;
+    color: var(--o-muted);
+}
+
+.file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--o-navy);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.doc-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: var(--o-warning-soft);
+    color: var(--o-warning);
+}
+
+.status-uploaded {
+    background: var(--o-sky-soft);
+    color: #0b6a94;
+}
+
+.status-verified {
+    background: var(--o-green-soft);
+    color: #3f6b12;
+}
+
+.status-rejected {
+    background: var(--o-danger-soft);
+    color: var(--o-danger);
+}
+
+.upload {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+    position: relative;
+}
+
+.upload svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.o-btn-outline.remove,
+.o-btn-outline.remove:hover {
+    color: var(--o-danger) !important;
+}
+
+.o-btn-outline.remove:hover {
+    border-color: var(--o-danger) !important;
+}
+
+.remove .o-spinner {
+    width: 16px;
+    height: 16px;
+}
+
+.upload:focus-within {
+    outline: 3px solid var(--o-sky);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .item {
+        grid-template-columns: auto 1fr;
+    }
+
+    .doc-actions {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+}

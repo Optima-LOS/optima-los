@@ -1,0 +1,10 @@
+Royalty-free photos used by the Optima PoC portal (img/stock/).
+All are licensed under the Unsplash License (https://unsplash.com/license): free for commercial and non-commercial use, no permission or attribution required.
+
+hero-shop-owner.jpg   Blake Wisz            https://unsplash.com/photos/two-women-near-tables-GFrBMipOd_E
+working-capital.jpg   Ali Mkumbwa           https://unsplash.com/photos/a-man-in-an-apron-looking-at-a-cell-phone-uk3ey_vhDKA
+asset-acquisition.jpg Tofan Teodor          https://unsplash.com/photos/man-sitting-in-open-van-filled-with-goods-TspX28oJyqg
+seasonal.jpg          Kelvin Zyteng         https://unsplash.com/photos/woman-selling-jackfruit-and-watermelons-gjCqA_ugDoQ
+home-improvement.jpg  Renovations Certified https://unsplash.com/photos/person-cutting-tile-with-angle-grinder-6dnuVViEiR8
+savings.jpg           CardMapr              https://unsplash.com/photos/person-using-smartphone-for-contactless-payment-XH2JFgT4Abc
+resume.jpg            Brooke Cagle          https://unsplash.com/photos/woman-using-laptop-while-sitting-on-chair-xcgh5_-QIXc

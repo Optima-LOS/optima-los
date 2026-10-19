@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Subject__c</fullName>
+    <description>Subject of the code email, rendered when the code is issued. Sent by the Optima_OTP_Code email alert. Not visible to any user.</description>
+    <label>Email Subject</label>
+    <length>255</length>
+    <type>Text</type>
+</CustomField>

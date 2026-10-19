@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product_Document__c</fullName>
+    <description>Product document this check applies to.</description>
+    <label>Product Document</label>
+    <referenceTo>Product_Document__c</referenceTo>
+    <relationshipLabel>Verification Rules</relationshipLabel>
+    <relationshipName>Verification_Rules</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackHistory>false</trackHistory>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

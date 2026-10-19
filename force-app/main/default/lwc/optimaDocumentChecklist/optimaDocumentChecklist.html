@@ -1,0 +1,65 @@
+<template>
+    <div class="wrap">
+        <div class="progress-row">
+            <div class="progress-text">
+                <strong>{progressLabel}</strong>
+                <span class="o-small">{subtitle}</span>
+            </div>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent}>
+                <span class="fill" style={progressStyle}></span>
+            </div>
+        </div>
+
+        <ul class="list">
+            <template for:each={items} for:item="doc">
+                <li key={doc.id} class={doc.cssClass}>
+                    <span class="doc-icon" aria-hidden="true">
+                        <template lwc:if={doc.isDone}>
+                            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                        </template>
+                        <template lwc:else>
+                            <svg viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 01-.5.5h-10A.5.5 0 017 20z"></path><path d="M14 3.5V8h4"></path></svg>
+                        </template>
+                    </span>
+                    <div class="doc-body">
+                        <div class="doc-head">
+                            <span class="doc-name">{doc.name}</span>
+                            <template lwc:if={doc.required}><span class="tag tag-req">{L.required}</span></template>
+                            <template lwc:else><span class="tag">{L.optional}</span></template>
+                        </div>
+                        <span class="doc-help">{doc.help}</span>
+                        <template lwc:if={doc.fileName}>
+                            <span class="file">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l5.5-5.5a2.5 2.5 0 013.5 3.5l-7 7a4 4 0 01-5.7-5.7L11 5"></path></svg>
+                                {doc.fileName}
+                            </span>
+                        </template>
+                        <template lwc:if={doc.error}><span class="o-error-text">{doc.error}</span></template>
+                    </div>
+                    <div class="doc-actions">
+                        <span class={doc.statusClass}>{doc.statusLabel}</span>
+                        <template lwc:if={doc.canRemove}>
+                            <button type="button" class="o-btn o-btn-outline upload remove" data-id={doc.id} onclick={handleRemove} disabled={doc.busy}>
+                                <template lwc:if={doc.removing}><span class="o-spinner"></span>{L.removing}</template>
+                                <template lwc:else>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 001.5 1.5h7a1.5 1.5 0 001.5-1.5L18 7M9 7V4.5A.5.5 0 019.5 4h5a.5.5 0 01.5.5V7"></path></svg>
+                                    {L.remove}
+                                </template>
+                            </button>
+                        </template>
+                        <template lwc:elseif={doc.canUpload}>
+                            <label class="o-btn o-btn-navy upload">
+                                <input class="o-sr-only" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" data-id={doc.id} onchange={handleFile} disabled={doc.uploading} />
+                                <template lwc:if={doc.uploading}><span class="o-spinner"></span>{L.uploading}</template>
+                                <template lwc:else>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>
+                                    {L.upload}
+                                </template>
+                            </label>
+                        </template>
+                    </div>
+                </li>
+            </template>
+        </ul>
+    </div>
+</template>

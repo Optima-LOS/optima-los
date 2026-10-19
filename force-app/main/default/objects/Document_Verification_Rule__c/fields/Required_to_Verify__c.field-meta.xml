@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Required_to_Verify__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Verify stays locked until this check is ticked.</description>
+    <label>Required to Verify</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

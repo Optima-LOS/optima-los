@@ -1,0 +1,188 @@
+@import 'c/optimaStyles';
+
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--o-navy);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bar-inner {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 68px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.logo {
+    height: 38px;
+    width: auto;
+    display: block;
+}
+
+.nav {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+}
+
+/* !important: the site theme colours every link; header links must stay white on navy */
+.nav-link,
+.nav-link:link,
+.nav-link:visited {
+    position: relative;
+    color: #ffffff !important;
+    text-decoration: none !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    opacity: 0.72;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link:link:hover,
+.nav-link:visited:hover {
+    color: #ffffff !important;
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.06);
+    outline: none;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lang:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.lang:focus-visible {
+    outline: 3px solid var(--o-sky);
+    outline-offset: 2px;
+}
+
+.globe {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--o-green);
+    stroke-width: 1.8;
+}
+
+.lang-opt.active {
+    color: var(--o-white);
+}
+
+.lang-divider {
+    opacity: 0.35;
+}
+
+.apply {
+    min-height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+}
+
+.burger {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+}
+
+.burger svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--o-white);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.mobile-menu {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .nav,
+    .apply {
+        display: none;
+    }
+
+    .burger {
+        display: inline-flex;
+    }
+
+    .mobile-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px 24px 24px;
+        background: var(--o-navy);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        animation: o-fade-up 0.25s ease both;
+    }
+
+    .mobile-link,
+    .mobile-link:link,
+    .mobile-link:visited {
+        color: #ffffff !important;
+        text-decoration: none !important;
+        font-size: 16px;
+        font-weight: 550;
+        padding: 14px 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu .o-btn {
+        margin-top: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .bar-inner {
+        gap: 12px;
+        height: 68px;
+    }
+
+    .logo {
+        height: 36px;
+    }
+}

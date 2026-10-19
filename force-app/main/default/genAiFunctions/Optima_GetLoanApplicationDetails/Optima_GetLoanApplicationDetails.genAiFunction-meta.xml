@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Returns the details of one loan application: status, applicant, product, requested amount, documents, missing documents, reviewer decisions and comments, and a record link.</description>
+    <invocationTarget>GetLoanApplicationDetailsAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <masterLabel>Get Loan Application Details</masterLabel>
+    <progressIndicatorMessage>Getting application details</progressIndicatorMessage>
+</GenAiFunction>

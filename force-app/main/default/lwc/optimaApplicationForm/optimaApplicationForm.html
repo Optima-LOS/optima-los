@@ -1,0 +1,186 @@
+<template>
+    <section class="page">
+        <div class="o-container">
+            <template lwc:if={loading}>
+                <div class="state">
+                    <span class="o-spinner"></span>
+                    <span>{L.appLoading}</span>
+                </div>
+            </template>
+
+            <template lwc:elseif={invalidLink}>
+                <div class="o-card message o-fade-up">
+                    <div class="message-icon warn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1 1"></path><path d="M14 10a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1-1"></path><path d="M4 4l16 16"></path></svg>
+                    </div>
+                    <h1 class="o-h2">{L.invalidLinkTitle}</h1>
+                    <p class="o-lead">{L.invalidLinkText}</p>
+                    <a class="o-btn o-btn-primary" href={resumeUrl}>{L.requestNewLink}</a>
+                </div>
+            </template>
+
+            <template lwc:elseif={isSubmitted}>
+                <div class="o-card message o-fade-up">
+                    <div class="message-icon ok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                    </div>
+                    <h1 class="o-h2">{L.submittedTitle}</h1>
+                    <p class="o-lead">{submittedText}</p>
+                    <div class="pill-row">
+                        <span class="o-chip o-chip-navy">{L.applicationNumber}: {app.applicationNumber}</span>
+                        <span class="o-chip o-chip-green">{statusLabel}</span>
+                        <template lwc:if={submittedDate}><span class="o-chip">{L.submittedOn} {submittedDate}</span></template>
+                    </div>
+                    <a class="o-btn o-btn-navy" href={homeUrl}>{L.backHome}</a>
+                </div>
+            </template>
+
+            <template lwc:elseif={app}>
+                <header class="head o-fade-up">
+                    <div>
+                        <span class="o-eyebrow">{L.appEyebrow} · {app.applicationNumber}</span>
+                        <h1 class="o-h2">{greeting}</h1>
+                    </div>
+                    <span class="o-chip o-chip-navy">{statusLabel}</span>
+                </header>
+
+                <ol class="stepper">
+                    <template for:each={steps} for:item="step">
+                        <li key={step.key} class={step.cssClass}>
+                            <button type="button" data-step={step.key} onclick={goToStep}>
+                                <span class="step-num">
+                                    <template lwc:if={step.complete}>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                                    </template>
+                                    <template lwc:else>{step.number}</template>
+                                </span>
+                                <span class="step-label">{step.label}</span>
+                            </button>
+                        </li>
+                    </template>
+                </ol>
+
+                <div class="layout">
+                    <div class="o-card main">
+                        <template lwc:if={serverError}>
+                            <div class="o-alert o-alert-error server-error" role="alert">{serverError}</div>
+                        </template>
+
+                        <template lwc:if={isPersonalStep}>
+                            <h2 class="o-h3 step-title">{L.stepPersonal}</h2>
+                            <c-optima-personal-info applicant={app.applicant} product={app.product} request={requestDetails} product-detail-path={productDetailPath} saving={saving} onsave={handleSavePersonal}></c-optima-personal-info>
+                        </template>
+
+                        <template lwc:if={isDocumentsStep}>
+                            <h2 class="o-h3 step-title">{L.docsTitle}</h2>
+                            <c-optima-document-checklist documents={app.documents} token={token} ondocumentchange={handleDocumentChange}></c-optima-document-checklist>
+                            <div class="actions">
+                                <button class="o-btn o-btn-outline" type="button" data-step="personal" onclick={goToStep}>{L.back}</button>
+                                <button class="o-btn o-btn-primary" type="button" data-step="review" onclick={goToStep}>{L.continueReview}</button>
+                            </div>
+                        </template>
+
+                        <template lwc:if={isReviewStep}>
+                            <h2 class="o-h3 step-title">{L.reviewTitle}</h2>
+                            <p class="o-small review-sub">{L.reviewSubtitle}</p>
+
+                            <div class="review-block">
+                                <div class="review-head">
+                                    <h3>{L.stepPersonal}</h3>
+                                    <button class="link" type="button" data-step="personal" onclick={goToStep}>{L.edit}</button>
+                                </div>
+                                <dl class="review-grid">
+                                    <template for:each={reviewRows} for:item="row">
+                                        <div key={row.label}>
+                                            <dt>{row.label}</dt>
+                                            <dd>{row.value}</dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+
+                            <div class="review-block">
+                                <div class="review-head">
+                                    <h3>{L.stepDocuments}</h3>
+                                    <button class="link" type="button" data-step="documents" onclick={goToStep}>{L.edit}</button>
+                                </div>
+                                <ul class="review-docs">
+                                    <template for:each={reviewDocs} for:item="doc">
+                                        <li key={doc.id}>
+                                            <span class={doc.dotClass}></span>
+                                            <span class="review-doc-name">{doc.name}</span>
+                                            <span class="o-small">{doc.statusLabel}</span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+
+                            <template lwc:if={hasMissing}>
+                                <div class="o-alert o-alert-info">
+                                    <div>
+                                        <strong>{L.missingItems}</strong>
+                                        <ul class="missing">
+                                            <template for:each={missingItems} for:item="item">
+                                                <li key={item}>{item}</li>
+                                            </template>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <label class={declarationClass}>
+                                <input type="checkbox" checked={declarationAccepted} onchange={handleDeclaration} />
+                                <span class="checkmark" aria-hidden="true"></span>
+                                <span>{L.declaration}</span>
+                            </label>
+
+                            <div class="actions">
+                                <button class="o-btn o-btn-outline" type="button" data-step="documents" onclick={goToStep}>{L.back}</button>
+                                <button class="o-btn o-btn-primary" type="button" onclick={handleSubmit} disabled={submitDisabled}>
+                                    <template lwc:if={submitting}><span class="o-spinner"></span>{L.submitting}</template>
+                                    <template lwc:else>{L.submitApplication}</template>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+
+                    <aside class="aside">
+                        <div class="o-card summary">
+                            <template lwc:if={productView}>
+                                <img src={productView.image} alt={productView.name} />
+                            </template>
+                            <div class="summary-body">
+                                <span class="o-small summary-caption">{L.summaryTitle}</span>
+                                <h2 class="o-h3">{productName}</h2>
+                                <dl>
+                                    <div><dt>{L.applicationNumber}</dt><dd>{app.applicationNumber}</dd></div>
+                                    <template lwc:if={isLoan}>
+                                        <div><dt>{L.amount}</dt><dd>{requestedAmountLabel}</dd></div>
+                                        <div><dt>{L.term}</dt><dd>{termLabel}</dd></div>
+                                    </template>
+                                    <template lwc:else>
+                                        <template lwc:if={initialDepositLabel}>
+                                            <div><dt>{L.initialDeposit}</dt><dd>{initialDepositLabel}</dd></div>
+                                        </template>
+                                    </template>
+                                    <div><dt>{L.status}</dt><dd>{statusLabel}</dd></div>
+                                </dl>
+                                <div class="mini-progress">
+                                    <span class="o-small">{docsProgressLabel}</span>
+                                    <div class="bar"><span class="fill" style={docsProgressStyle}></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o-card help">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h3l1.5 4-2 1.5a11 11 0 005.5 5.5l1.5-2 4 1.5v3a1.5 1.5 0 01-1.5 1.5A15.5 15.5 0 013.5 6 1.5 1.5 0 015 4.5z"></path></svg>
+                            <div>
+                                <strong>{L.footerContact}</strong>
+                                <span>(503) 2121-0606</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </template>
+        </div>
+    </section>
+</template>

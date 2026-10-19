@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lists loan applications waiting on a reviewer: Submitted, Under Review or Pending Manager Approval.</description>
+    <invocationTarget>ListPendingApplicationsAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <masterLabel>List Pending Review Applications</masterLabel>
+    <progressIndicatorMessage>Finding applications pending review</progressIndicatorMessage>
+</GenAiFunction>

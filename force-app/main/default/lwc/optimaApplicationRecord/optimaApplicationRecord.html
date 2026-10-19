@@ -1,0 +1,372 @@
+<template>
+    <div class="rec">
+        <template lwc:if={loading}>
+            <div class="surface loading"><lightning-spinner alternative-text="Loading application" size="small"></lightning-spinner></div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="surface note note-danger">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={app}>
+            <!-- Header: everything needed to recognise the case, then the path -->
+            <section class="surface head">
+                <div class="head-row">
+                    <div class="identity">
+                        <div class="avatar" aria-hidden="true">{initials}</div>
+                        <div class="titles">
+                            <p class="kicker">Application Form</p>
+                            <div class="title-line">
+                                <h1 class="title">{app.name}</h1>
+                                <span class={statusBadgeClass}>{app.status}</span>
+                                <template lwc:if={waiting}>
+                                    <span class={waiting.cls}>
+                                        <lightning-icon icon-name="utility:clock" size="xx-small" class="waiting-icon"></lightning-icon>
+                                        <span>{waiting.label}</span>
+                                    </span>
+                                </template>
+                            </div>
+                            <p class="subtitle">
+                                <template lwc:if={primaryApplicant}>
+                                    <button type="button" class="text-link" data-id={primaryApplicant.id} onclick={openApplicant}
+                                        title="Open applicant in a new tab">{primaryApplicant.name}</button>
+                                    <span class="sep">·</span>
+                                </template>
+                                <span>{productText}</span>
+                                <span class="sep">·</span>
+                                <lightning-formatted-number value={app.requestedAmount} format-style="currency"
+                                    currency-code={app.currencyCode}></lightning-formatted-number>
+                                <span class="sep">·</span>
+                                <span>{termText}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="head-actions">
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
+                            alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+                        <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
+                            <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
+                            <span>Edit</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ps-path-row">
+                    <ol class="ps-path" aria-label="Application status">
+                        <template for:each={steps} for:item="step">
+                            <li key={step.value} class={step.itemClass}>
+                                <button type="button" class="ps-stage-btn" data-status={step.value}
+                                    onclick={handleStageClick} disabled={step.disabled} title={step.title}
+                                    aria-current={step.ariaCurrent}>
+                                    <template lwc:if={step.complete}><span class="ps-check" aria-hidden="true">✓</span></template>
+                                    <span class="ps-stage-label">{step.label}</span>
+                                </button>
+                            </li>
+                        </template>
+                    </ol>
+                    <div class="ps-path-actions">
+                        <button type="button" class="btn btn-primary btn-path" onclick={handlePathAction}
+                            disabled={pathActionDisabled} title={pathActionTitle}>{pathActionLabel}</button>
+                        <lightning-button-menu alternative-text="Other outcomes" icon-name="utility:down"
+                            variant="border-filled" menu-alignment="right" onselect={handleMenu} disabled={menuDisabled}>
+                            <lightning-menu-item value="More Information Required" label="Request More Information"
+                                disabled={moreInfoDisabled}></lightning-menu-item>
+                            <lightning-menu-item value="Rejected" label="Reject Application"></lightning-menu-item>
+                        </lightning-button-menu>
+                    </div>
+                </div>
+                <template lwc:if={roleHint}><p class="role-hint">{roleHint}</p></template>
+
+                <template lwc:if={banner}>
+                    <div class={banner.cls}>
+                        <lightning-icon icon-name={banner.icon} size="x-small" class="banner-icon"></lightning-icon>
+                        <strong>{banner.title}</strong>
+                        <span>{banner.text}</span>
+                    </div>
+                </template>
+            </section>
+
+            <!-- Can I decide? Readiness on the left, the borrower on the right -->
+            <section class="columns columns-ready">
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:task" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Review Readiness</span>
+                        </h2>
+                        <span class={readinessSummary.cls}>{readinessSummary.label}</span>
+                    </div>
+                    <ul class="check-list">
+                        <template for:each={readinessItems} for:item="item">
+                            <li key={item.key} class="check-row">
+                                <span class={item.iconClass}><lightning-icon icon-name={item.icon} size="xx-small"></lightning-icon></span>
+                                <span class="check-label">{item.label}</span>
+                                <span class="check-value">{item.value}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <div class="surface panel">
+                    <p class="label">Borrower &amp; Loan</p>
+                    <div class="borrower-head">
+                        <span class="borrower-avatar" aria-hidden="true">{initials}</span>
+                        <div class="borrower-main">
+                            <h2 class="borrower-name">{borrowerName}</h2>
+                            <p class="hint">{borrowerContact}</p>
+                        </div>
+                        <span class="badge badge-navy">{borrowerType}</span>
+                        <template lwc:if={primaryApplicant}>
+                            <button type="button" class="btn btn-ghost btn-sm btn-with-icon" data-id={primaryApplicant.id}
+                                onclick={openApplicant} title="Open applicant in a new tab">
+                                <lightning-icon icon-name="utility:new_window" size="xx-small" class="icon-navy"></lightning-icon>
+                                <span>Open Profile</span>
+                            </button>
+                        </template>
+                    </div>
+                    <div class="snapshot">
+                        <div class="snap">
+                            <p class="label">Requested</p>
+                            <p class="snap-value"><lightning-formatted-number value={app.requestedAmount} format-style="currency"
+                                currency-code={app.currencyCode}></lightning-formatted-number></p>
+                            <p class="hint">{termText}</p>
+                        </div>
+                        <div class="snap">
+                            <p class="label">Monthly Income</p>
+                            <p class="snap-value">
+                                <template lwc:if={hasIncome}>
+                                    <lightning-formatted-number value={app.borrowerIncome} format-style="currency"
+                                        currency-code={app.currencyCode}></lightning-formatted-number>
+                                </template>
+                                <template lwc:else><span class="dash">—</span></template>
+                            </p>
+                            <p class="hint">Primary Applicant</p>
+                        </div>
+                        <div class="snap">
+                            <p class="label">Approved</p>
+                            <p class="snap-value">
+                                <template lwc:if={hasApprovedAmount}>
+                                    <lightning-formatted-number value={app.approvedAmount} format-style="currency"
+                                        currency-code={app.currencyCode}></lightning-formatted-number>
+                                </template>
+                                <template lwc:else><span class="dash">—</span></template>
+                            </p>
+                            <p class="hint">{approvedHint}</p>
+                        </div>
+                    </div>
+                    <dl class="facts facts-2col">
+                        <div><dt>Employment</dt><dd>{employmentText}</dd></div>
+                        <div><dt>Employer / Business</dt><dd>{employerText}</dd></div>
+                        <div><dt>Years in Business</dt><dd>{yearsText}</dd></div>
+                        <div><dt>Co-Applicants</dt><dd>{coApplicantText}</dd></div>
+                    </dl>
+                </div>
+            </section>
+
+            <!-- Documents (verify / reject) + review -->
+            <section class="columns">
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Documents</span>
+                        </h2>
+                        <div class="panel-actions">
+                            <span class="panel-meta">{docProgressText}</span>
+                            <template lwc:if={canOpenReview}>
+                                <button type="button" class="btn btn-primary btn-sm btn-with-icon" onclick={openReview}>
+                                    <lightning-icon icon-name="utility:check" size="xx-small" class="icon-on-dark"></lightning-icon>
+                                    <span>Verify Documents</span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="bar" role="progressbar" aria-label="Required documents verified" aria-valuemin="0"
+                        aria-valuemax="100" aria-valuenow={verifiedPercent}>
+                        <div class="bar-fill" style={barStyle}></div>
+                    </div>
+                    <template lwc:if={hasDocuments}>
+                        <ul class="doc-list">
+                            <template for:each={documentItems} for:item="doc">
+                                <li key={doc.id} class="doc-row">
+                                    <span class={doc.iconClass}><lightning-icon icon-name={doc.icon} size="xx-small"></lightning-icon></span>
+                                    <div class="doc-body">
+                                        <p class="doc-name">{doc.name}<template lwc:if={doc.optional}><span class="doc-optional"> · optional</span></template></p>
+                                        <p class="hint">{doc.detail}</p>
+                                    </div>
+                                    <div class="doc-actions">
+                                        <template lwc:if={doc.contentDocumentId}>
+                                            <lightning-button-icon icon-name="utility:preview" variant="border-filled" size="small"
+                                                alternative-text="View file" title="View file" data-id={doc.contentDocumentId}
+                                                onclick={previewFile}></lightning-button-icon>
+                                        </template>
+                                        <span class={doc.chipClass}>{doc.status}</span>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else><p class="hint">No document checklist for this application.</p></template>
+                </div>
+
+                <div class="surface panel">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:people" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Review</span>
+                    </h2>
+                    <div class="decisions">
+                        <div class="decision">
+                            <p class="label">Loan Officer</p>
+                            <template lwc:if={app.officer}>
+                                <p class="who">{app.officer.reviewer}</p>
+                                <p class="hint"><lightning-formatted-date-time value={app.officer.reviewedDate} year="numeric"
+                                    month="short" day="numeric"></lightning-formatted-date-time></p>
+                                <p class="comment">{officerComments}</p>
+                            </template>
+                            <template lwc:else><p class="hint">Pending</p></template>
+                        </div>
+                        <div class="decision">
+                            <p class="label">Loan Manager</p>
+                            <template lwc:if={app.manager}>
+                                <p class="who">{app.manager.reviewer}</p>
+                                <p class="hint"><lightning-formatted-date-time value={app.manager.reviewedDate} year="numeric"
+                                    month="short" day="numeric"></lightning-formatted-date-time></p>
+                                <p class="comment">{managerComments}</p>
+                            </template>
+                            <template lwc:else><p class="hint">Pending</p></template>
+                        </div>
+                    </div>
+                    <p class="label spaced">Recent Decisions</p>
+                    <template lwc:if={hasHistory}>
+                        <ol class="timeline">
+                            <template for:each={historyItems} for:item="h">
+                                <li key={h.id} class="tl-item">
+                                    <span class={h.iconClass}><lightning-icon icon-name={h.icon} size="xx-small"></lightning-icon></span>
+                                    <div class="tl-body">
+                                        <p class="tl-title">{h.action}</p>
+                                        <p class="hint">{h.reviewer} ·
+                                            <lightning-formatted-date-time value={h.reviewedDate} year="numeric" month="short"
+                                                day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></p>
+                                        <template lwc:if={h.comments}><p class="comment">{h.comments}</p></template>
+                                    </div>
+                                </li>
+                            </template>
+                        </ol>
+                    </template>
+                    <template lwc:else><p class="hint">No review decisions yet.</p></template>
+                </div>
+            </section>
+
+            <!-- Applicants -->
+            <section class="surface panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:groups" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Applicants</span>
+                    </h2>
+                    <span class="panel-meta">{applicantCount}</span>
+                </div>
+                <template lwc:if={hasApplicants}>
+                    <ul class="applicant-list">
+                        <template for:each={applicantItems} for:item="a">
+                            <li key={a.id}>
+                                <button type="button" class="applicant-row" data-id={a.id} onclick={openApplicant}
+                                    title="Open applicant in a new tab">
+                                    <span class="applicant-avatar">{a.initials}</span>
+                                    <span class="applicant-main">
+                                        <span class="applicant-name">{a.name}</span>
+                                        <span class="hint">{a.contact}</span>
+                                    </span>
+                                    <span class="badge badge-neutral">{a.typeLabel}</span>
+                                    <lightning-icon icon-name="utility:new_window" size="xx-small" class="icon-navy"></lightning-icon>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else><p class="hint">No applicants linked to this application.</p></template>
+            </section>
+        </template>
+
+        <!-- Document verification workspace -->
+        <template lwc:if={reviewOpen}>
+            <c-optima-document-review app={app} record-id={recordId} can-decide={stageOwnerCanAct}
+                onclose={closeReview} onsaved={handleReviewSaved}></c-optima-document-review>
+        </template>
+
+        <!-- Status change modal -->
+        <template lwc:if={statusModal}>
+            <section role="dialog" aria-modal="true" aria-labelledby="status-title" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container modal">
+                    <div class="modal-head">
+                        <h2 id="status-title" class="modal-title">{statusModal.title}</h2>
+                        <p class="modal-sub">{statusModal.help}</p>
+                    </div>
+                    <div class="modal-body">
+                        <template lwc:if={statusModal.showAmount}>
+                            <lightning-input type="number" label="Approved amount" formatter="currency" step="0.01"
+                                value={statusAmount} onchange={handleAmount} required></lightning-input>
+                        </template>
+                        <template lwc:if={statusModal.noteLabel}>
+                            <lightning-textarea label={statusModal.noteLabel} value={statusNote} onchange={handleNote}
+                                required={statusModal.noteRequired} max-length="32000"></lightning-textarea>
+                        </template>
+                    </div>
+                    <div class="modal-foot">
+                        <button type="button" class="btn btn-ghost" onclick={closeStatus} disabled={saving}>Cancel</button>
+                        <button type="button" class={statusModal.confirmClass} onclick={confirmStatus} disabled={saving}>
+                            {statusModal.confirmLabel}</button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- Reject document modal -->
+        <template lwc:if={docModal}>
+            <section role="dialog" aria-modal="true" aria-labelledby="doc-title" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container modal">
+                    <div class="modal-head">
+                        <h2 id="doc-title" class="modal-title">Reject {docModal.name}</h2>
+                        <p class="modal-sub">The reason is saved on the document for the applicant and the audit trail.</p>
+                    </div>
+                    <div class="modal-body">
+                        <lightning-textarea label="Reason" value={docReason} onchange={handleDocReason} required
+                            max-length="2000"></lightning-textarea>
+                    </div>
+                    <div class="modal-foot">
+                        <button type="button" class="btn btn-ghost" onclick={closeDocModal} disabled={saving}>Cancel</button>
+                        <button type="button" class="btn btn-danger" onclick={confirmRejectDocument} disabled={saving}>Reject document</button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- Edit modal -->
+        <template lwc:if={editOpen}>
+            <section role="dialog" aria-modal="true" aria-labelledby="edit-title" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container modal modal-wide">
+                    <lightning-record-edit-form object-api-name="Application_Form__c" record-id={recordId} onsuccess={handleEditSuccess}>
+                        <div class="modal-head">
+                            <h2 id="edit-title" class="modal-title">Edit {app.name}</h2>
+                            <p class="modal-sub">Change the status from the status path.</p>
+                        </div>
+                        <div class="modal-body">
+                            <lightning-messages></lightning-messages>
+                            <div class="form-grid">
+                                <template for:each={editFields} for:item="f">
+                                    <lightning-input-field key={f} field-name={f}></lightning-input-field>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="modal-foot">
+                            <button type="button" class="btn btn-ghost" onclick={closeEdit}>Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

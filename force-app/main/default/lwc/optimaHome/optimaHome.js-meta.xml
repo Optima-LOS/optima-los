@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Home</masterLabel>
+    <description>Optima landing page: hero, benefits, product catalog, how it works and resume call-to-action.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="productDetailPath" type="String" label="Product details page path" default="/product" />
+            <property name="resumePath" type="String" label="Resume application page path" default="/resumeapplication" />
+            <property name="heroImage" type="String" label="Hero image (path inside OptimaAssets)" default="img/c_negocios_trabajo.jpg" />
+            <property name="calculatorRate" type="String" label="EMI calculator default rate (% per year)" default="18" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

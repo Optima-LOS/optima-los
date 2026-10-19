@@ -1,0 +1,199 @@
+<template>
+    <section role="dialog" aria-modal="true" aria-labelledby="dr-title" class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container dr">
+            <!-- Head -->
+            <div class="dr-head">
+                <div class="dr-head-main">
+                    <p class="kicker">Document Verification</p>
+                    <h2 id="dr-title" class="dr-title">{app.name} · {applicantName}</h2>
+                </div>
+                <span class="progress-chip">{progressText}</span>
+                <lightning-button-icon icon-name="utility:close" variant="bare" size="large" alternative-text="Close"
+                    title="Close" onclick={close} disabled={saving}></lightning-button-icon>
+            </div>
+
+            <!-- Document tabs -->
+            <nav class="dv-tabs" aria-label="Documents">
+                <template for:each={tabs} for:item="t">
+                    <button key={t.id} type="button" class={t.cls} data-id={t.id} onclick={selectTab} aria-current={t.current}>
+                        <lightning-icon icon-name={t.icon} size="xx-small"></lightning-icon>
+                        <span>{t.label}</span>
+                    </button>
+                </template>
+            </nav>
+
+            <div class="dr-body">
+                <!-- Applicant details -->
+                <aside class="dr-side">
+                    <div class="who">
+                        <span class="avatar">{initials}</span>
+                        <div class="who-main">
+                            <p class="who-name">{applicantName}</p>
+                            <p class="hint">{applicantType}</p>
+                        </div>
+                    </div>
+                    <template lwc:if={applicantError}><p class="error">{applicantError}</p></template>
+                    <dl class="facts">
+                        <div><dt>Date of Birth</dt><dd>{dobText}</dd></div>
+                        <div><dt>DUI</dt><dd class="mono">{duiText}
+                            <template lwc:if={canReveal}>
+                                <button type="button" class="text-link" onclick={toggleReveal}>{revealLabel}</button>
+                            </template></dd></div>
+                        <div><dt>NIT</dt><dd class="mono">{nitText}</dd></div>
+                        <div><dt>Nationality</dt><dd>{field.nationality}</dd></div>
+                        <div><dt>Address</dt><dd>{addressText}</dd></div>
+                        <div><dt>Employment</dt><dd>{field.employmentType}</dd></div>
+                        <div><dt>Employer / Business</dt><dd>{field.employer}</dd></div>
+                        <div><dt>Monthly Income</dt><dd>{incomeText}</dd></div>
+                        <div><dt>Requested</dt><dd>{requestedText}</dd></div>
+                        <div><dt>Email</dt><dd>{field.email}</dd></div>
+                        <div><dt>Mobile</dt><dd>{field.mobile}</dd></div>
+                    </dl>
+                </aside>
+
+                <!-- Viewer -->
+                <div class="viewer">
+                    <div class="viewer-bar">
+                        <div class="viewer-title">
+                            <p class="doc-name">{current.name}<template lwc:if={current.optional}><span class="muted"> · optional</span></template></p>
+                            <p class="hint">{current.fileText}</p>
+                        </div>
+                        <template lwc:if={current.isImage}>
+                            <div class="zoom" role="group" aria-label="Zoom">
+                                <button type="button" class={zoomFitClass} data-zoom="fit" onclick={setZoom}>Fit</button>
+                                <button type="button" class={zoom100Class} data-zoom="100" onclick={setZoom}>100%</button>
+                                <button type="button" class={zoom150Class} data-zoom="150" onclick={setZoom}>150%</button>
+                                <lightning-button-icon icon-name="utility:rotate" variant="border-filled" size="small"
+                                    alternative-text="Rotate" title="Rotate 90°" onclick={rotate}></lightning-button-icon>
+                            </div>
+                        </template>
+                        <template lwc:if={current.hasFile}>
+                            <a href={current.openUrl} target="_blank" rel="noopener" class="open-link">
+                                <lightning-icon icon-name="utility:new_window" size="xx-small" class="icon-navy"></lightning-icon>
+                                <span>Open in New Tab</span>
+                            </a>
+                        </template>
+                    </div>
+
+                    <div class={stageClass}>
+                        <template lwc:if={current.isImage}>
+                            <template lwc:if={current.previewFailed}>
+                                <div class="no-preview">
+                                    <lightning-icon icon-name="doctype:image" size="large"></lightning-icon>
+                                    <p>Preview not available. Use “Open in new tab”.</p>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <img class={imageClass} style={imageStyle} src={current.imageUrl} alt={current.name}
+                                    data-id={current.id} onload={handleImageLoad} onerror={handlePreviewError}>
+                            </template>
+                        </template>
+                        <template lwc:elseif={current.isPdf}>
+                            <iframe class="pdf" src={current.pdfUrl} title={current.name}></iframe>
+                        </template>
+                        <template lwc:elseif={current.hasFile}>
+                            <div class="no-preview">
+                                <lightning-icon icon-name="doctype:attachment" size="large"></lightning-icon>
+                                <p>This file type can't be shown here. Use “Open in new tab”.</p>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <div class="no-preview">
+                                <lightning-icon icon-name="utility:clock" size="medium"></lightning-icon>
+                                <p>Not uploaded yet.</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Checks + decision -->
+                <aside class="decision-pane">
+                    <span class={current.statusClass}>{current.statusLabel}</span>
+                    <template lwc:if={current.hasFile}>
+                        <p class="label">{checksTitle}</p>
+                        <div class="dv-checks">
+                            <template for:each={current.checks} for:item="c">
+                                <label key={c.key} class={c.cls}>
+                                    <input type="checkbox" checked={c.checked} data-doc={current.id} data-check={c.key}
+                                        onchange={handleCheck} disabled={saving}>
+                                    <span class="dv-check-text">
+                                        <span>{c.label}</span>
+                                        <template lwc:if={c.expected}><span class="expected">{c.expected}</span></template>
+                                    </span>
+                                </label>
+                            </template>
+                        </div>
+                        <div class="decide">
+                            <button type="button" class={current.verifyClass} data-id={current.id} onclick={markVerified}
+                                disabled={current.verifyDisabled} title={current.verifyTitle}>
+                                <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                <span>Verify</span>
+                            </button>
+                            <button type="button" class={current.rejectClass} data-id={current.id} onclick={markRejected} disabled={saving}>
+                                <lightning-icon icon-name="utility:close" size="xx-small"></lightning-icon>
+                                <span>Reject</span>
+                            </button>
+                            <template lwc:if={current.changed}>
+                                <button type="button" class="btn btn-sm btn-ghost" data-id={current.id} onclick={clearDecision} disabled={saving}>Undo</button>
+                            </template>
+                        </div>
+                        <template lwc:if={current.rejecting}>
+                            <div class="reject-box">
+                                <p class="label">Other Problems</p>
+                                <div class="reason-chips" role="group" aria-label="Other Problems">
+                                    <template for:each={current.reasonOptions} for:item="r">
+                                        <button key={r.key} type="button" class={r.cls} aria-pressed={r.pressed}
+                                            data-doc={current.id} data-reason={r.key} onclick={toggleReason} disabled={saving}>{r.label}</button>
+                                    </template>
+                                </div>
+                                <template lwc:if={current.otherSelected}>
+                                    <lightning-textarea class="reason" label="Describe the Problem" value={current.other}
+                                        data-id={current.id} onchange={handleOther} required max-length="2000"></lightning-textarea>
+                                </template>
+                                <p class="reason-preview">
+                                    <span class="label">Reason Saved</span>
+                                    <span>{current.reasonPreviewText}</span>
+                                </p>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="hint">Nothing to verify until the applicant uploads this document. It is included automatically when you request more information.</p>
+                    </template>
+                    <div class="dv-nav">
+                        <button type="button" class="btn btn-ghost btn-sm" onclick={prevTab} disabled={isFirst}>Previous</button>
+                        <button type="button" class="btn btn-ghost btn-sm" onclick={nextTab} disabled={isLast}>Next Document</button>
+                    </div>
+                </aside>
+
+                <!-- Confirm panel for request info / reject application -->
+                <template lwc:if={sheet}>
+                    <div class="sheet-backdrop"></div>
+                    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+                        <h3 id="sheet-title" class="sheet-title">{sheet.title}</h3>
+                        <p class="hint">{sheet.help}</p>
+                        <lightning-textarea class="sheet-text" label={sheet.label} value={sheetText}
+                            onchange={handleSheetText} required max-length="32000"></lightning-textarea>
+                        <div class="sheet-actions">
+                            <button type="button" class="btn btn-ghost" onclick={closeSheet} disabled={saving}>Back</button>
+                            <button type="button" class={sheet.confirmClass} onclick={confirmSheet} disabled={saving}>{sheet.confirmLabel}</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="dr-foot">
+                <span class="hint">{footHint}</span>
+                <div class="foot-actions">
+                    <button type="button" class="btn btn-ghost" onclick={close} disabled={saving}>Cancel</button>
+                    <template lwc:if={canDecide}>
+                        <button type="button" class="btn btn-outline-warning" onclick={openInfoSheet} disabled={saving}>Request More Information</button>
+                        <button type="button" class="btn btn-outline-danger" onclick={openRejectSheet} disabled={saving}>Reject Application</button>
+                    </template>
+                    <button type="button" class="btn btn-primary" onclick={save} disabled={saveDisabled}>{saveLabel}</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>

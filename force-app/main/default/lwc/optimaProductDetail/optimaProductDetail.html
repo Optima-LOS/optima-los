@@ -1,0 +1,108 @@
+<template>
+    <template lwc:if={loading}>
+        <div class="state"><span class="o-spinner"></span></div>
+    </template>
+    <template lwc:elseif={notFound}>
+        <div class="o-container state">
+            <div class="o-card empty">
+                <h2 class="o-h3">{L.productNotFound}</h2>
+                <a class="o-btn o-btn-navy" href={homeUrl}>{L.backToProducts}</a>
+            </div>
+        </div>
+    </template>
+    <template lwc:else>
+        <section class="hero">
+            <div class="o-container hero-grid">
+                <div class="hero-copy o-fade-up">
+                    <a class="back" href={homeUrl}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+                        {L.backToProducts}
+                    </a>
+                    <div class="chips">
+                        <span class={typeChipClass}>{view.typeLabel}</span>
+                        <span class="o-chip o-chip-navy">{view.categoryLabel}</span>
+                    </div>
+                    <h1 class="o-h1 title">{view.name}</h1>
+                    <p class="tagline">{view.tagline}</p>
+                    <div class="facts">
+                        <div class="fact">
+                            <span class="fact-label">{view.amountCaption}</span>
+                            <span class="fact-value">{view.amountLabel}</span>
+                        </div>
+                        <template lwc:if={view.hasTerm}>
+                            <div class="fact">
+                                <span class="fact-label">{L.term}</span>
+                                <span class="fact-value">{view.termLabel}</span>
+                            </div>
+                        </template>
+                        <template lwc:if={hasRate}>
+                            <div class="fact">
+                                <span class="fact-label">{rateCaption}</span>
+                                <span class="fact-value">{rateLabel}</span>
+                            </div>
+                        </template>
+                        <template lwc:if={view.minAge}>
+                            <div class="fact">
+                                <span class="fact-label">{L.minimumAge}</span>
+                                <span class="fact-value">{view.minAge} {L.years}</span>
+                            </div>
+                        </template>
+                    </div>
+                    <a class="o-btn o-btn-primary cta" href={applyUrl}>
+                        {L.applyForProduct}
+                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                    </a>
+                </div>
+                <div class="hero-media o-fade-up">
+                    <img src={view.image} alt={view.name} />
+                </div>
+            </div>
+        </section>
+
+        <section class="o-section body">
+            <div class="o-container body-grid">
+                <article class="o-card panel">
+                    <p class="description">{view.description}</p>
+                    <h2 class="o-h3 panel-title">{L.benefitsTitle}</h2>
+                    <ul class="list">
+                        <template for:each={view.features} for:item="feature">
+                            <li key={feature}>
+                                <span class="bullet good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                                <span>{feature}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </article>
+                <article class="o-card panel">
+                    <h2 class="o-h3 panel-title">{L.requirementsTitle}</h2>
+                    <ul class="list">
+                        <template for:each={view.requirements} for:item="requirement">
+                            <li key={requirement}>
+                                <span class="bullet info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10M9 12h10M9 18h10M5 6h.01M5 12h.01M5 18h.01"></path></svg></span>
+                                <span>{requirement}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <template lwc:if={view.isLoan}>
+            <section class="o-section calc-section">
+                <div class="o-container">
+                    <c-optima-emi-calculator product-code={code} register-path={registerPath} default-rate={effectiveRate}></c-optima-emi-calculator>
+                </div>
+            </section>
+        </template>
+
+        <section class="ready">
+            <div class="o-container ready-inner">
+                <div>
+                    <h2 class="o-h2 ready-title">{L.readyTitle}</h2>
+                    <p class="ready-text">{L.readyText}</p>
+                </div>
+                <a class="o-btn o-btn-primary" href={applyUrl}>{L.applyForProduct}</a>
+            </div>
+        </section>
+    </template>
+</template>

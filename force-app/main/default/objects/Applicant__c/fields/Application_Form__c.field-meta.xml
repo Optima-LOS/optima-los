@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Application_Form__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Application this applicant belongs to.</description>
+    <label>Application Form</label>
+    <referenceTo>Application_Form__c</referenceTo>
+    <relationshipLabel>Applicants</relationshipLabel>
+    <relationshipName>Applicants</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

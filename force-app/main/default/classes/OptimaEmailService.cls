@@ -1,0 +1,489 @@
+/**
+ * Branded, bilingual transactional emails for the Optima portal (Spanish by default, English
+ * when language = 'en'). Sending never throws: failures are logged and reported as false so a
+ * mail problem can never roll back a registration or submission.
+ */
+public without sharing class OptimaEmailService {
+    private static final String NAVY = '#0A0045';
+    private static final String GREEN = '#8DC63F';
+    private static final String LIGHT_BLUE = '#29ACE4';
+    private static final String TEXT_COLOR = '#2B2D42';
+    private static final String MUTED_COLOR = '#6B6F80';
+    private static final String PAGE_BACKGROUND = '#F2F4F8';
+    private static final String FONT = 'Arial, Helvetica, sans-serif';
+    private static final String DEFAULT_SENDER = 'Optima';
+    private static final String DEFAULT_SUPPORT_PHONE = '(503) 2121-0606';
+    private static final String DEFAULT_SUPPORT_EMAIL = 'atencionalcliente@optima.com.sv';
+    private static final String OTP_FLOW = 'Optima_Send_OTP_Email';
+
+    public static Boolean sendApplicationLink(
+        String toAddress,
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String linkUrl,
+        String language
+    ) {
+        Boolean spanish = isSpanish(language);
+        String subject = spanish
+            ? 'Continúa tu solicitud ' + applicationNumber + ' | Optima'
+            : 'Continue your application ' + applicationNumber + ' | Optima';
+        return send(
+            toAddress,
+            subject,
+            buildApplicationLinkHtml(firstName, applicationNumber, productName, linkUrl, spanish),
+            buildApplicationLinkText(firstName, applicationNumber, productName, linkUrl, spanish)
+        );
+    }
+
+    public static Boolean sendSubmissionConfirmation(
+        String toAddress,
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String language
+    ) {
+        Boolean spanish = isSpanish(language);
+        String subject = spanish
+            ? 'Recibimos tu solicitud ' + applicationNumber + ' | Optima'
+            : 'We received your application ' + applicationNumber + ' | Optima';
+        return send(
+            toAddress,
+            subject,
+            buildConfirmationHtml(firstName, applicationNumber, productName, spanish),
+            buildConfirmationText(firstName, applicationNumber, productName, spanish)
+        );
+    }
+
+    /** One-time passcode email; context is OptimaOtpService.CONTEXT_REGISTRATION or CONTEXT_RESUME. */
+    public static Boolean sendOtpCode(
+        String toAddress,
+        String firstName,
+        String code,
+        Integer validityMinutes,
+        String language,
+        String context
+    ) {
+        Boolean spanish = isSpanish(language);
+        String subject = spanish
+            ? 'Tu código de verificación de Optima: ' + code
+            : 'Your Optima verification code: ' + code;
+        return send(
+            toAddress,
+            subject,
+            buildOtpHtml(firstName, code, validityMinutes, spanish, context),
+            buildOtpText(firstName, code, validityMinutes, spanish, context)
+        );
+    }
+
+    /**
+     * Renders the code email onto the verification record (subject, HTML and text). The caller saves the
+     * record, then calls sendPreparedOtp. Same content as sendOtpCode.
+     */
+    public static void prepareOtpEmail(
+        Optima_Email_Verification__c verification,
+        String firstName,
+        String code,
+        Integer validityMinutes,
+        String language,
+        String context
+    ) {
+        Boolean spanish = isSpanish(language);
+        verification.Email_Subject__c = spanish
+            ? 'Tu código de verificación de Optima: ' + code
+            : 'Your Optima verification code: ' + code;
+        verification.Email_Html_Body__c = buildOtpHtml(firstName, code, validityMinutes, spanish, context);
+        verification.Email_Text_Body__c = buildOtpText(firstName, code, validityMinutes, spanish, context);
+    }
+
+    /**
+     * Sends the prepared code email with the Optima_OTP_Code email alert, which counts against the
+     * workflow email limit instead of the much smaller single email limit. Falls back to a direct
+     * send if the alert cannot run.
+     */
+    public static Boolean sendPreparedOtp(Optima_Email_Verification__c verification) {
+        if (verification == null || verification.Id == null || String.isBlank(verification.Email__c)) {
+            return false;
+        }
+        if (sendResultOverride != null) {
+            sendAttempts++;
+            return sendResultOverride;
+        }
+        try {
+            // Apex cannot call an email alert directly; the Optima_Send_OTP_Email flow runs it.
+            Flow.Interview interview = Flow.Interview.createInterview(OTP_FLOW, new Map<String, Object>{ 'recordId' => verification.Id });
+            interview.start();
+            String flowError = (String) interview.getVariableValue('errorMessage');
+            if (String.isBlank(flowError)) {
+                sendAttempts++;
+                return true;
+            }
+            System.debug(LoggingLevel.ERROR, 'Optima OTP alert failed: ' + flowError);
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Optima OTP alert failed: ' + e.getMessage());
+        }
+        return send(verification.Email__c, verification.Email_Subject__c, verification.Email_Html_Body__c, verification.Email_Text_Body__c);
+    }
+
+    // Test hooks: a non-null override replaces the real send; sendAttempts counts every attempt.
+    @TestVisible
+    private static Boolean sendResultOverride;
+    @TestVisible
+    private static Integer sendAttempts = 0;
+
+    @TestVisible
+    private static Boolean send(String toAddress, String subject, String htmlBody, String textBody) {
+        if (String.isBlank(toAddress)) {
+            return false;
+        }
+        sendAttempts++;
+        if (sendResultOverride != null) {
+            return sendResultOverride;
+        }
+        try {
+            Optima_Portal_Setting__mdt settings = OptimaPortalService.getSettings();
+            Messaging.SingleEmailMessage message = new Messaging.SingleEmailMessage();
+            message.setToAddresses(new List<String>{ toAddress });
+            message.setSubject(subject);
+            message.setHtmlBody(htmlBody);
+            message.setPlainTextBody(textBody);
+            message.setCharset('UTF-8');
+            message.setSaveAsActivity(false);
+            Id orgWideAddressId = findOrgWideAddressId(settings.Org_Wide_Email_Address__c);
+            if (orgWideAddressId != null) {
+                message.setOrgWideEmailAddressId(orgWideAddressId);
+            } else {
+                message.setSenderDisplayName(
+                    String.isBlank(settings.Sender_Name__c) ? DEFAULT_SENDER : settings.Sender_Name__c
+                );
+            }
+            String replyTo = supportEmail();
+            if (Pattern.matches('[^@\\s]+@[^@\\s]+\\.[^@\\s]+', replyTo)) {
+                message.setReplyTo(replyTo);
+            }
+            Messaging.SendEmailResult result = Messaging.sendEmail(
+                new List<Messaging.SingleEmailMessage>{ message },
+                false
+            )[0];
+            if (!result.isSuccess()) {
+                System.debug(LoggingLevel.ERROR, 'Optima email not sent: ' + result.getErrors());
+            }
+            return result.isSuccess();
+        } catch (Exception e) {
+            System.debug(LoggingLevel.ERROR, 'Optima email failed: ' + e.getMessage());
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ templates
+
+    @TestVisible
+    private static String buildOtpHtml(
+        String firstName,
+        String code,
+        Integer validityMinutes,
+        Boolean spanish,
+        String context
+    ) {
+        String content =
+            heading(greeting(firstName, spanish)) +
+            paragraph(otpIntro(spanish, context)) +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">' +
+            '<tr><td align="center" style="padding:16px 28px;background-color:' + PAGE_BACKGROUND + ';border-left:4px solid ' + GREEN + ';border-radius:6px;">' +
+            '<span style="font-family:\'Courier New\', Courier, monospace;font-size:34px;line-height:40px;font-weight:bold;letter-spacing:10px;color:' + NAVY + ';">' +
+            esc(code) +
+            '</span></td></tr></table>' +
+            paragraph(otpExpiry(validityMinutes, spanish)) +
+            '<p style="margin:0;font-family:' + FONT + ';font-size:13px;line-height:20px;color:' + MUTED_COLOR + ';">' +
+            esc(otpIgnoreNote(spanish)) +
+            '</p>';
+        String preheader = spanish ? 'Tu código de verificación de Optima' : 'Your Optima verification code';
+        return layout(preheader, content, spanish);
+    }
+
+    private static String buildOtpText(
+        String firstName,
+        String code,
+        Integer validityMinutes,
+        Boolean spanish,
+        String context
+    ) {
+        return greeting(firstName, spanish) +
+            '\n\n' +
+            otpIntro(spanish, context) +
+            '\n\n' +
+            code +
+            '\n\n' +
+            otpExpiry(validityMinutes, spanish) +
+            '\n' +
+            otpIgnoreNote(spanish) +
+            '\n\n' +
+            footerText(spanish);
+    }
+
+    private static String otpIntro(Boolean spanish, String context) {
+        if (context == OptimaOtpService.CONTEXT_RESUME) {
+            return spanish
+                ? 'Usa este código para retomar tu solicitud en Optima:'
+                : 'Use this code to resume your Optima application:';
+        }
+        return spanish
+            ? 'Usa este código para verificar tu correo y continuar con tu solicitud en Optima:'
+            : 'Use this code to verify your email and continue your Optima application:';
+    }
+
+    @TestVisible
+    private static String otpExpiry(Integer validityMinutes, Boolean spanish) {
+        Integer minutes = validityMinutes == null || validityMinutes < 1 ? 10 : validityMinutes;
+        String unit = spanish ? (minutes == 1 ? ' minuto' : ' minutos') : (minutes == 1 ? ' minute' : ' minutes');
+        return spanish
+            ? 'Este código vence en ' + String.valueOf(minutes) + unit + '. Por tu seguridad, no lo compartas con nadie.'
+            : 'This code expires in ' + String.valueOf(minutes) + unit + '. For your security, do not share it with anyone.';
+    }
+
+    private static String otpIgnoreNote(Boolean spanish) {
+        return spanish
+            ? 'Si no solicitaste este código, puedes ignorar este correo.'
+            : 'If you didn\'t request this code, you can ignore this email.';
+    }
+
+    @TestVisible
+    private static String buildApplicationLinkHtml(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String linkUrl,
+        Boolean spanish
+    ) {
+        String content =
+            heading(greeting(firstName, spanish)) +
+            paragraph(
+                spanish
+                    ? 'Gracias por elegir Optima. Usa el siguiente botón para continuar tu solicitud: completa tus datos personales y carga tus documentos.'
+                    : 'Thank you for choosing Optima. Use the button below to continue your application: complete your personal details and upload your documents.'
+            ) +
+            detailsBox(applicationNumber, productName, spanish) +
+            button(spanish ? 'Continuar mi solicitud' : 'Continue my application', linkUrl) +
+            paragraph(expiryNote(spanish)) +
+            '<p style="margin:0 0 16px;font-family:' + FONT + ';font-size:13px;line-height:20px;color:' + MUTED_COLOR + ';">' +
+            (spanish
+                ? 'Si el botón no funciona, copia y pega este enlace en tu navegador:'
+                : 'If the button does not work, copy and paste this link into your browser:') +
+            '<br><a href="' + esc(linkUrl) + '" target="_blank" style="color:' + LIGHT_BLUE + ';word-break:break-all;">' +
+            esc(linkUrl) +
+            '</a></p>' +
+            '<p style="margin:0;font-family:' + FONT + ';font-size:13px;line-height:20px;color:' + MUTED_COLOR + ';">' +
+            (spanish
+                ? 'Si no solicitaste este correo, puedes ignorarlo. No compartas este enlace: da acceso a tu solicitud.'
+                : 'If you did not request this email, you can ignore it. Do not share this link: it gives access to your application.') +
+            '</p>';
+        String preheader = spanish
+            ? 'Tu enlace para continuar la solicitud ' + applicationNumber
+            : 'Your link to continue application ' + applicationNumber;
+        return layout(preheader, content, spanish);
+    }
+
+    @TestVisible
+    private static String buildConfirmationHtml(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        Boolean spanish
+    ) {
+        String content =
+            heading(greeting(firstName, spanish)) +
+            paragraph(
+                spanish
+                    ? '¡Recibimos tu solicitud! Gracias por confiar en Optima.'
+                    : 'We have received your application. Thank you for trusting Optima!'
+            ) +
+            detailsBox(applicationNumber, productName, spanish) +
+            paragraph(
+                spanish
+                    ? 'Nuestro equipo revisará tu información y se pondrá en contacto contigo pronto para indicarte los siguientes pasos.'
+                    : 'Our team will review your information and contact you soon with the next steps.'
+            ) +
+            paragraph(
+                spanish
+                    ? 'Guarda tu número de solicitud; te lo pediremos si te comunicas con nosotros.'
+                    : 'Keep your application number handy; we will ask for it if you contact us.'
+            );
+        String preheader = spanish
+            ? 'Recibimos tu solicitud ' + applicationNumber
+            : 'We received your application ' + applicationNumber;
+        return layout(preheader, content, spanish);
+    }
+
+    private static String buildApplicationLinkText(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String linkUrl,
+        Boolean spanish
+    ) {
+        return greeting(firstName, spanish) +
+            '\n\n' +
+            (spanish
+                ? 'Gracias por elegir Optima. Continúa tu solicitud en este enlace:'
+                : 'Thank you for choosing Optima. Continue your application at this link:') +
+            '\n' +
+            linkUrl +
+            '\n\n' +
+            detailsText(applicationNumber, productName, spanish) +
+            '\n\n' +
+            expiryNote(spanish) +
+            '\n\n' +
+            footerText(spanish);
+    }
+
+    private static String buildConfirmationText(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        Boolean spanish
+    ) {
+        return greeting(firstName, spanish) +
+            '\n\n' +
+            (spanish
+                ? 'Recibimos tu solicitud. Nuestro equipo la revisará y se pondrá en contacto contigo pronto.'
+                : 'We have received your application. Our team will review it and contact you soon.') +
+            '\n\n' +
+            detailsText(applicationNumber, productName, spanish) +
+            '\n\n' +
+            footerText(spanish);
+    }
+
+    // ------------------------------------------------------------------ building blocks
+
+    /** Table-based shell with inline CSS; the header is a text wordmark so no images are loaded. */
+    private static String layout(String preheader, String content, Boolean spanish) {
+        String phone = supportPhone();
+        String email = supportEmail();
+        String footer = spanish
+            ? '¿Tienes dudas? Llámanos al ' + telLink(phone) + ' o escríbenos a ' + mailLink(email) + '.'
+            : 'Questions? Call us at ' + telLink(phone) + ' or email ' + mailLink(email) + '.';
+        return '<!DOCTYPE html><html lang="' + (spanish ? 'es' : 'en') + '"><head><meta charset="UTF-8">' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Optima</title></head>' +
+            '<body style="margin:0;padding:0;background-color:' + PAGE_BACKGROUND + ';">' +
+            '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' + esc(preheader) + '</div>' +
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:' + PAGE_BACKGROUND + ';">' +
+            '<tr><td align="center" style="padding:24px 12px;">' +
+            '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:8px;overflow:hidden;">' +
+            '<tr><td style="background-color:' + NAVY + ';padding:22px 32px;">' +
+            '<span style="font-family:' + FONT + ';font-size:30px;font-weight:bold;letter-spacing:1px;color:#FFFFFF;">optima</span>' +
+            '</td></tr>' +
+            '<tr><td style="background-color:' + GREEN + ';height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>' +
+            '<tr><td style="padding:32px;font-family:' + FONT + ';font-size:15px;line-height:24px;color:' + TEXT_COLOR + ';">' +
+            content +
+            '</td></tr>' +
+            '<tr><td style="background-color:' + PAGE_BACKGROUND + ';padding:20px 32px;font-family:' + FONT + ';font-size:12px;line-height:18px;color:' + MUTED_COLOR + ';">' +
+            footer +
+            '<br>&copy; ' + String.valueOf(Date.today().year()) + ' Optima' +
+            '</td></tr>' +
+            '</table></td></tr></table></body></html>';
+    }
+
+    private static String heading(String text) {
+        return '<h1 style="margin:0 0 16px;font-family:' + FONT + ';font-size:22px;line-height:30px;color:' + NAVY + ';">' +
+            esc(text) +
+            '</h1>';
+    }
+
+    private static String paragraph(String text) {
+        return '<p style="margin:0 0 16px;font-family:' + FONT + ';font-size:15px;line-height:24px;color:' + TEXT_COLOR + ';">' +
+            esc(text) +
+            '</p>';
+    }
+
+    private static String detailsBox(String applicationNumber, String productName, Boolean spanish) {
+        String product = String.isBlank(productName)
+            ? ''
+            : '<br>' + (spanish ? 'Producto: ' : 'Product: ') + '<strong>' + esc(productName) + '</strong>';
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;background-color:' + PAGE_BACKGROUND + ';border-left:4px solid ' + LIGHT_BLUE + ';">' +
+            '<tr><td style="padding:14px 18px;font-family:' + FONT + ';font-size:14px;line-height:22px;color:' + TEXT_COLOR + ';">' +
+            (spanish ? 'Número de solicitud' : 'Application number') +
+            '<br><strong style="font-size:20px;color:' + NAVY + ';">' + esc(applicationNumber) + '</strong>' +
+            product +
+            '</td></tr></table>';
+    }
+
+    /** Bulletproof button: the coloured cell stays clickable-looking even when padding on links is ignored. */
+    private static String button(String label, String linkUrl) {
+        return '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">' +
+            '<tr><td align="center" bgcolor="' + GREEN + '" style="border-radius:6px;background-color:' + GREEN + ';">' +
+            '<a href="' + esc(linkUrl) + '" target="_blank" style="display:inline-block;padding:14px 32px;font-family:' + FONT + ';font-size:16px;font-weight:bold;color:' + NAVY + ';text-decoration:none;border-radius:6px;">' +
+            esc(label) +
+            '</a></td></tr></table>';
+    }
+
+    private static String detailsText(String applicationNumber, String productName, Boolean spanish) {
+        String text = (spanish ? 'Número de solicitud: ' : 'Application number: ') + applicationNumber;
+        if (String.isNotBlank(productName)) {
+            text += '\n' + (spanish ? 'Producto: ' : 'Product: ') + productName;
+        }
+        return text;
+    }
+
+    private static String footerText(Boolean spanish) {
+        return spanish
+            ? '¿Tienes dudas? Llámanos al ' + supportPhone() + ' o escríbenos a ' + supportEmail() + '.'
+            : 'Questions? Call us at ' + supportPhone() + ' or email ' + supportEmail() + '.';
+    }
+
+    @TestVisible
+    private static String expiryNote(Boolean spanish) {
+        Integer hours = OptimaTokenService.validityHours();
+        String duration;
+        if (Math.mod(hours, 24) == 0) {
+            Integer days = hours / 24;
+            duration = String.valueOf(days) + (spanish ? (days == 1 ? ' día' : ' días') : (days == 1 ? ' day' : ' days'));
+        } else {
+            duration = String.valueOf(hours) + (spanish ? (hours == 1 ? ' hora' : ' horas') : (hours == 1 ? ' hour' : ' hours'));
+        }
+        return spanish
+            ? 'Por tu seguridad, este enlace vence en ' + duration + '. Si vence, puedes pedir uno nuevo en nuestro portal con tu correo y tu número de solicitud.'
+            : 'For your security, this link expires in ' + duration + '. If it expires, you can request a new one on our portal with your email and application number.';
+    }
+
+    private static String greeting(String firstName, Boolean spanish) {
+        String salutation = spanish ? 'Hola' : 'Hello';
+        return String.isBlank(firstName) ? salutation + ',' : salutation + ' ' + firstName.trim() + ',';
+    }
+
+    private static String telLink(String phone) {
+        return '<a href="tel:+' + phone.replaceAll('[^0-9]', '') + '" style="color:' + LIGHT_BLUE + ';text-decoration:none;">' +
+            esc(phone) +
+            '</a>';
+    }
+
+    private static String mailLink(String email) {
+        return '<a href="mailto:' + esc(email) + '" style="color:' + LIGHT_BLUE + ';text-decoration:none;">' + esc(email) + '</a>';
+    }
+
+    private static String supportPhone() {
+        String phone = OptimaPortalService.getSettings().Support_Phone__c;
+        return String.isBlank(phone) ? DEFAULT_SUPPORT_PHONE : phone.trim();
+    }
+
+    private static String supportEmail() {
+        String email = OptimaPortalService.getSettings().Support_Email__c;
+        return String.isBlank(email) ? DEFAULT_SUPPORT_EMAIL : email.trim();
+    }
+
+    private static Id findOrgWideAddressId(String address) {
+        if (String.isBlank(address)) {
+            return null;
+        }
+        String trimmed = address.trim();
+        List<OrgWideEmailAddress> addresses = [SELECT Id FROM OrgWideEmailAddress WHERE Address = :trimmed LIMIT 1];
+        return addresses.isEmpty() ? null : addresses[0].Id;
+    }
+
+    private static Boolean isSpanish(String language) {
+        return OptimaPortalService.normalizeLanguage(language) == 'es';
+    }
+
+    private static String esc(String value) {
+        return value == null ? '' : value.escapeHtml4();
+    }
+}

@@ -1,0 +1,394 @@
+import { LightningElement, api, wire } from 'lwc';
+import getProducts from '@salesforce/apex/OptimaPortalController.getProducts';
+import { LABELS, format, getLang, localizedOptions, subscribe } from 'c/optimaI18n';
+import {
+    DUI_PATTERN,
+    ageFrom,
+    formatCurrency,
+    isValidPhone,
+    localizeProduct,
+    normalizeDui,
+    normalizePhone,
+    siteUrl
+} from 'c/optimaShared';
+
+const DEFAULT_MIN_AGE = 16;
+
+// Order on screen: identity, contact, address, employment — "Your request" (product + amounts) comes last.
+const SECTIONS = [
+    {
+        key: 'identity',
+        titleKey: 'secIdentity',
+        fields: [
+            // Captured at registration: shown read-only here.
+            { name: 'firstName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
+            { name: 'lastName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
+            { name: 'dui', type: 'text', required: true, maxlength: 20, hintKey: 'duiHint' },
+            { name: 'nit', type: 'text', optional: true, maxlength: 17, inputmode: 'numeric' },
+            { name: 'dateOfBirth', type: 'date', required: true },
+            { name: 'gender', type: 'select', required: true, options: 'gender' },
+            { name: 'maritalStatus', type: 'select', required: true, options: 'maritalStatus' },
+            { name: 'nationality', type: 'text', required: true, maxlength: 80 }
+        ]
+    },
+    {
+        key: 'contact',
+        titleKey: 'secContact',
+        fields: [
+            { name: 'email', type: 'email', readonly: true, hintKey: 'emailLocked' },
+            { name: 'mobilePhone', type: 'tel', required: true, readonly: true, maxlength: 25, inputmode: 'tel', hintKey: 'fromRegistration' }
+        ]
+    },
+    {
+        key: 'address',
+        titleKey: 'secAddress',
+        fields: [
+            { name: 'addressLine', type: 'text', required: true, maxlength: 255, wide: true, placeholderKey: 'addressPlaceholder' },
+            { name: 'department', type: 'select', required: true, options: 'department' },
+            { name: 'municipality', type: 'text', required: true, maxlength: 80 }
+        ]
+    },
+    {
+        key: 'employment',
+        titleKey: 'secEmployment',
+        fields: [
+            { name: 'employmentType', type: 'select', required: true, options: 'employmentType' },
+            { name: 'occupation', type: 'text', optional: true, maxlength: 100 },
+            { name: 'employerName', type: 'text', optional: true, maxlength: 120 },
+            { name: 'monthlyIncome', type: 'number', required: true, prefix: '$', min: 0, inputmode: 'decimal' },
+            { name: 'yearsInBusiness', type: 'number', optional: true, min: 0, max: 99, inputmode: 'numeric' }
+        ]
+    }
+];
+
+const REQUIRED = SECTIONS.flatMap((section) => section.fields.filter((field) => field.required).map((field) => field.name));
+
+export default class OptimaPersonalInfo extends LightningElement {
+    @api saving = false;
+    /** Page path of the product details page (opened in a new tab from "Your request"). */
+    @api productDetailPath = '/product';
+
+    lang = 'en';
+    values = {};
+    errors = {};
+    products = [];
+    selectedCode;
+    _product;
+    _applicant;
+    _request;
+
+    /** ProductDTO currently on the application (the customer can switch it in "Your request"). */
+    @api
+    get product() {
+        return this._product;
+    }
+
+    set product(value) {
+        this._product = value;
+        this.selectedCode = value ? value.code : null;
+    }
+
+    /** Request details already on the application: { requestedAmount, termMonths, loanPurpose, initialDeposit }. */
+    @api
+    get request() {
+        return this._request;
+    }
+
+    set request(value) {
+        this._request = value;
+        const data = value || {};
+        const orBlank = (v) => (v === null || v === undefined ? '' : v);
+        this.values = {
+            ...this.values,
+            requestedAmount: orBlank(data.requestedAmount),
+            termMonths: orBlank(data.termMonths),
+            loanPurpose: orBlank(data.loanPurpose),
+            initialDeposit: orBlank(data.initialDeposit)
+        };
+    }
+
+    @api
+    get applicant() {
+        return this._applicant;
+    }
+
+    set applicant(value) {
+        this._applicant = value;
+        const data = { ...(value || {}) };
+        if (data.mobilePhone) {
+            data.mobilePhone = normalizePhone(data.mobilePhone);
+        }
+        this.values = { ...this.values, ...data };
+    }
+
+    @wire(getProducts)
+    wiredProducts({ data }) {
+        if (data) {
+            this.products = data;
+        }
+    }
+
+    connectedCallback() {
+        this.lang = getLang();
+        this.unsubscribe = subscribe((lang) => {
+            this.lang = lang;
+            if (Object.keys(this.errors).length) {
+                this.validate();
+            }
+        });
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribe) {
+            this.unsubscribe();
+        }
+    }
+
+    get L() {
+        return LABELS[this.lang];
+    }
+
+    get hasErrors() {
+        return Object.keys(this.errors).length > 0;
+    }
+
+    /** The product selected in the dropdown (falls back to the application's product). */
+    get activeProduct() {
+        return this.products.find((product) => product.code === this.selectedCode) || this._product || null;
+    }
+
+    get isLoan() {
+        const product = this.activeProduct;
+        return Boolean(product && product.productType === 'Loan');
+    }
+
+    get minAge() {
+        const product = this.activeProduct;
+        return product && product.minAge ? product.minAge : DEFAULT_MIN_AGE;
+    }
+
+    /** Last section: the product (changeable) and what the customer is asking for. */
+    get requestSection() {
+        const product = this.activeProduct;
+        if (!product) {
+            return null;
+        }
+        const view = localizeProduct(product, this.lang);
+        const fields = [];
+        if (this.products.length) {
+            fields.push({
+                name: 'productCode',
+                labelKey: 'product',
+                type: 'product',
+                required: true,
+                wide: true,
+                productOptions: this.products.map((option) => ({
+                    value: option.code,
+                    label: localizeProduct(option, this.lang).name,
+                    selected: option.code === this.selectedCode
+                })),
+                description: view.tagline || view.description,
+                // from=application: the product page hides its Apply buttons (already applying).
+                detailUrl: siteUrl(this.productDetailPath, { product: product.code, from: 'application' })
+            });
+        }
+        if (this.isLoan) {
+            const amountHint = product.maxAmount
+                ? format(this.L.amountFromTo, {
+                      min: formatCurrency(product.minAmount, this.lang),
+                      max: formatCurrency(product.maxAmount, this.lang)
+                  })
+                : format(this.L.errAmountMin, { min: formatCurrency(product.minAmount, this.lang) });
+            fields.push(
+                { name: 'requestedAmount', type: 'number', required: true, prefix: '$', min: product.minAmount, max: product.maxAmount, step: 50, inputmode: 'decimal', hint: amountHint },
+                { name: 'termMonths', type: 'number', required: true, min: product.minTerm, max: product.maxTerm, step: 1, inputmode: 'numeric', hint: format(this.L.termRange, { min: product.minTerm, max: product.maxTerm }) },
+                { name: 'loanPurpose', type: 'textarea', optional: true, wide: true, maxlength: 255, placeholderKey: 'loanPurposePlaceholder' }
+            );
+        } else {
+            fields.push({
+                name: 'initialDeposit',
+                type: 'number',
+                optional: true,
+                prefix: '$',
+                min: product.minAmount,
+                step: 1,
+                inputmode: 'decimal',
+                hint: `${this.L.minimumOpening}: ${formatCurrency(product.minAmount, this.lang, 2)}`
+            });
+        }
+        return { key: 'request', titleKey: 'regStepRequest', fields };
+    }
+
+    get allSections() {
+        const request = this.requestSection;
+        return request ? [...SECTIONS, request] : SECTIONS;
+    }
+
+    get sections() {
+        const today = new Date().toISOString().slice(0, 10);
+        return this.allSections.map((section, index) => ({
+            key: section.key,
+            index: index + 1,
+            title: this.L[section.titleKey],
+            fields: section.fields.map((field) => {
+                const error = this.errors[field.name];
+                const classes = ['o-field'];
+                if (error) {
+                    classes.push('o-invalid');
+                }
+                if (field.wide) {
+                    classes.push('wide');
+                }
+                const value = this.values[field.name];
+                return {
+                    ...field,
+                    label: this.L[field.labelKey || field.name],
+                    value: value === null || value === undefined ? '' : value,
+                    error,
+                    hint: field.hintKey ? this.L[field.hintKey] : field.hint || null,
+                    placeholder: field.placeholderKey ? this.L[field.placeholderKey] : field.placeholder,
+                    isProduct: field.type === 'product',
+                    isSelect: field.type === 'select',
+                    isTextarea: field.type === 'textarea',
+                    options: field.options ? localizedOptions(field.options, this.lang, value) : null,
+                    max: field.type === 'date' ? today : field.max,
+                    cssClass: classes.join(' '),
+                    inputClass: field.prefix ? 'o-input has-prefix' : 'o-input'
+                };
+            })
+        }));
+    }
+
+    handleProductChange(event) {
+        const code = event.target.value;
+        if (!code || code === this.selectedCode) {
+            return;
+        }
+        const previousType = this.activeProduct ? this.activeProduct.productType : null;
+        this.selectedCode = code;
+        const next = { ...this.errors };
+        ['productCode', 'requestedAmount', 'termMonths', 'initialDeposit', 'dateOfBirth'].forEach((name) => delete next[name]);
+        this.errors = next;
+        // Switching between a loan and a savings account: the other type's amounts no longer apply.
+        if (this.activeProduct && previousType !== this.activeProduct.productType) {
+            this.values = { ...this.values, requestedAmount: '', termMonths: '', loanPurpose: '', initialDeposit: '' };
+        }
+    }
+
+    handleInput(event) {
+        const field = event.target.dataset.field;
+        let value = event.target.value;
+        if (field === 'dui') {
+            value = normalizeDui(value);
+            event.target.value = value;
+        } else if (field === 'mobilePhone') {
+            value = normalizePhone(value);
+            event.target.value = value;
+        }
+        this.values = { ...this.values, [field]: value };
+        if (this.errors[field]) {
+            const next = { ...this.errors };
+            delete next[field];
+            this.errors = next;
+        }
+    }
+
+    validate() {
+        const errors = {};
+        const request = this.requestSection;
+        const requestRequired = request
+            ? request.fields.filter((field) => field.required && field.name !== 'productCode').map((field) => field.name)
+            : [];
+        [...REQUIRED, ...requestRequired].forEach((name) => {
+            const value = this.values[name];
+            if (value === null || value === undefined || String(value).trim() === '') {
+                errors[name] = this.L.errRequired;
+            }
+        });
+        if (!errors.dui && !DUI_PATTERN.test(String(this.values.dui).trim().replace(/\s+/g, ' '))) {
+            errors.dui = this.L.errDui;
+        }
+        if (!errors.mobilePhone && !isValidPhone(this.values.mobilePhone)) {
+            errors.mobilePhone = this.L.errPhone;
+        }
+        if (!errors.dateOfBirth && (ageFrom(this.values.dateOfBirth) || 0) < this.minAge) {
+            errors.dateOfBirth = format(this.L.errAge, { age: this.minAge });
+        }
+        Object.assign(errors, this.validateRequest(errors));
+        if (!errors.monthlyIncome && Number(this.values.monthlyIncome) < 0) {
+            errors.monthlyIncome = this.L.errRequired;
+        }
+        this.errors = errors;
+        return !Object.keys(errors).length;
+    }
+
+    /** Amount / term / deposit against the selected product's limits (required checks are done in validate()). */
+    validateRequest(existing) {
+        const product = this.activeProduct;
+        const errors = {};
+        if (!product) {
+            return errors;
+        }
+        const v = this.values;
+        if (this.isLoan) {
+            const amount = Number(v.requestedAmount);
+            if (!existing.requestedAmount && (amount < product.minAmount || (product.maxAmount && amount > product.maxAmount))) {
+                errors.requestedAmount = format(this.L.errAmount, {
+                    min: formatCurrency(product.minAmount, this.lang),
+                    max: formatCurrency(product.maxAmount, this.lang)
+                });
+            }
+            const term = Number(v.termMonths);
+            if (!existing.termMonths && (!Number.isInteger(term) || term < product.minTerm || term > product.maxTerm)) {
+                errors.termMonths = format(this.L.errTerm, { min: product.minTerm, max: product.maxTerm });
+            }
+        } else if (v.initialDeposit !== '' && v.initialDeposit !== null && Number(v.initialDeposit) < product.minAmount) {
+            errors.initialDeposit = format(this.L.errAmountMin, { min: formatCurrency(product.minAmount, this.lang, 2) });
+        }
+        return errors;
+    }
+
+    handleSubmit(event) {
+        event.preventDefault();
+        if (!this.validate()) {
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            requestAnimationFrame(() => {
+                const invalid = this.template.querySelector('.o-invalid input, .o-invalid select, .o-invalid textarea');
+                if (invalid) {
+                    invalid.focus();
+                }
+            });
+            return;
+        }
+        const v = this.values;
+        const toNumber = (value) => (value === '' || value === null || value === undefined ? null : Number(value));
+        const applicant = {
+            firstName: (v.firstName || '').trim(),
+            lastName: (v.lastName || '').trim(),
+            email: v.email,
+            mobilePhone: v.mobilePhone,
+            dui: v.dui,
+            nit: (v.nit || '').trim(),
+            dateOfBirth: v.dateOfBirth,
+            gender: v.gender,
+            maritalStatus: v.maritalStatus,
+            nationality: (v.nationality || '').trim(),
+            addressLine: (v.addressLine || '').trim(),
+            department: v.department,
+            municipality: (v.municipality || '').trim(),
+            occupation: (v.occupation || '').trim(),
+            employmentType: v.employmentType,
+            employerName: (v.employerName || '').trim(),
+            monthlyIncome: toNumber(v.monthlyIncome),
+            yearsInBusiness: toNumber(v.yearsInBusiness)
+        };
+        let request = {};
+        if (this.activeProduct) {
+            request = this.isLoan
+                ? { requestedAmount: toNumber(v.requestedAmount), termMonths: toNumber(v.termMonths), loanPurpose: (v.loanPurpose || '').trim() }
+                : { initialDeposit: toNumber(v.initialDeposit) };
+            request.productCode = this.selectedCode;
+        }
+        this.dispatchEvent(new CustomEvent('save', { detail: { applicant, request } }));
+    }
+}

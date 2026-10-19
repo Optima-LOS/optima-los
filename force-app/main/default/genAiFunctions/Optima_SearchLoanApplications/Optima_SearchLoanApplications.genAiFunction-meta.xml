@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Searches loan applications by application number, applicant name, product name or status.</description>
+    <invocationTarget>SearchLoanApplicationsAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <masterLabel>Search Loan Applications</masterLabel>
+    <progressIndicatorMessage>Searching loan applications</progressIndicatorMessage>
+</GenAiFunction>

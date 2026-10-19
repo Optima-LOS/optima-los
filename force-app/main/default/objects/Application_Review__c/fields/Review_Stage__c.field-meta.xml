@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Review_Stage__c</fullName>
+    <description>Which review stage made the decision.</description>
+    <label>Review Stage</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Loan Officer</fullName>
+                <default>false</default>
+                <label>Loan Officer</label>
+            </value>
+            <value>
+                <fullName>Loan Manager</fullName>
+                <default>false</default>
+                <label>Loan Manager</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,4 @@
+<messaging:emailTemplate subject="{!relatedTo.Email_Subject__c}" relatedToType="Optima_Email_Verification__c">
+    <messaging:htmlEmailBody><apex:outputText value="{!relatedTo.Email_Html_Body__c}" escape="false"/></messaging:htmlEmailBody>
+    <messaging:plainTextEmailBody>{!relatedTo.Email_Text_Body__c}</messaging:plainTextEmailBody>
+</messaging:emailTemplate>

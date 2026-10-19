@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Product Details</masterLabel>
+    <description>Optima product details page (reads ?product=CODE or a fixed product code).</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="productCode" type="String" label="Fixed product code (optional)" description="Leave blank to read ?product= from the URL." />
+            <property name="homePath" type="String" label="Back to products path" default="/#products" />
+            <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="calculatorRate" type="String" label="EMI calculator default rate (% per year)" default="18" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

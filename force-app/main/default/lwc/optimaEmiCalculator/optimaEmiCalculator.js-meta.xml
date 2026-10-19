@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Loan EMI Calculator</masterLabel>
+    <description>Monthly payment (EMI) calculator with amount, rate and term sliders, cost breakdown and yearly schedule.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="productCode" type="String" label="Fixed loan product code (optional)" description="Locks amount and term limits to this product and hides the product picker." />
+            <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="defaultAmount" type="Integer" label="Default loan amount (USD)" default="5000" />
+            <property name="defaultRate" type="String" label="Default interest rate (% per year)" default="18" />
+            <property name="defaultTerm" type="Integer" label="Default term (months)" default="24" />
+            <property name="hideHeading" type="Boolean" label="Hide heading" default="false" />
+            <property name="hideProductPicker" type="Boolean" label="Hide product picker" default="false" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,278 @@
+/**
+ * Unit tests for the Optima token, link, email and normalisation helpers.
+ */
+@IsTest
+private class OptimaPortalServiceTest {
+    private static Optima_Portal_Setting__mdt settings(String jsonBody) {
+        return (Optima_Portal_Setting__mdt) JSON.deserialize(jsonBody, Optima_Portal_Setting__mdt.class);
+    }
+
+    private static void assertCode(String expectedCode, Exception e) {
+        Assert.isInstanceOfType(e, OptimaPortalException.class);
+        Assert.areEqual(expectedCode, e.getMessage());
+    }
+
+    // ------------------------------------------------------------------ tokens
+
+    @IsTest
+    static void tokensAreRandomHexAndOnlyHashesAreStored() {
+        String first = OptimaTokenService.generateToken();
+        String second = OptimaTokenService.generateToken();
+        Assert.isTrue(Pattern.matches('[0-9a-f]{64}', first));
+        Assert.areNotEqual(first, second);
+
+        String hash = OptimaTokenService.hashToken(first);
+        Assert.areEqual(64, hash.length());
+        Assert.areEqual(hash, OptimaTokenService.hashToken(first), 'Hashing is deterministic');
+        Assert.areNotEqual(first, hash);
+    }
+
+    @IsTest
+    static void applyNewTokenSetsHashExpiryAndCounters() {
+        OptimaPortalService.settingsCache = settings('{"Token_Validity_Hours__c": 48}');
+        Application_Form__c form = new Application_Form__c(Link_Sent_Count__c = 2);
+
+        String token = OptimaTokenService.applyNewToken(form);
+
+        Assert.areEqual(token, OptimaTokenService.lastIssuedToken);
+        Assert.areEqual(OptimaTokenService.hashToken(token), form.Access_Token_Hash__c);
+        Assert.areEqual(3, form.Link_Sent_Count__c.intValue());
+        Assert.isNotNull(form.Last_Link_Sent__c);
+        Assert.areEqual(48, OptimaTokenService.validityHours());
+        Assert.isTrue(form.Access_Token_Expires__c > Datetime.now().addHours(47));
+        Assert.isTrue(form.Access_Token_Expires__c <= Datetime.now().addHours(48));
+
+        form.Link_Sent_Count__c = 999;
+        OptimaTokenService.applyNewToken(form);
+        Assert.areEqual(999, form.Link_Sent_Count__c.intValue(), 'Counter is capped at the field size');
+
+        OptimaPortalService.settingsCache = settings('{}');
+        Assert.areEqual(168, OptimaTokenService.validityHours(), 'Falls back to 7 days');
+    }
+
+    // ------------------------------------------------------------------ links
+
+    @IsTest
+    static void buildApplicationUrlPrefersConfiguredBaseUrl() {
+        OptimaPortalService.settingsCache = settings(
+            '{"Site_Base_URL__c": "https://portal.optima.example/app/", "Application_Page_Path__c": "solicitud"}'
+        );
+        Assert.areEqual(
+            'https://portal.optima.example/app/solicitud?token=abc&lang=en',
+            OptimaTokenService.buildApplicationUrl('abc', 'en', 'https://other.my.site.com', 'javascript:alert(1)')
+        );
+        Assert.areEqual(
+            'https://portal.optima.example/app/apply?token=abc&lang=es',
+            OptimaTokenService.buildApplicationUrl('abc', 'es', null, '/apply')
+        );
+    }
+
+    @IsTest
+    static void buildApplicationUrlOnlyTrustsSalesforceHostedSiteUrls() {
+        OptimaPortalService.settingsCache = settings('{}');
+        Assert.areEqual(
+            'https://optima-demo.my.site.com/portal/application?token=abc&lang=es',
+            OptimaTokenService.buildApplicationUrl('abc', null, 'https://optima-demo.my.site.com/portal/?x=1#top', null)
+        );
+
+        String fallback = OptimaTokenService.buildApplicationUrl(
+            'abc',
+            'en',
+            'https://evil.example.com/portal',
+            '//evil.example.com'
+        );
+        Assert.isFalse(fallback.contains('evil'), fallback);
+        Assert.isTrue(fallback.startsWith('https://') || fallback.startsWith('http://'), fallback);
+        Assert.isTrue(fallback.endsWith('/application?token=abc&lang=en'), fallback);
+    }
+
+    @IsTest
+    static void isTrustedSiteUrlChecksSchemeAndHost() {
+        for (String trusted : new List<String>{
+            'https://optima.my.site.com',
+            'https://optima.my.site.com:443/portal',
+            'https://optima.force.com/s',
+            'https://optima.salesforce-sites.com',
+            'https://optima.my.salesforce.com/x?y=1'
+        }) {
+            Assert.isTrue(OptimaTokenService.isTrustedSiteUrl(trusted), trusted);
+        }
+        for (String untrusted : new List<String>{
+            null,
+            '',
+            'http://optima.my.site.com',
+            'https://optima.my.site.com.evil.com',
+            'https://evil.com@optima.my.site.com',
+            'https://evil.com\\@optima.my.site.com',
+            'https://optima.my.site.com/"onmouseover=alert(1)',
+            'https://notsite.com',
+            'https:///portal'
+        }) {
+            Assert.isFalse(OptimaTokenService.isTrustedSiteUrl(untrusted), 'untrusted: ' + untrusted);
+        }
+    }
+
+    // ------------------------------------------------------------------ emails
+
+    @IsTest
+    static void linkEmailIsBrandedBilingualAndEscaped() {
+        String link = 'https://optima.my.site.com/application?token=abc&lang=es';
+        String spanish = OptimaEmailService.buildApplicationLinkHtml('<b>Ana</b>', 'APP-001001', 'Crédito', link, true);
+        Assert.isTrue(spanish.contains('Continuar mi solicitud'));
+        Assert.isTrue(spanish.contains('#0A0045'));
+        Assert.isTrue(spanish.contains('#8DC63F'));
+        Assert.isTrue(spanish.contains('#29ACE4'));
+        Assert.isTrue(spanish.contains('>optima<'), 'Text wordmark, no images');
+        Assert.isFalse(spanish.contains('<img'));
+        Assert.isTrue(spanish.contains('&lt;b&gt;Ana&lt;/b&gt;'), 'Names are HTML-escaped');
+        Assert.isFalse(spanish.contains('<b>Ana</b>'));
+        Assert.isTrue(spanish.contains('token=abc&amp;lang=es'));
+        Assert.isTrue(spanish.contains('APP-001001'));
+        Assert.isTrue(OptimaEmailService.expiryNote(true).contains('7 días'));
+        Assert.isTrue(spanish.contains(OptimaEmailService.expiryNote(true).escapeHtml4()), 'Expiry note is in the body');
+
+        String english = OptimaEmailService.buildApplicationLinkHtml(null, 'APP-001001', null, link, false);
+        Assert.isTrue(english.contains('Continue my application'));
+        Assert.isTrue(english.contains('Hello,'));
+        Assert.isTrue(english.contains('7 days'));
+        Assert.isFalse(english.contains('Product:'), 'Product line is omitted when unknown');
+    }
+
+    @IsTest
+    static void confirmationEmailMentionsFollowUp() {
+        String spanish = OptimaEmailService.buildConfirmationHtml('Ana', 'APP-001002', 'Cuenta de ahorro', true);
+        Assert.isTrue(spanish.contains('Nuestro equipo'));
+        Assert.isTrue(spanish.contains('APP-001002'));
+        Assert.isTrue(spanish.contains('Cuenta de ahorro'));
+
+        String english = OptimaEmailService.buildConfirmationHtml('Ana', 'APP-001002', 'Savings', false);
+        Assert.isTrue(english.contains('Our team will review'));
+        Assert.isTrue(english.contains('Hello Ana,'));
+    }
+
+    @IsTest
+    static void expiryNoteUsesHoursWhenNotWholeDays() {
+        OptimaPortalService.settingsCache = settings('{"Token_Validity_Hours__c": 36}');
+        Assert.isTrue(OptimaEmailService.expiryNote(true).contains('36 horas'));
+        Assert.isTrue(OptimaEmailService.expiryNote(false).contains('36 hours'));
+
+        OptimaPortalService.settingsCache = settings('{"Token_Validity_Hours__c": 24}');
+        Assert.isTrue(OptimaEmailService.expiryNote(true).contains('1 día'));
+        Assert.isTrue(OptimaEmailService.expiryNote(false).contains('1 day'));
+    }
+
+    @IsTest
+    static void sendingNeverThrows() {
+        Assert.isFalse(OptimaEmailService.send(null, 'Subject', '<p>Body</p>', 'Body'), 'No recipient, no email');
+
+        OptimaPortalService.settingsCache = settings(
+            '{"Org_Wide_Email_Address__c": "no-such-address@optima.example", "Sender_Name__c": "Optima Test", ' +
+            '"Support_Email__c": "help@optima.example", "Support_Phone__c": "(503) 2222-0000"}'
+        );
+        Test.startTest();
+        Boolean linkSent = OptimaEmailService.sendApplicationLink(
+            'ana@example.com',
+            'Ana',
+            'APP-001001',
+            'Crédito',
+            'https://optima.my.site.com/application?token=abc&lang=en',
+            'en'
+        );
+        Boolean confirmationSent = OptimaEmailService.sendSubmissionConfirmation(
+            'ana@example.com',
+            'Ana',
+            'APP-001001',
+            null,
+            'es'
+        );
+        Test.stopTest();
+
+        // Deliverability may be off in the test org; the contract is a Boolean, never an exception.
+        Assert.isNotNull(linkSent);
+        Assert.isNotNull(confirmationSent);
+    }
+
+    // ------------------------------------------------------------------ normalisation
+
+    @IsTest
+    static void phoneNumbersAreNormalised() {
+        Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizePhone('70123456'));
+        Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizePhone('+503 7012 3456'));
+        Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizePhone('(503) 7012-3456'));
+        Assert.areEqual('+503 2234-5678', OptimaPortalService.normalizePhone('00503 2234-5678'));
+        Assert.areEqual('+503 6123-4567', OptimaPortalService.normalizePhone('6123.4567'));
+        // International numbers are accepted and kept as entered.
+        Assert.areEqual('+1 202 555 0100', OptimaPortalService.normalizePhone(' +1 202 555 0100 '));
+        Assert.areEqual('12345678', OptimaPortalService.normalizePhone('12345678'));
+        for (String invalid : new List<String>{ '123456', '+1 202 555 0100 99999', 'call me', null }) {
+            try {
+                OptimaPortalService.normalizePhone(invalid);
+                Assert.fail('Expected INVALID_PHONE for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_PHONE', e);
+            }
+        }
+    }
+
+    @IsTest
+    static void duiAndEmailAreNormalised() {
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui('01234567-8'));
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui(' 012345678 '));
+        // Any ID number (passport, national ID, SSN) is accepted.
+        Assert.areEqual('X1234567', OptimaPortalService.normalizeDui(' x1234567 '));
+        Assert.areEqual('123-45-6789', OptimaPortalService.normalizeDui('123-45-6789'));
+        try {
+            OptimaPortalService.normalizeDui('12');
+            Assert.fail('Expected INVALID_DUI');
+        } catch (Exception e) {
+            assertCode('INVALID_DUI', e);
+        }
+
+        Assert.areEqual('ana.perez@example.com', OptimaPortalService.normalizeEmail(' Ana.Perez@Example.COM '));
+        for (String invalid : new List<String>{ 'ana@', 'ana@example', 'ana example@x.com', null }) {
+            try {
+                OptimaPortalService.normalizeEmail(invalid);
+                Assert.fail('Expected INVALID_EMAIL for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_EMAIL', e);
+            }
+        }
+    }
+
+    @IsTest
+    static void applicationNumbersAcceptCommonFormats() {
+        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP-001001'));
+        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('app-1001'));
+        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber(' 1001 '));
+        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP001001'));
+        Assert.areEqual('APP-1234567', OptimaPortalService.normalizeApplicationNumber('APP-1234567'));
+        Assert.isNull(OptimaPortalService.normalizeApplicationNumber('XYZ'));
+        Assert.isNull(OptimaPortalService.normalizeApplicationNumber(''));
+        Assert.isNull(OptimaPortalService.normalizeApplicationNumber(null));
+    }
+
+    @IsTest
+    static void smallHelpersBehave() {
+        Assert.areEqual('ma***@gmail.com', OptimaPortalService.maskEmail('maria@gmail.com'));
+        Assert.areEqual('a***@x.com', OptimaPortalService.maskEmail('ab@x.com'));
+
+        Assert.areEqual(25, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 14)));
+        Assert.areEqual(26, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 15)));
+
+        String cleaned = OptimaPortalService.cleanText('  <script>Ana</script>   López ', 80);
+        Assert.isFalse(cleaned.contains('<'));
+        Assert.isFalse(cleaned.contains('  '));
+        Assert.isNull(OptimaPortalService.cleanText('   ', 10));
+        Assert.areEqual('abc', OptimaPortalService.cleanText('abcdef', 3));
+
+        Assert.areEqual(
+            new List<String>{ 'One', 'Two', 'Three' },
+            OptimaPortalService.splitLines('One\r\n\n  Two  \rThree\n')
+        );
+        Assert.isTrue(OptimaPortalService.splitLines(null).isEmpty());
+
+        Assert.areEqual('en', OptimaPortalService.normalizeLanguage('EN-us'));
+        Assert.areEqual('es', OptimaPortalService.normalizeLanguage(null));
+        Assert.areEqual('es', OptimaPortalService.normalizeLanguage('fr'));
+    }
+}

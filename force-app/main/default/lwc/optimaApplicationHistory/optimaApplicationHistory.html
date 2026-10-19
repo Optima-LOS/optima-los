@@ -1,0 +1,47 @@
+<template>
+    <div class="tab">
+        <section class="panel">
+            <div class="panel-head">
+                <h2 class="panel-title">
+                    <span class="title-tile"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon></span>
+                    <span>Application Form History</span>
+                </h2>
+                <span class="panel-meta">{countLabel}</span>
+            </div>
+            <template lwc:if={errorMessage}><p class="error">{errorMessage}</p></template>
+            <template lwc:if={hasChanges}>
+                <div class="table-wrap">
+                    <table class="hist">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Field</th>
+                                <th scope="col">User</th>
+                                <th scope="col">Original Value</th>
+                                <th scope="col">New Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={visibleChanges} for:item="c">
+                                <tr key={c.id}>
+                                    <td class="date">
+                                        <lightning-formatted-date-time value={c.changedDate} year="numeric" month="short"
+                                            day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                    </td>
+                                    <td class="field">{c.fieldLabel}</td>
+                                    <td class="user">{c.userName}</td>
+                                    <td class="old">{c.oldText}</td>
+                                    <td class="new">{c.newText}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <template lwc:if={canShowMore}>
+                    <button type="button" class="more" onclick={showAll}>View all {changes.length} changes</button>
+                </template>
+            </template>
+            <template lwc:elseif={loaded}><p class="muted">No changes recorded yet.</p></template>
+        </section>
+    </div>
+</template>

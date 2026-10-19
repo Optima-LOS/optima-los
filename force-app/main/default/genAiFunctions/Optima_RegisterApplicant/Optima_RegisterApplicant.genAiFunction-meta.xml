@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Step 1 of registering from the chat: validates the customer's details and emails them a verification code. Call only after the customer confirmed their details and agreed to the consent. Nothing is created yet.</description>
+    <invocationTarget>OptimaRegisterApplicantAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <masterLabel>Send Optima Registration Code</masterLabel>
+    <progressIndicatorMessage>Sending your verification code</progressIndicatorMessage>
+</GenAiFunction>

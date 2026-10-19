@@ -1,0 +1,127 @@
+<template>
+    <div class="calc">
+        <template lwc:if={showHeading}>
+            <div class="calc-head">
+                <span class="o-eyebrow">{L.calcEyebrow}</span>
+                <h2 class="o-h2">{L.calcTitle}</h2>
+                <p class="o-lead">{L.calcSubtitle}</p>
+            </div>
+        </template>
+
+        <div class="calc-grid">
+            <!-- Inputs -->
+            <div class="inputs">
+                <template lwc:if={showPicker}>
+                    <div class="o-field">
+                        <label class="o-label" for="product">{L.calcProduct}</label>
+                        <select id="product" class="o-select" onchange={handleProduct}>
+                            <template for:each={productOptions} for:item="option">
+                                <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                            </template>
+                        </select>
+                    </div>
+                </template>
+
+                <div class="control">
+                    <div class="control-top">
+                        <label class="o-label" for="amount">{L.calcAmount}</label>
+                        <div class="value-box">
+                            <span class="affix">$</span>
+                            <input id="amount" class="value-input" type="number" inputmode="decimal" min={limits.minAmount} max={limits.maxAmount} step={amountStep} value={amount} data-field="amount" onchange={handleNumber} />
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={limits.minAmount} max={limits.maxAmount} step={amountStep} value={amount} style={amountFill} data-field="amount" oninput={handleSlider} aria-label={L.calcAmount} />
+                    <div class="bounds"><span>{minAmountLabel}</span><span>{maxAmountLabel}</span></div>
+                </div>
+
+                <div class="control">
+                    <div class="control-top">
+                        <label class="o-label" for="rate">{L.calcRate}</label>
+                        <div class="value-box">
+                            <input id="rate" class="value-input" type="number" inputmode="decimal" min={rateMin} max={rateMax} step={rateStep} value={rate} data-field="rate" onchange={handleNumber} />
+                            <span class="affix">%</span>
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={rateMin} max={rateMax} step={rateStep} value={rate} style={rateFill} data-field="rate" oninput={handleSlider} aria-label={L.calcRate} />
+                    <div class="bounds"><span>{rateMinLabel}</span><span>{rateMaxLabel}</span></div>
+                </div>
+
+                <div class="control">
+                    <div class="control-top">
+                        <label class="o-label" for="term">{L.calcTerm}</label>
+                        <div class="value-box">
+                            <input id="term" class="value-input" type="number" inputmode="numeric" min={limits.minTerm} max={limits.maxTerm} step="1" value={term} data-field="term" onchange={handleNumber} />
+                            <span class="affix">{L.months}</span>
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={limits.minTerm} max={limits.maxTerm} step="1" value={term} style={termFill} data-field="term" oninput={handleSlider} aria-label={L.calcTerm} />
+                    <div class="bounds"><span>{minTermLabel}</span><span>{maxTermLabel}</span></div>
+                </div>
+            </div>
+
+            <!-- Result -->
+            <div class="result" aria-live="polite">
+                <p class="result-label">{L.calcMonthly}</p>
+                <p class="result-value">{emiLabel}</p>
+                <p class="result-sub">{summaryText}</p>
+
+                <div class="breakdown">
+                    <svg class="donut" viewBox="0 0 42 42" aria-hidden="true">
+                        <circle class="donut-track" cx="21" cy="21" r="15.915"></circle>
+                        <circle class="donut-interest" cx="21" cy="21" r="15.915" stroke-dasharray={interestDash} stroke-dashoffset="25"></circle>
+                    </svg>
+                    <dl class="totals">
+                        <div class="total-row">
+                            <dt><span class="swatch principal"></span>{L.calcPrincipal}</dt>
+                            <dd>{principalLabel} <span class="pct">{principalPct}</span></dd>
+                        </div>
+                        <div class="total-row">
+                            <dt><span class="swatch interest"></span>{L.calcInterest}</dt>
+                            <dd>{interestLabel} <span class="pct">{interestPct}</span></dd>
+                        </div>
+                        <div class="total-row grand">
+                            <dt>{L.calcTotal}</dt>
+                            <dd>{totalLabel}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <template lwc:if={showApply}>
+                    <a class="o-btn o-btn-primary o-btn-block" href={applyUrl}>{L.calcApply}</a>
+                </template>
+                <p class="disclaimer">{L.calcDisclaimer}</p>
+            </div>
+        </div>
+
+        <div class="schedule">
+            <button class="schedule-toggle" type="button" aria-expanded={scheduleExpanded} onclick={toggleSchedule}>
+                {scheduleToggleLabel}
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <template lwc:if={showSchedule}>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{L.calcYear}</th>
+                                <th scope="col">{L.calcPrincipalPaid}</th>
+                                <th scope="col">{L.calcInterestPaid}</th>
+                                <th scope="col">{L.calcBalance}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={scheduleRows} for:item="row">
+                                <tr key={row.key}>
+                                    <td>{row.year}</td>
+                                    <td>{row.principal}</td>
+                                    <td>{row.interest}</td>
+                                    <td>{row.balance}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

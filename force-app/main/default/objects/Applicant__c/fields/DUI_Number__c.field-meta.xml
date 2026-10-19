@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DUI_Number__c</fullName>
+    <description>Salvadoran national ID (Documento Único de Identidad).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Format 00000000-0 (8 digits, hyphen, check digit).</inlineHelpText>
+    <label>DUI Number</label>
+    <length>20</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

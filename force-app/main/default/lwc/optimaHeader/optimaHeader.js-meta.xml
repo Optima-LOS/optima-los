@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Header</masterLabel>
+    <description>Optima navy header with logo, navigation and the EN/ES language toggle.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="homePath" type="String" label="Home page path" default="/" />
+            <property name="productsPath" type="String" label="Products link path" default="/#products" />
+            <property name="calculatorPath" type="String" label="Calculator link path" default="/#calculator" />
+            <property name="resumePath" type="String" label="Resume application page path" default="/resumeapplication" />
+            <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="hideApplyButton" type="Boolean" label="Hide Apply now button" default="false" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

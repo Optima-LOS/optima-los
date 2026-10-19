@@ -1,0 +1,496 @@
+@import 'c/optimaStyles';
+
+.page {
+    background: linear-gradient(180deg, var(--o-bg) 0%, #ffffff 100%);
+    padding: 48px 0 96px;
+    min-height: 70vh;
+}
+
+.state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 120px 0;
+    color: var(--o-muted);
+}
+
+.message {
+    max-width: 640px;
+    margin: 32px auto 0;
+    padding: 48px;
+    display: grid;
+    gap: 18px;
+    justify-items: center;
+    text-align: center;
+}
+
+.message-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.message-icon svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.message-icon.ok {
+    background: var(--o-green);
+}
+
+.message-icon.ok svg {
+    stroke: var(--o-navy);
+    stroke-width: 2.6;
+}
+
+.message-icon.warn {
+    background: var(--o-warning-soft);
+}
+
+.message-icon.warn svg {
+    stroke: var(--o-warning);
+}
+
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.head > div {
+    display: grid;
+    gap: 8px;
+}
+
+/* Stepper */
+.stepper {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: var(--o-white);
+    border: 1px solid var(--o-line);
+    border-radius: 18px;
+    scroll-margin-top: 100px;
+}
+
+.step button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 650;
+    color: var(--o-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.step button:hover {
+    background: var(--o-bg);
+}
+
+.step button:focus-visible {
+    outline: 3px solid var(--o-sky);
+}
+
+.step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--o-bg);
+    color: var(--o-muted);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.step-num svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--o-navy);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.step.current button {
+    background: var(--o-navy);
+    color: var(--o-white);
+}
+
+.step.current .step-num {
+    background: var(--o-green);
+    color: var(--o-navy);
+}
+
+.step.complete .step-num {
+    background: var(--o-green);
+}
+
+.step.complete button {
+    color: var(--o-ink);
+}
+
+/* Layout */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.main {
+    padding: 32px;
+}
+
+.step-title {
+    margin-bottom: 20px;
+}
+
+.server-error {
+    margin-bottom: 20px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+/* Review */
+.review-sub {
+    margin: -12px 0 20px;
+}
+
+.review-block {
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--o-line);
+    margin-bottom: 16px;
+}
+
+.review-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.review-head h3 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--o-ink);
+}
+
+.link {
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0b6a94;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+}
+
+.link:hover {
+    background: var(--o-sky-soft);
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+    margin: 0;
+}
+
+.review-grid dt {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--o-muted);
+}
+
+.review-grid dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--o-ink);
+    word-break: break-word;
+}
+
+.review-docs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+
+.review-docs li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.review-doc-name {
+    flex: 1;
+    font-size: 15px;
+    color: var(--o-ink);
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--o-line);
+    flex-shrink: 0;
+}
+
+.dot.ok {
+    background: var(--o-green);
+}
+
+.dot.missing {
+    background: var(--o-warning);
+}
+
+.missing {
+    margin: 8px 0 0;
+    padding-left: 18px;
+}
+
+.consent {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 20px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--o-text);
+    cursor: pointer;
+    position: relative;
+}
+
+.consent input {
+    position: absolute;
+    opacity: 0;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    cursor: pointer;
+}
+
+.checkmark {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 2px solid var(--o-line);
+    background: var(--o-white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.consent input:checked + .checkmark {
+    background: var(--o-navy);
+    border-color: var(--o-navy);
+}
+
+.consent input:checked + .checkmark::after {
+    content: '';
+    width: 6px;
+    height: 11px;
+    border: solid var(--o-green);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.consent input:focus-visible + .checkmark {
+    outline: 3px solid var(--o-sky);
+    outline-offset: 2px;
+}
+
+/* Aside */
+.aside {
+    display: grid;
+    gap: 16px;
+    position: sticky;
+    top: 100px;
+}
+
+.summary {
+    overflow: hidden;
+}
+
+.summary img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+}
+
+.summary-body {
+    padding: 20px 22px 22px;
+    display: grid;
+    gap: 8px;
+}
+
+.summary-caption {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.summary dl {
+    margin: 6px 0 0;
+    display: grid;
+    gap: 10px;
+}
+
+.summary dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.summary dt {
+    color: var(--o-muted);
+}
+
+.summary dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--o-ink);
+    text-align: right;
+}
+
+.mini-progress {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--o-line);
+}
+
+.bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--o-line);
+    overflow: hidden;
+}
+
+.fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--o-green);
+    transition: width 0.4s ease;
+}
+
+.help {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 18px 20px;
+    background: var(--o-navy);
+    border: none;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.help svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: var(--o-green);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+
+.help div {
+    display: grid;
+    gap: 2px;
+}
+
+.help strong {
+    color: var(--o-white);
+}
+
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .aside {
+        position: static;
+        order: -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .main {
+        padding: 22px 18px;
+    }
+
+    .stepper {
+        grid-template-columns: 1fr;
+    }
+
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+    }
+
+    .actions .o-btn {
+        width: 100%;
+    }
+
+    .message {
+        padding: 32px 20px;
+    }
+}

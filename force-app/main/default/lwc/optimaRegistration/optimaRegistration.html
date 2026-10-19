@@ -1,0 +1,159 @@
+<template>
+    <section class="page">
+        <div class="o-container">
+            <template lwc:if={success}>
+                <div class="success o-card o-fade-up">
+                    <div class="success-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4z"></path><path d="M4 7l8 6 8-6"></path></svg>
+                    </div>
+                    <h1 class="o-h2">{successTitle}</h1>
+                    <p class="o-lead success-text">{successMessage}</p>
+                    <div class="app-number">
+                        <span>{L.applicationNumber}</span>
+                        <strong>{success.applicationNumber}</strong>
+                    </div>
+                    <template lwc:if={canContinueNow}>
+                        <button class="o-btn o-btn-primary continue" type="button" onclick={continueToApplication}>
+                            {L.continueApplication}
+                            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                        </button>
+                    </template>
+                    <div class="next">
+                        <h2 class="o-h3">{L.successNext}</h2>
+                        <ol>
+                            <li><span>1</span>{L.successNext1}</li>
+                            <li><span>2</span>{L.successNext2}</li>
+                            <li><span>3</span>{L.successNext3}</li>
+                        </ol>
+                    </div>
+                    <div class="success-actions">
+                        <a class="o-btn o-btn-navy" href={homeUrl}>{L.backHome}</a>
+                        <a class="o-btn o-btn-outline" href={resumeUrl}>{L.didntGetEmail}</a>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:elseif={challenge}>
+                <div class="o-card otp-card">
+                    <c-optima-otp-verify
+                        challenge={challenge}
+                        context="registration"
+                        verifying={verifying}
+                        resending={resending}
+                        error-text={otpError}
+                        info-text={otpInfo}
+                        onverify={handleVerify}
+                        onresend={handleResend}
+                        onback={handleBack}
+                    ></c-optima-otp-verify>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <header class="head o-fade-up">
+                    <span class="o-eyebrow">{L.regEyebrow}</span>
+                    <h1 class="o-h1">{L.regTitle}</h1>
+                    <p class="o-lead">{L.regSubtitle}</p>
+                </header>
+
+                <div class="layout">
+                    <form class="o-card form" novalidate onsubmit={handleSubmit}>
+                        <!-- Step 1: product -->
+                        <fieldset class="block">
+                            <legend class="block-title"><span class="step">1</span>{L.regStepProduct}</legend>
+                            <template lwc:if={loadingProducts}>
+                                <div class="loading"><span class="o-spinner"></span></div>
+                            </template>
+                            <div class="product-options">
+                                <template for:each={productOptions} for:item="option">
+                                    <button key={option.code} type="button" class={option.cssClass} aria-pressed={option.pressed} data-code={option.code} onclick={selectProduct}>
+                                        <img src={option.image} alt="" />
+                                        <span class="option-text">
+                                            <span class="option-type">{option.typeLabel}</span>
+                                            <span class="option-name">{option.name}</span>
+                                            <span class="option-meta">{option.amountLabel}</span>
+                                        </span>
+                                        <span class="radio" aria-hidden="true"></span>
+                                    </button>
+                                </template>
+                            </div>
+                            <template lwc:if={productError}>
+                                <p class="o-error-text">{productError}</p>
+                            </template>
+                        </fieldset>
+
+                        <!-- Step 2: about you -->
+                        <fieldset class="block">
+                            <legend class="block-title"><span class="step">2</span>{L.regStepAbout}</legend>
+                            <div class="grid">
+                                <template for:each={aboutFields} for:item="field">
+                                    <div key={field.name} class={field.cssClass}>
+                                        <label class="o-label" for={field.name}>
+                                            {field.label}<template lwc:if={field.required}><span class="o-req">*</span></template>
+                                        </label>
+                                        <div class="input-wrap">
+                                            <template lwc:if={field.prefix}><span class="prefix">{field.prefix}</span></template>
+                                            <input id={field.name} class={field.inputClass} type={field.type} name={field.name} value={field.value} data-field={field.name} placeholder={field.placeholder} inputmode={field.inputmode} maxlength={field.maxlength} autocomplete={field.autocomplete} oninput={handleInput} />
+                                        </div>
+                                        <template lwc:if={field.error}><span class="o-error-text">{field.error}</span></template>
+                                        <template lwc:elseif={field.hint}><span class="o-hint">{field.hint}</span></template>
+                                    </div>
+                                </template>
+                            </div>
+                        </fieldset>
+
+                        <label class={consentClass}>
+                            <input type="checkbox" checked={form.privacyConsent} data-field="privacyConsent" onchange={handleCheckbox} />
+                            <span class="checkmark" aria-hidden="true"></span>
+                            <span>{L.consentText}</span>
+                        </label>
+                        <template lwc:if={errors.privacyConsent}><p class="o-error-text consent-error">{errors.privacyConsent}</p></template>
+
+                        <template lwc:if={serverError}>
+                            <div class="o-alert o-alert-error" role="alert">{serverError}</div>
+                        </template>
+
+                        <button class="o-btn o-btn-primary o-btn-block submit" type="submit" disabled={submitting}>
+                            <template lwc:if={submitting}><span class="o-spinner"></span>{L.submitting}</template>
+                            <template lwc:else>{L.submitRegistration}</template>
+                        </button>
+                        <template lwc:if={otpEnabledHint}>
+                            <p class="o-hint otp-note">{L.otpNote}</p>
+                        </template>
+                    </form>
+
+                    <aside class="aside">
+                        <template lwc:if={selectedView}>
+                            <div class="o-card selected">
+                                <img src={selectedView.image} alt={selectedView.name} />
+                                <div class="selected-body">
+                                    <span class="option-type">{selectedView.typeLabel}</span>
+                                    <h2 class="o-h3">{selectedView.name}</h2>
+                                    <p>{selectedView.tagline}</p>
+                                    <dl>
+                                        <div><dt>{selectedView.amountCaption}</dt><dd>{selectedView.amountLabel}</dd></div>
+                                        <template lwc:if={selectedView.hasTerm}>
+                                            <div><dt>{L.term}</dt><dd>{selectedView.termLabel}</dd></div>
+                                        </template>
+                                    </dl>
+                                </div>
+                            </div>
+                        </template>
+                        <div class="o-card need">
+                            <h2 class="o-h3">{L.whatYouNeed}</h2>
+                            <ul>
+                                <li>{L.needDui}</li>
+                                <li>{L.needAddress}</li>
+                                <li>{L.needIncome}</li>
+                            </ul>
+                            <p class="secure">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8 10.5V8a4 4 0 018 0v2.5"></path></svg>
+                                {L.secureNote}
+                            </p>
+                        </div>
+                    </aside>
+                </div>
+            </template>
+        </div>
+    </section>
+</template>

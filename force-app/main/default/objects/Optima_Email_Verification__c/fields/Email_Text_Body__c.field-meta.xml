@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Text_Body__c</fullName>
+    <description>Plain-text body of the code email, rendered when the code is issued and cleared once the code is used. Sent by the Optima_OTP_Code email alert. Not visible to any user.</description>
+    <label>Email Text Body</label>
+    <length>32768</length>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

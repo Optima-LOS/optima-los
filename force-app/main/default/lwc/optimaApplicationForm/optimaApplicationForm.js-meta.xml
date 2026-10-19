@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Application Form</masterLabel>
+    <description>Secure application page opened from the emailed link (?token=): personal information, document checklist, review and submit.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="homePath" type="String" label="Home page path" default="/" />
+            <property name="resumePath" type="String" label="Resume application page path" default="/resumeapplication" />
+            <property name="productDetailPath" type="String" label="Product details page path (opened in a new tab)" default="/product" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

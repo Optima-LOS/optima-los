@@ -1,0 +1,64 @@
+<template>
+    <form class="form" novalidate onsubmit={handleSubmit}>
+        <template for:each={sections} for:item="section">
+            <fieldset key={section.key} class="section">
+                <legend class="section-title">
+                    <span class="section-icon" aria-hidden="true">{section.index}</span>{section.title}
+                </legend>
+                <div class="grid">
+                    <template for:each={section.fields} for:item="field">
+                        <div key={field.name} class={field.cssClass}>
+                            <label class="o-label" for={field.name}>
+                                {field.label}<template lwc:if={field.required}><span class="o-req">*</span></template><template lwc:if={field.optional}><span class="optional"> ({L.optional})</span></template>
+                            </label>
+                            <template lwc:if={field.isProduct}>
+                                <select id={field.name} class="o-select" data-field={field.name} onchange={handleProductChange}>
+                                    <template for:each={field.productOptions} for:item="option">
+                                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                    </template>
+                                </select>
+                                <div class="product-info">
+                                    <span class="product-desc">{field.description}</span>
+                                    <a class="product-link" href={field.detailUrl} target="_blank" rel="noopener noreferrer">
+                                        {L.viewProductDetails}
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"></path></svg>
+                                    </a>
+                                </div>
+                            </template>
+                            <template lwc:elseif={field.isSelect}>
+                                <select id={field.name} class="o-select" data-field={field.name} onchange={handleInput}>
+                                    <option value="">{L.select}</option>
+                                    <template for:each={field.options} for:item="option">
+                                        <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+                                    </template>
+                                </select>
+                            </template>
+                            <template lwc:elseif={field.isTextarea}>
+                                <textarea id={field.name} class="o-textarea" value={field.value} data-field={field.name} placeholder={field.placeholder} maxlength={field.maxlength} oninput={handleInput}></textarea>
+                            </template>
+                            <template lwc:else>
+                                <div class="input-wrap">
+                                    <template lwc:if={field.prefix}><span class="prefix">{field.prefix}</span></template>
+                                    <input id={field.name} class={field.inputClass} type={field.type} value={field.value} data-field={field.name} placeholder={field.placeholder} maxlength={field.maxlength} max={field.max} min={field.min} step={field.step} inputmode={field.inputmode} readonly={field.readonly} oninput={handleInput} />
+                                </div>
+                            </template>
+                            <template lwc:if={field.error}><span class="o-error-text">{field.error}</span></template>
+                            <template lwc:elseif={field.hint}><span class="o-hint">{field.hint}</span></template>
+                        </div>
+                    </template>
+                </div>
+            </fieldset>
+        </template>
+
+        <template lwc:if={hasErrors}>
+            <div class="o-alert o-alert-error" role="alert">{L.errFix}</div>
+        </template>
+
+        <div class="actions">
+            <button class="o-btn o-btn-primary" type="submit" disabled={saving}>
+                <template lwc:if={saving}><span class="o-spinner"></span>{L.saving}</template>
+                <template lwc:else>{L.saveContinue}</template>
+            </button>
+        </div>
+    </form>
+</template>

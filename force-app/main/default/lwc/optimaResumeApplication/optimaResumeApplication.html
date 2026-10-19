@@ -1,0 +1,76 @@
+<template>
+    <section class="page">
+        <div class="o-container grid">
+            <div class="intro o-fade-up">
+                <span class="o-eyebrow">{L.resumeEyebrow}</span>
+                <h1 class="o-h1">{L.resumeTitle}</h1>
+                <p class="o-lead">{L.resumeSubtitleOtp}</p>
+                <div class="visual" style={visualStyle} role="img" aria-label={L.resumeTitle}>
+                    <div class="visual-card">
+                        <span class="visual-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8 10.5V8a4 4 0 018 0v2.5"></path></svg>
+                        </span>
+                        <span>{L.secureNote}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o-card panel o-fade-up">
+                <template lwc:if={opening}>
+                    <div class="opening">
+                        <span class="o-spinner"></span>
+                        <span>{L.openingApplication}</span>
+                    </div>
+                </template>
+                <template lwc:elseif={challenge}>
+                    <c-optima-otp-verify
+                        challenge={challenge}
+                        context="resume"
+                        verifying={verifying}
+                        resending={resending}
+                        error-text={otpError}
+                        info-text={otpInfo}
+                        onverify={handleVerify}
+                        onresend={handleResend}
+                        onback={handleBack}
+                    ></c-optima-otp-verify>
+                </template>
+                <template lwc:elseif={sent}>
+                    <div class="done">
+                        <div class="done-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4z"></path><path d="M4 7l8 6 8-6"></path></svg>
+                        </div>
+                        <h2 class="o-h2">{L.resumeSuccessTitle}</h2>
+                        <p class="o-lead">{sentMessage}</p>
+                        <button class="o-btn o-btn-outline" type="button" onclick={reset}>{L.resumeAgain}</button>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <form class="form" novalidate onsubmit={handleSubmit}>
+                        <div class={emailClass}>
+                            <label class="o-label" for="email">{L.email}<span class="o-req">*</span></label>
+                            <input id="email" class="o-input" type="email" autocomplete="email" inputmode="email" value={email} data-field="email" oninput={handleInput} />
+                            <template lwc:if={errors.email}><span class="o-error-text">{errors.email}</span></template>
+                        </div>
+                        <div class={numberClass}>
+                            <label class="o-label" for="appNumber">{L.applicationNumber}<span class="o-req">*</span></label>
+                            <input id="appNumber" class="o-input mono" type="text" placeholder={L.applicationNumberPlaceholder} value={applicationNumber} data-field="applicationNumber" oninput={handleInput} />
+                            <template lwc:if={errors.applicationNumber}><span class="o-error-text">{errors.applicationNumber}</span></template>
+                            <template lwc:else><span class="o-hint">{L.applicationNumberHint}</span></template>
+                        </div>
+                        <template lwc:if={serverError}>
+                            <div class="o-alert o-alert-error" role="alert">{serverError}</div>
+                        </template>
+                        <button class="o-btn o-btn-primary o-btn-block" type="submit" disabled={sending}>
+                            <template lwc:if={sending}><span class="o-spinner"></span>{L.submitting}</template>
+                            <template lwc:else>{L.sendCode}</template>
+                        </button>
+                        <p class="new">
+                            {L.noApplication} <a href={registerUrl}>{L.startNew}</a>
+                        </p>
+                    </form>
+                </template>
+            </div>
+        </div>
+    </section>
+</template>

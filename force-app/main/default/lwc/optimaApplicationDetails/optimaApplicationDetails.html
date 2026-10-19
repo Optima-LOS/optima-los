@@ -1,0 +1,138 @@
+<template>
+    <div class="tab">
+        <template lwc:if={errorMessage}><p class="error">{errorMessage}</p></template>
+        <template lwc:if={app}>
+            <section class="panel">
+                <h2 class="panel-title">
+                    <lightning-icon icon-name="utility:description" size="x-small" class="title-icon"></lightning-icon>
+                    <span>Application</span>
+                </h2>
+                <dl class="facts facts-2col">
+                    <div><dt>Application number</dt><dd>{app.name}</dd></div>
+                    <div><dt>Owner</dt><dd>
+                        <template lwc:if={app.ownerId}>
+                            <button type="button" class="link" data-id={app.ownerId} data-object="User" onclick={openRecord}>{app.ownerName}</button>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                    <div><dt>Status</dt><dd><span class={statusChip}>{app.status}</span></dd></div>
+                    <div><dt>Lead</dt><dd>
+                        <template lwc:if={app.leadId}>
+                            <button type="button" class="link" data-id={app.leadId} data-object="Lead" onclick={openRecord}>{app.leadName}</button>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                    <div><dt>Current step</dt><dd>{currentStep}</dd></div>
+                    <div><dt>Primary applicant</dt><dd>
+                        <template lwc:if={app.primaryApplicantId}>
+                            <button type="button" class="link" data-id={app.primaryApplicantId} data-object="Applicant__c" onclick={openRecord}>{app.applicantName}</button>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                    <div><dt>Channel</dt><dd>{channel}</dd></div>
+                    <div><dt>Registration date</dt><dd>
+                        <template lwc:if={app.registeredDate}>
+                            <lightning-formatted-date-time value={app.registeredDate} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                    <div><dt>Preferred language</dt><dd>{language}</dd></div>
+                    <div><dt>Submitted date</dt><dd>
+                        <template lwc:if={app.submittedDate}>
+                            <lightning-formatted-date-time value={app.submittedDate} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                </dl>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">
+                    <lightning-icon icon-name="utility:product" size="x-small" class="title-icon"></lightning-icon>
+                    <span>Product &amp; Amounts</span>
+                </h2>
+                <dl class="facts facts-2col">
+                    <div><dt>Product code</dt><dd>{productCode}</dd></div>
+                    <div><dt>Requested amount</dt><dd>
+                        <lightning-formatted-number value={app.requestedAmount} format-style="currency"
+                            currency-code={app.currencyCode}></lightning-formatted-number></dd></div>
+                    <div><dt>Product name</dt><dd>{productName}</dd></div>
+                    <div><dt>Term</dt><dd>{termText}</dd></div>
+                    <div><dt>Product type</dt><dd>{productType}</dd></div>
+                    <div><dt>Initial deposit</dt><dd>
+                        <template lwc:if={hasDeposit}>
+                            <lightning-formatted-number value={app.initialDeposit} format-style="currency"
+                                currency-code={app.currencyCode}></lightning-formatted-number>
+                        </template>
+                        <template lwc:else>—</template></dd></div>
+                    <div class="fact-wide"><dt>Loan purpose</dt><dd>{loanPurpose}</dd></div>
+                </dl>
+            </section>
+
+            <div class="two-col">
+                <section class="panel">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:signature" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Consent &amp; Submission</span>
+                    </h2>
+                    <dl class="facts">
+                        <div><dt>Privacy consent</dt><dd><span class={privacyChip.cls}>{privacyChip.label}</span></dd></div>
+                        <div><dt>Declaration accepted</dt><dd><span class={declarationChip.cls}>{declarationChip.label}</span></dd></div>
+                    </dl>
+                </section>
+                <section class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:link" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Access Link</span>
+                        </h2>
+                        <span class={linkStateChip.cls}>{linkStateChip.label}</span>
+                    </div>
+                    <dl class="facts">
+                        <div><dt>Expires</dt><dd>
+                            <template lwc:if={app.linkExpires}>
+                                <lightning-formatted-date-time value={app.linkExpires} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            </template>
+                            <template lwc:else>—</template></dd></div>
+                        <div><dt>Last sent</dt><dd>
+                            <template lwc:if={app.lastLinkSent}>
+                                <lightning-formatted-date-time value={app.lastLinkSent} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            </template>
+                            <template lwc:else>—</template></dd></div>
+                        <div><dt>Times sent</dt><dd>{linkSentCount}</dd></div>
+                    </dl>
+                </section>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:email" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Email Verification</span>
+                    </h2>
+                </div>
+                <template lwc:if={hasVerifications}>
+                    <dl class="facts">
+                        <template for:each={verificationItems} for:item="ev">
+                            <div key={ev.id}>
+                                <dt><button type="button" class="link" data-id={ev.id} data-object="Optima_Email_Verification__c"
+                                    onclick={openRecord}>{ev.name}</button></dt>
+                                <dd><span class={ev.chipClass}>{ev.statusLabel}</span>
+                                    <span class="muted">&nbsp;{ev.detail}</span></dd>
+                            </div>
+                        </template>
+                    </dl>
+                </template>
+                <template lwc:else><p class="muted">No email verifications for this application.</p></template>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">
+                    <lightning-icon icon-name="utility:settings" size="x-small" class="title-icon"></lightning-icon>
+                    <span>System Information</span>
+                </h2>
+                <dl class="facts facts-2col">
+                    <div><dt>Created by</dt><dd>{app.createdByName}<span class="muted">&nbsp;·&nbsp;</span>
+                        <lightning-formatted-date-time class="muted" value={app.createdDate} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></dd></div>
+                    <div><dt>Last modified by</dt><dd>{app.lastModifiedByName}<span class="muted">&nbsp;·&nbsp;</span>
+                        <lightning-formatted-date-time class="muted" value={app.lastModifiedDate} year="numeric" month="short" day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time></dd></div>
+                </dl>
+            </section>
+        </template>
+    </div>
+</template>

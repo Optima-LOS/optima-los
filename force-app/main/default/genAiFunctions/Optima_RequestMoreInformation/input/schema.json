@@ -1,0 +1,25 @@
+{
+    "required":  [
+                     "loanApplicationId",
+                     "requestedItems"
+                 ],
+    "unevaluatedProperties":  false,
+    "properties":  {
+                       "loanApplicationId":  {
+                                                 "title":  "loanApplicationId",
+                                                 "description":  "Application number, for example APP-001001, or the record Id.",
+                                                 "lightning:type":  "lightning__textType",
+                                                 "lightning:isPII":  false,
+                                                 "copilotAction:isUserInput":  true
+                                             },
+                       "requestedItems":  {
+                                              "title":  "requestedItems",
+                                              "description":  "Documents or corrections needed, as stated by the user.",
+                                              "lightning:type":  "lightning__textType",
+                                              "lightning:isPII":  false,
+                                              "copilotAction:isUserInput":  true
+                                          }
+                   },
+    "lightning:type":  "lightning__objectType",
+    "lightning:textIndexed":  true
+}
