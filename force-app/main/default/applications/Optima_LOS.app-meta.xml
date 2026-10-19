@@ -3,11 +3,11 @@
     <actionOverrides>
         <actionName>View</actionName>
         <comment>Optima application page for everyone in the Optima LOS app.</comment>
-        <content>Optima_Application_Record_Page</content>
+        <content>Optima_Application_Form_Page</content>
         <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
+        <pageOrSobjectType>ApplicationForm</pageOrSobjectType>
     </actionOverrides>
     <brand>
         <headerColor>#0A0045</headerColor>
@@ -25,9 +25,8 @@
     <navType>Standard</navType>
     <tabs>standard-home</tabs>
     <tabs>standard-Lead</tabs>
-    <tabs>Application_Form__c</tabs>
-    <tabs>Applicant__c</tabs>
-    <tabs>Application_Document__c</tabs>
+    <tabs>standard-ApplicationForm</tabs>
+    <tabs>standard-Applicant</tabs>
     <tabs>Optima_Email_Verification__c</tabs>
     <tabs>standard-Product2</tabs>
     <tabs>standard-report</tabs>

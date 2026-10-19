@@ -13,19 +13,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>First_Name__c</fullName>
+                <fullName>FirstName</fullName>
                 <default>false</default>
-                <label>First Name</label>
+                <label>Applicant First Name</label>
             </value>
             <value>
-                <fullName>Last_Name__c</fullName>
+                <fullName>LastName</fullName>
                 <default>false</default>
-                <label>Last Name</label>
+                <label>Applicant Last Name</label>
             </value>
             <value>
-                <fullName>Date_of_Birth__c</fullName>
+                <fullName>BirthDate</fullName>
                 <default>false</default>
-                <label>Date of Birth</label>
+                <label>Applicant Date of Birth</label>
             </value>
             <value>
                 <fullName>DUI_Number__c</fullName>
@@ -83,14 +83,14 @@
                 <label>Years in Business</label>
             </value>
             <value>
-                <fullName>Email__c</fullName>
+                <fullName>Email</fullName>
                 <default>false</default>
-                <label>Email</label>
+                <label>Applicant Email</label>
             </value>
             <value>
-                <fullName>Mobile_Phone__c</fullName>
+                <fullName>Phone</fullName>
                 <default>false</default>
-                <label>Mobile Phone</label>
+                <label>Applicant Phone</label>
             </value>
         </valueSetDefinition>
     </valueSet>

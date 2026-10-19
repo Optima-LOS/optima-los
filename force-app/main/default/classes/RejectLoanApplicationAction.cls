@@ -1,7 +1,7 @@
 public with sharing class RejectLoanApplicationAction {
 
     public class Request {
-        @InvocableVariable(label='Loan Application' description='Application number (for example APP-001001) or record Id.' required=true)
+        @InvocableVariable(label='Loan Application' description='Application number (for example AF-00001001) or record Id.' required=true)
         public String loanApplicationId;
 
         @InvocableVariable(label='Rejection Reason' description='Why the application is rejected. Required.' required=true)

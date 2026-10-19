@@ -3,20 +3,20 @@ private class OptimaApplicantRecordControllerTest {
 
     @TestSetup
     static void setup() {
-        Application_Form__c app = new Application_Form__c(Status__c = 'Submitted', Product_Name__c = 'Seasonal Loan');
+        ApplicationForm app = new ApplicationForm(Status__c = 'Submitted', Product_Name__c = 'Seasonal Loan');
         Database.insert(app, AccessLevel.SYSTEM_MODE);
-        Applicant__c a = new Applicant__c(Name = 'Suraj L', First_Name__c = 'Suraj', Last_Name__c = 'L',
-            Applicant_Type__c = 'Primary', Email__c = 'suraj@example.com', Mobile_Phone__c = '7410865209',
-            Date_of_Birth__c = Date.today().addYears(-30), DUI_Number__c = '01234567-8', NIT_Number__c = '0614-123456-101-2',
+        Applicant a = new Applicant(FirstName = 'Suraj', LastName = 'L',
+            Role = 'Primary Applicant', Email = 'suraj@example.com', Phone = '7410865209',
+            BirthDate = Date.today().addYears(-30), DUI_Number__c = '01234567-8', NIT_Number__c = '0614-123456-101-2',
             Department__c = 'San_Salvador', Preferred_Language__c = 'es', Monthly_Income__c = 1500,
-            Application_Form__c = app.Id);
+            ApplicationFormId = app.Id);
         Database.insert(a, AccessLevel.SYSTEM_MODE);
         Database.insert(new DocumentChecklistItem(Name = 'ID document (front)', ParentRecordId = app.Id,
-            Applicant__c = a.Id, IsRequired = true, Status = 'Pending', File_Name__c = 'id.jpg'), AccessLevel.SYSTEM_MODE);
+            Application_Applicant__c = a.Id, IsRequired = true, Status = 'Pending', File_Name__c = 'id.jpg'), AccessLevel.SYSTEM_MODE);
     }
 
-    private static Applicant__c applicant() {
-        return [SELECT Id FROM Applicant__c WITH SYSTEM_MODE LIMIT 1];
+    private static Applicant applicant() {
+        return [SELECT Id FROM Applicant WITH SYSTEM_MODE LIMIT 1];
     }
 
     @IsTest
@@ -61,7 +61,7 @@ private class OptimaApplicantRecordControllerTest {
 
     @IsTest
     static void missingApplicantThrows() {
-        Applicant__c a = applicant();
+        Applicant a = applicant();
         Database.delete(a, AccessLevel.SYSTEM_MODE);
         try {
             OptimaApplicantRecordController.getApplicant(a.Id);

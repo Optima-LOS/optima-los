@@ -346,7 +346,7 @@
         <template lwc:if={editOpen}>
             <section role="dialog" aria-modal="true" aria-labelledby="edit-title" class="slds-modal slds-fade-in-open slds-modal_medium">
                 <div class="slds-modal__container modal modal-wide">
-                    <lightning-record-edit-form object-api-name="Application_Form__c" record-id={recordId} onsuccess={handleEditSuccess}>
+                    <lightning-record-edit-form object-api-name="ApplicationForm" record-id={recordId} onsuccess={handleEditSuccess}>
                         <div class="modal-head">
                             <h2 id="edit-title" class="modal-title">Edit {app.name}</h2>
                             <p class="modal-sub">Change the status from the status path.</p>

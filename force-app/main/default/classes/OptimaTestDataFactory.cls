@@ -8,6 +8,48 @@ public class OptimaTestDataFactory {
     public static final String LOAN_CODE = 'Loan_Working_Capital';
     /** Active but not shown on the portal: must never be listed or registrable. */
     public static final String HIDDEN_CODE = 'Loan_Hidden_Test';
+    /**
+     * Gives each application its own primary applicant (a standard Applicant belongs to exactly one
+     * application) copied from the template, and links it back as Primary_Applicant__c.
+     */
+    /** Standard lending objects (ApplicationForm, Applicant) need the Digital Lending licence and permission set. */
+    public static void grantLendingLicenses(Set<Id> userIds) {
+        List<PermissionSetLicenseAssign> assigns = new List<PermissionSetLicenseAssign>();
+        for (PermissionSetLicense psl : [
+            SELECT Id FROM PermissionSetLicense WHERE DeveloperName IN ('DigitalLendingPsl', 'DocumentChecklistPsl')
+        ]) {
+            for (Id userId : userIds) {
+                assigns.add(new PermissionSetLicenseAssign(AssigneeId = userId, PermissionSetLicenseId = psl.Id));
+            }
+        }
+        insert assigns;
+        List<PermissionSetAssignment> psa = new List<PermissionSetAssignment>();
+        for (PermissionSet ps : [SELECT Id FROM PermissionSet WHERE Name = 'DigitalLending']) {
+            for (Id userId : userIds) {
+                psa.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = ps.Id));
+            }
+        }
+        insert psa;
+    }
+
+    public static List<Applicant> addPrimaryApplicants(List<ApplicationForm> forms, Applicant template) {
+        List<Applicant> applicants = new List<Applicant>();
+        for (ApplicationForm form : forms) {
+            Applicant a = template.clone(false, true);
+            a.ApplicationFormId = form.Id;
+            a.Role = 'Primary Applicant';
+            applicants.add(a);
+        }
+        Database.insert(applicants, AccessLevel.SYSTEM_MODE);
+        List<ApplicationForm> links = new List<ApplicationForm>();
+        for (Integer i = 0; i < forms.size(); i++) {
+            forms[i].Primary_Applicant__c = applicants[i].Id;
+            links.add(new ApplicationForm(Id = forms[i].Id, Primary_Applicant__c = applicants[i].Id));
+        }
+        Database.update(links, AccessLevel.SYSTEM_MODE);
+        return applicants;
+    }
+
     private static final Map<String, String> CATEGORY_BY_CODE = new Map<String, String>();
 
     public static List<Product2> createPortalProducts() {

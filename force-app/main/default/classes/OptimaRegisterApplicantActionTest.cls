@@ -47,7 +47,7 @@ private class OptimaRegisterApplicantActionTest {
             new List<OptimaRegisterApplicantAction.Request>{ request('Test Product', true, 'ana.perez@example.com', 'en') })[0];
         Assert.isTrue(sent.codeSent, sent.message);
         Assert.isNotNull(sent.verificationKey);
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is created before the code is verified');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is created before the code is verified');
 
         OptimaVerifyRegistrationAction.Response wrong = verify(sent.verificationKey, '000000' == OptimaOtpService.lastIssuedCode ? '111111' : '000000', false);
         Assert.isFalse(wrong.success);
@@ -60,7 +60,7 @@ private class OptimaRegisterApplicantActionTest {
         Test.stopTest();
         Assert.isTrue(ok.success, ok.message);
         Assert.isTrue(ok.message.contains('/applicationform?token='), ok.message);
-        Assert.areEqual(1, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(1, [SELECT COUNT() FROM ApplicationForm]);
     }
 
     @IsTest
@@ -92,6 +92,6 @@ private class OptimaRegisterApplicantActionTest {
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('SOMETHING_ELSE', 'en').contains('/registration'));
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('OTP_SEND_FAILED', 'en').contains('You can also register here: https://'));
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('OTP_SEND_FAILED', 'es').contains('/registration'));
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is saved on failure');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is saved on failure');
     }
 }

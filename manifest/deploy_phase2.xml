@@ -14,11 +14,15 @@
         <members>LoanReviewService</members>
         <members>LoanReviewServiceTest</members>
         <members>OptimaApplicantRecordController</members>
+        <members>OptimaApplicationFormSync</members>
+        <members>OptimaProductCatalog</members>
         <members>OptimaApplicantRecordControllerTest</members>
         <members>OptimaApplicationRecordController</members>
         <members>OptimaApplicationRecordControllerTest</members>
         <members>OptimaDocumentChecklistService</members>
         <members>OptimaEmailService</members>
+        <members>OptimaLendingRecords</members>
+        <members>OptimaLendingRecordsTest</members>
         <members>OptimaEstimatePaymentAction</members>
         <members>OptimaListProductsAction</members>
         <members>OptimaOtpService</members>
@@ -46,7 +50,7 @@
         <name>ApexClass</name>
     </types>
     <types>
-        <members>ApplicationFormTrigger</members>
+        <members>OptimaApplicationFormTrigger</members>
         <name>ApexTrigger</name>
     </types>
     <types>
@@ -97,7 +101,9 @@
         <name>Layout</name>
     </types>
     <types>
+        <members>Optima_Applicant_Page</members>
         <members>Optima_Applicant_Record_Page</members>
+        <members>Optima_Application_Form_Page</members>
         <members>Optima_Application_Record_Page</members>
         <members>Product_Record_Page</members>
         <name>FlexiPage</name>

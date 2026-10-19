@@ -4,7 +4,7 @@
         <developerName>utterance1</developerName>
         <language>en_US</language>
         <masterLabel>utterance1</masterLabel>
-        <utterance>What is the status of APP-001001?</utterance>
+        <utterance>What is the status of AF-00001001?</utterance>
     </aiPluginUtterances>
     <aiPluginUtterances>
         <developerName>utterance2</developerName>
@@ -16,7 +16,7 @@
         <developerName>utterance3</developerName>
         <language>en_US</language>
         <masterLabel>utterance3</masterLabel>
-        <utterance>Which documents are missing for APP-001001?</utterance>
+        <utterance>Which documents are missing for AF-00001001?</utterance>
     </aiPluginUtterances>
     <aiPluginUtterances>
         <developerName>utterance4</developerName>
@@ -48,7 +48,7 @@
         <masterLabel>instruction1</masterLabel>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
-        <description>Identify applications by their application number, for example APP-001001. If the user gives no application number and it is needed, ask for it.</description>
+        <description>Identify applications by their application number, for example AF-00001001. If the user gives no application number and it is needed, ask for it.</description>
         <developerName>instruction2</developerName>
         <language>en_US</language>
         <masterLabel>instruction2</masterLabel>

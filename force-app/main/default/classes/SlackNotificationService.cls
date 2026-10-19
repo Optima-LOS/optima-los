@@ -9,7 +9,7 @@
  *               'Loan Application Approved'
  *           )
  *           .withMessage('Approved by underwriting.')
- *           .addField('Application', 'APP-0001')
+ *           .addField('Application', 'AF-00001001')
  *           .addField('Amount', 25000)
  *   );
  *

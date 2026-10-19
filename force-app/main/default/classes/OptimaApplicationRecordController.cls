@@ -134,28 +134,28 @@ public with sharing class OptimaApplicationRecordController {
 
     @AuraEnabled
     public static ApplicationView getApplication(Id recordId) {
-        List<Application_Form__c> rows = [
+        List<ApplicationForm> rows = [
             SELECT Id, Name, Status__c, Product_Name__c, Product_Type__c, Requested_Amount__c, Approved_Amount__c,
                 Term_Months__c, Registration_Date__c, Submitted_Date__c, Channel__c, Preferred_Language__c,
-                Current_Step__c, Owner.Name, Documents_Required_Count__c, Documents_Uploaded_Count__c,
-                Primary_Applicant__r.First_Name__c, Primary_Applicant__r.Last_Name__c,
+                Current_Step__c, Owner.Name,
+                Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName,
                 Officer_Reviewed_By__r.Name, Officer_Reviewed_Date__c, Officer_Comments__c,
                 Manager_Reviewed_By__r.Name, Manager_Reviewed_Date__c, Manager_Comments__c,
-                Rejection_Reason__c, Information_Requested__c, Converted_Account__c, Converted_Account__r.Name,
+                Rejection_Reason__c, Information_Requested__c, AccountId, Account.Name,
                 Primary_Applicant__c, Product_Code__c, Loan_Purpose__c, Initial_Deposit__c,
                 Privacy_Consent__c, Declaration_Accepted__c, Access_Token_Expires__c, Last_Link_Sent__c, Link_Sent_Count__c,
                 OwnerId, Lead__c, Lead__r.Name, CreatedBy.Name, CreatedDate, LastModifiedBy.Name, LastModifiedDate,
                 Primary_Applicant__r.Monthly_Income__c, Primary_Applicant__r.Employment_Type__c,
                 Primary_Applicant__r.Employer_Business_Name__c, Primary_Applicant__r.Occupation__c,
                 Primary_Applicant__r.Years_In_Business__c, Primary_Applicant__r.Personal_Info_Completed__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Id = :recordId
             WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
             throw new AuraHandledException('This application is not available.');
         }
-        Application_Form__c app = rows[0];
+        ApplicationForm app = rows[0];
 
         ApplicationView v = new ApplicationView();
         v.id = app.Id;
@@ -197,8 +197,8 @@ public with sharing class OptimaApplicationRecordController {
         v.ownerName = app.Owner?.Name;
         v.rejectionReason = app.Rejection_Reason__c;
         v.informationRequested = app.Information_Requested__c;
-        v.customerAccountId = app.Converted_Account__c;
-        v.customerAccountName = app.Converted_Account__r?.Name;
+        v.customerAccountId = app.AccountId;
+        v.customerAccountName = app.Account?.Name;
         v.officer = decision(app.Officer_Reviewed_By__r?.Name, app.Officer_Reviewed_Date__c, app.Officer_Comments__c);
         v.manager = decision(app.Manager_Reviewed_By__r?.Name, app.Manager_Reviewed_Date__c, app.Manager_Comments__c);
         v.canOfficer = FeatureManagement.checkPermission(LoanReviewService.OFFICER_PERMISSION);
@@ -248,18 +248,18 @@ public with sharing class OptimaApplicationRecordController {
         }
 
         v.applicants = new List<ApplicantItem>();
-        for (Applicant__c a : [
-            SELECT Id, Name, First_Name__c, Last_Name__c, Applicant_Type__c, Email__c, Mobile_Phone__c
-            FROM Applicant__c WHERE Application_Form__c = :recordId OR Id = :app.Primary_Applicant__c
-            WITH SYSTEM_MODE ORDER BY Applicant_Type__c DESC NULLS LAST, Name
+        for (Applicant a : [
+            SELECT Id, Name, FirstName, LastName, Role, Email, Phone
+            FROM Applicant WHERE ApplicationFormId = :recordId OR Id = :app.Primary_Applicant__c
+            WITH SYSTEM_MODE ORDER BY Role DESC NULLS LAST, Name
         ]) {
             ApplicantItem item = new ApplicantItem();
             item.id = a.Id;
-            String full = ((a.First_Name__c == null ? '' : a.First_Name__c) + ' ' + (a.Last_Name__c == null ? '' : a.Last_Name__c)).trim();
+            String full = ((a.FirstName == null ? '' : a.FirstName) + ' ' + (a.LastName == null ? '' : a.LastName)).trim();
             item.name = String.isBlank(full) ? a.Name : full;
-            item.applicantType = a.Applicant_Type__c;
-            item.email = a.Email__c;
-            item.mobile = a.Mobile_Phone__c;
+            item.applicantType = a.Role;
+            item.email = a.Email;
+            item.mobile = a.Phone;
             v.applicants.add(item);
         }
 
@@ -267,7 +267,7 @@ public with sharing class OptimaApplicationRecordController {
         v.verifications = new List<VerificationItem>();
         for (Optima_Email_Verification__c ev : [
             SELECT Id, Name, Context__c, Status__c, Email__c, Verified_At__c, Attempts__c
-            FROM Optima_Email_Verification__c WHERE Application_Form__c = :recordId
+            FROM Optima_Email_Verification__c WHERE Application__c = :recordId
             WITH SYSTEM_MODE ORDER BY CreatedDate DESC LIMIT 10
         ]) {
             VerificationItem item = new VerificationItem();
@@ -290,7 +290,7 @@ public with sharing class OptimaApplicationRecordController {
         v.history = new List<HistoryItem>();
         for (Application_Review__c r : [
             SELECT Id, Action__c, Review_Stage__c, New_Status__c, Reviewed_By__r.Name, Reviewed_Date__c, Comments__c
-            FROM Application_Review__c WHERE Application_Form__c = :recordId
+            FROM Application_Review__c WHERE Application__c = :recordId
             WITH SYSTEM_MODE ORDER BY Reviewed_Date__c DESC NULLS LAST LIMIT 5
         ]) {
             HistoryItem h = new HistoryItem();
@@ -348,7 +348,7 @@ public with sharing class OptimaApplicationRecordController {
         if (field == 'created') {
             return 'Record created';
         }
-        Schema.SObjectField f = Schema.SObjectType.Application_Form__c.fields.getMap().get(field);
+        Schema.SObjectField f = Schema.SObjectType.ApplicationForm.fields.getMap().get(field);
         return f == null ? field : f.getDescribe().getLabel();
     }
 
@@ -389,13 +389,13 @@ public with sharing class OptimaApplicationRecordController {
             return new Result(false, 'Not completed. Add a reason for rejecting the document.');
         }
         DocumentChecklistItem doc = OptimaDocumentChecklistService.itemById(documentId);
-        if (doc == null || doc.ParentRecordId?.getSObjectType() != Application_Form__c.SObjectType) {
+        if (doc == null || doc.ParentRecordId?.getSObjectType() != ApplicationForm.SObjectType) {
             return new Result(false, 'Not completed. This document is not available.');
         }
         Id parentId = doc.ParentRecordId;
         // Shared check: the reviewer must be able to see the application itself.
-        List<Application_Form__c> parents = [
-            SELECT Status__c FROM Application_Form__c WHERE Id = :parentId WITH SYSTEM_MODE
+        List<ApplicationForm> parents = [
+            SELECT Status__c FROM ApplicationForm WHERE Id = :parentId WITH SYSTEM_MODE
         ];
         if (parents.isEmpty()) {
             return new Result(false, 'Not completed. This document is not available.');
@@ -425,16 +425,16 @@ public with sharing class OptimaApplicationRecordController {
             && !FeatureManagement.checkPermission(LoanReviewService.MANAGER_PERMISSION)) {
             return new Result(false, 'Not completed. Only Loan Officers and Loan Managers can change the status.');
         }
-        List<Application_Form__c> rows = [SELECT Id, Name, Status__c, Submitted_Date__c FROM Application_Form__c
+        List<ApplicationForm> rows = [SELECT Id, Name, Status__c, Submitted_Date__c FROM ApplicationForm
             WHERE Id = :recordId WITH SYSTEM_MODE];
         if (rows.isEmpty()) {
             return new Result(false, 'Not completed. This application is not available.');
         }
-        Application_Form__c app = rows[0];
+        ApplicationForm app = rows[0];
         if (CLOSED.contains(app.Status__c)) {
             return new Result(false, 'Not completed. ' + app.Name + ' is ' + app.Status__c + ' and closed.');
         }
-        Application_Form__c change = new Application_Form__c(Id = app.Id, Status__c = newStatus);
+        ApplicationForm change = new ApplicationForm(Id = app.Id, Status__c = newStatus);
         if (newStatus == 'Submitted' && app.Submitted_Date__c == null) {
             change.Submitted_Date__c = Datetime.now();
         }
@@ -450,7 +450,7 @@ public with sharing class OptimaApplicationRecordController {
     private static final Writer WRITER = new Writer();
 
     private without sharing class Writer {
-        public void save(Application_Form__c app) {
+        public void save(ApplicationForm app) {
             Database.update(app, AccessLevel.SYSTEM_MODE);
         }
 

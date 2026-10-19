@@ -72,7 +72,7 @@ public without sharing class OptimaOtpService {
             Id = verification.Id,
             Status__c = STATUS_VERIFIED,
             Verified_At__c = Datetime.now(),
-            Application_Form__c = outcome.formId,
+            Application__c = outcome.formId,
             Payload_JSON__c = null,
             Email_Subject__c = null,
             Email_Html_Body__c = null,
@@ -113,7 +113,7 @@ public without sharing class OptimaOtpService {
             return direct;
         }
 
-        Application_Form__c form = OptimaPortalService.findResumableForm(normalizedEmail, applicationNumber);
+        ApplicationForm form = OptimaPortalService.findResumableForm(normalizedEmail, applicationNumber);
         String lang = OptimaPortalService.normalizeLanguage(
             String.isBlank(language) && form != null ? form.Preferred_Language__c : language
         );
@@ -122,13 +122,13 @@ public without sharing class OptimaOtpService {
             Email__c = normalizedEmail,
             Context__c = CONTEXT_RESUME,
             Language__c = lang,
-            Application_Form__c = form?.Id,
+            Application__c = form?.Id,
             Verification_Key_Hash__c = OptimaTokenService.hashToken(key),
             Resend_Count__c = 0
         );
         String code = applyNewCode(verification, key);
         if (form != null) {
-            OptimaEmailService.prepareOtpEmail(verification, form.Primary_Applicant__r.First_Name__c, code, validityMinutes(), lang, CONTEXT_RESUME);
+            OptimaEmailService.prepareOtpEmail(verification, form.Primary_Applicant__r.FirstName, code, validityMinutes(), lang, CONTEXT_RESUME);
         }
         insert verification;
 
@@ -141,18 +141,18 @@ public without sharing class OptimaOtpService {
 
     public static OptimaPortalModels.OtpVerifyResult verifyResume(String verificationKey, String code) {
         Optima_Email_Verification__c verification = findVerification(verificationKey, CONTEXT_RESUME);
-        Boolean noForm = verification != null && verification.Application_Form__c == null;
+        Boolean noForm = verification != null && verification.Application__c == null;
         OptimaPortalModels.OtpVerifyResult failure = checkCode(verification, verificationKey, code, noForm);
         if (failure != null) {
             return failure;
         }
 
-        Application_Form__c form = [
+        ApplicationForm form = [
             SELECT Id, Name, Preferred_Language__c, Link_Sent_Count__c
-            FROM Application_Form__c
-            WHERE Id = :verification.Application_Form__c
+            FROM ApplicationForm
+            WHERE Id = :verification.Application__c
         ];
-        Application_Form__c tokenUpdate = new Application_Form__c(Id = form.Id, Link_Sent_Count__c = form.Link_Sent_Count__c);
+        ApplicationForm tokenUpdate = new ApplicationForm(Id = form.Id, Link_Sent_Count__c = form.Link_Sent_Count__c);
         String token = OptimaTokenService.applyNewToken(tokenUpdate);
         update tokenUpdate;
         update new Optima_Email_Verification__c(
@@ -191,17 +191,17 @@ public without sharing class OptimaOtpService {
         verification.Resend_Count__c = resendCount + 1;
 
         Boolean registration = verification.Context__c == CONTEXT_REGISTRATION;
-        Boolean resumeMatch = !registration && verification.Application_Form__c != null;
+        Boolean resumeMatch = !registration && verification.Application__c != null;
         if (registration) {
             OptimaEmailService.prepareOtpEmail(verification, firstNameFromPayload(verification.Payload_JSON__c), code,
                 validityMinutes(), verification.Language__c, CONTEXT_REGISTRATION);
         } else if (resumeMatch) {
-            Application_Form__c form = [
-                SELECT Primary_Applicant__r.First_Name__c
-                FROM Application_Form__c
-                WHERE Id = :verification.Application_Form__c
+            ApplicationForm form = [
+                SELECT Primary_Applicant__r.FirstName
+                FROM ApplicationForm
+                WHERE Id = :verification.Application__c
             ];
-            OptimaEmailService.prepareOtpEmail(verification, form.Primary_Applicant__r.First_Name__c, code,
+            OptimaEmailService.prepareOtpEmail(verification, form.Primary_Applicant__r.FirstName, code,
                 validityMinutes(), verification.Language__c, CONTEXT_RESUME);
         }
         Savepoint sp = Database.setSavepoint();
@@ -324,7 +324,7 @@ public without sharing class OptimaOtpService {
                 Attempts__c,
                 Resend_Count__c,
                 Last_Sent__c,
-                Application_Form__c,
+                Application__c,
                 Payload_JSON__c,
                 Language__c
             FROM Optima_Email_Verification__c

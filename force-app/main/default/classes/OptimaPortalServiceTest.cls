@@ -30,7 +30,7 @@ private class OptimaPortalServiceTest {
     @IsTest
     static void applyNewTokenSetsHashExpiryAndCounters() {
         OptimaPortalService.settingsCache = settings('{"Token_Validity_Hours__c": 48}');
-        Application_Form__c form = new Application_Form__c(Link_Sent_Count__c = 2);
+        ApplicationForm form = new ApplicationForm(Link_Sent_Count__c = 2);
 
         String token = OptimaTokenService.applyNewToken(form);
 
@@ -241,11 +241,11 @@ private class OptimaPortalServiceTest {
 
     @IsTest
     static void applicationNumbersAcceptCommonFormats() {
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP-001001'));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('app-1001'));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber(' 1001 '));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP001001'));
-        Assert.areEqual('APP-1234567', OptimaPortalService.normalizeApplicationNumber('APP-1234567'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('AF-00001001'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('af-1001'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber(' 1001 '));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('AF00001001'));
+        Assert.areEqual('AF-123456789', OptimaPortalService.normalizeApplicationNumber('AF-123456789'));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber('XYZ'));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber(''));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber(null));

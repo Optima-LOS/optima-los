@@ -184,7 +184,7 @@ public without sharing class OptimaPortalService {
     /** Creates or updates the Lead, then the form, primary applicant and checklist, and emails the link. */
     public static RegistrationOutcome register(RegistrationRequest request) {
         Optima_Product__mdt product = request.product;
-        Application_Form__c form = new Application_Form__c(
+        ApplicationForm form = new ApplicationForm(
             Product_Code__c = product.DeveloperName,
             Product_Name__c = englishName(product).left(120),
             Product_Type__c = product.Product_Type__c,
@@ -207,17 +207,16 @@ public without sharing class OptimaPortalService {
         form.Lead__c = lead.Id;
         insert form;
 
-        Applicant__c applicant = new Applicant__c(
-            Name = fullName(request.firstName, request.lastName),
-            Applicant_Type__c = 'Primary',
+        Applicant applicant = new Applicant(
+            Role = 'Primary Applicant',
             Lead__c = lead.Id,
-            Application_Form__c = form.Id,
-            First_Name__c = request.firstName,
-            Last_Name__c = request.lastName,
-            Email__c = request.email,
-            Mobile_Phone__c = request.mobile,
+            ApplicationFormId = form.Id,
+            FirstName = request.firstName,
+            LastName = request.lastName,
+            Email = request.email,
+            Phone = request.mobile,
             DUI_Number__c = request.dui,
-            Date_of_Birth__c = request.dateOfBirth,
+            BirthDate = request.dateOfBirth,
             Preferred_Language__c = request.language,
             Personal_Info_Completed__c = false
         );
@@ -227,14 +226,14 @@ public without sharing class OptimaPortalService {
         String token = OptimaTokenService.applyNewToken(form);
         update form;
 
-        Database.update(new Lead(Id = lead.Id, Latest_Application_Form__c = form.Id), leadDmlOptions());
+        Database.update(new Lead(Id = lead.Id, Latest_Application__c = form.Id), leadDmlOptions());
 
         List<DocumentChecklistItem> checklist = buildDocumentChecklist(form.Id, applicant.Id, product);
         if (!checklist.isEmpty()) {
             insert checklist;
         }
 
-        String applicationNumber = [SELECT Name FROM Application_Form__c WHERE Id = :form.Id].Name;
+        String applicationNumber = [SELECT Name FROM ApplicationForm WHERE Id = :form.Id].Name;
         String link = OptimaTokenService.buildApplicationUrl(
             token,
             request.language,
@@ -277,12 +276,12 @@ public without sharing class OptimaPortalService {
         if (String.isBlank(email) || String.isBlank(applicationNumber)) {
             throw new OptimaPortalException(OptimaPortalException.REQUIRED_FIELDS);
         }
-        Application_Form__c match = findResumableForm(normalizeEmail(email), applicationNumber);
+        ApplicationForm match = findResumableForm(normalizeEmail(email), applicationNumber);
         if (match == null) {
             return true;
         }
 
-        Application_Form__c tokenUpdate = new Application_Form__c(
+        ApplicationForm tokenUpdate = new ApplicationForm(
             Id = match.Id,
             Link_Sent_Count__c = match.Link_Sent_Count__c
         );
@@ -292,8 +291,8 @@ public without sharing class OptimaPortalService {
         String lang = normalizeLanguage(String.isBlank(language) ? match.Preferred_Language__c : language);
         String link = OptimaTokenService.buildApplicationUrl(token, lang, siteUrl, applicationPath);
         OptimaEmailService.sendApplicationLink(
-            match.Primary_Applicant__r.Email__c,
-            match.Primary_Applicant__r.First_Name__c,
+            match.Primary_Applicant__r.Email,
+            match.Primary_Applicant__r.FirstName,
             match.Name,
             localizedName(findProduct(match.Product_Code__c, false), match.Product_Name__c, lang),
             link,
@@ -303,12 +302,12 @@ public without sharing class OptimaPortalService {
     }
 
     /** Open (Registered / In Progress) application matching the number and primary applicant email, or null. */
-    public static Application_Form__c findResumableForm(String normalizedEmail, String applicationNumber) {
+    public static ApplicationForm findResumableForm(String normalizedEmail, String applicationNumber) {
         String applicationName = normalizeApplicationNumber(applicationNumber);
         if (applicationName == null || String.isBlank(normalizedEmail)) {
             return null;
         }
-        List<Application_Form__c> matches = [
+        List<ApplicationForm> matches = [
             SELECT
                 Id,
                 Name,
@@ -316,12 +315,12 @@ public without sharing class OptimaPortalService {
                 Product_Name__c,
                 Preferred_Language__c,
                 Link_Sent_Count__c,
-                Primary_Applicant__r.First_Name__c,
-                Primary_Applicant__r.Email__c
-            FROM Application_Form__c
+                Primary_Applicant__r.FirstName,
+                Primary_Applicant__r.Email
+            FROM ApplicationForm
             WHERE
                 Name = :applicationName
-                AND Primary_Applicant__r.Email__c = :normalizedEmail
+                AND Primary_Applicant__r.Email = :normalizedEmail
                 AND Status__c IN :RESUMABLE_STATUSES
             ORDER BY CreatedDate DESC
             LIMIT 1
@@ -336,18 +335,18 @@ public without sharing class OptimaPortalService {
     }
 
     public static OptimaPortalModels.ApplicationDTO savePersonalInfo(String token, String applicantJson) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
         Map<String, Object> data = parseJson(applicantJson);
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         if (applicant == null) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_LINK);
         }
 
         Optima_Product__mdt product = findProduct(form.Product_Code__c, false);
-        Application_Form__c formUpdate = new Application_Form__c(Id = form.Id, Current_Step__c = STEP_DOCUMENTS);
+        ApplicationForm formUpdate = new ApplicationForm(Id = form.Id, Current_Step__c = STEP_DOCUMENTS);
 
         // The customer may switch product in "Your request".
         String productCode = cleanText(str(data, 'productCode'), 40);
@@ -389,7 +388,7 @@ public without sharing class OptimaPortalService {
         String base64Data,
         String contentType
     ) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
@@ -451,14 +450,14 @@ public without sharing class OptimaPortalService {
         update doc;
 
         if (form.Status__c == STATUS_REGISTERED) {
-            update new Application_Form__c(Id = form.Id, Status__c = STATUS_IN_PROGRESS);
+            update new ApplicationForm(Id = form.Id, Status__c = STATUS_IN_PROGRESS);
         }
         return toDocumentDto(doc, templatesByCode(form.Product_Code__c).get(doc.Document_Code__c));
     }
 
     /** Takes back an uploaded file (not once it is verified); the document goes back to "to upload". */
     public static OptimaPortalModels.DocumentDTO removeDocument(String token, String documentId) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
@@ -480,14 +479,14 @@ public without sharing class OptimaPortalService {
     }
 
     public static OptimaPortalModels.ApplicationDTO submitApplication(String token, Boolean declarationAccepted) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
         if (declarationAccepted != true) {
             throw new OptimaPortalException(OptimaPortalException.DECLARATION_REQUIRED);
         }
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         if (applicant == null || !isPersonalInfoComplete(applicant)) {
             throw new OptimaPortalException(OptimaPortalException.PERSONAL_INFO_INCOMPLETE);
         }
@@ -500,7 +499,7 @@ public without sharing class OptimaPortalService {
             }
         }
 
-        update new Application_Form__c(
+        update new ApplicationForm(
             Id = form.Id,
             Status__c = STATUS_SUBMITTED,
             Submitted_Date__c = Datetime.now(),
@@ -508,13 +507,14 @@ public without sharing class OptimaPortalService {
             Current_Step__c = STEP_REVIEW
         );
         if (applicant.Personal_Info_Completed__c != true) {
-            update new Applicant__c(Id = applicant.Id, Personal_Info_Completed__c = true);
+            update new Applicant(Id = applicant.Id, Personal_Info_Completed__c = true);
         }
+        OptimaLendingRecords.syncIncome(applicant.Id, form.Id);
 
         String language = normalizeLanguage(form.Preferred_Language__c);
         OptimaEmailService.sendSubmissionConfirmation(
-            applicant.Email__c,
-            applicant.First_Name__c,
+            applicant.Email,
+            applicant.FirstName,
             form.Name,
             localizedName(findProduct(form.Product_Code__c, false), form.Product_Name__c, language),
             language
@@ -583,20 +583,21 @@ public without sharing class OptimaPortalService {
         return text.left(25);
     }
 
-    /** Accepts APP-001001, app-1001 or 1001 and returns the stored Name format (APP-001001). */
+    /** Accepts AF-00001001, af-1001, APP-1001 or 1001 and returns the stored Name format (AF-00001001). */
     @TestVisible
     private static String normalizeApplicationNumber(String value) {
         String candidate = value == null ? '' : value.replaceAll('\\s', '').toUpperCase();
-        if (candidate.startsWith('APP-')) {
-            candidate = candidate.substring(4);
-        } else if (candidate.startsWith('APP')) {
-            candidate = candidate.substring(3);
+        for (String prefix : new List<String>{ 'APP-', 'APP', 'AF-', 'AF' }) {
+            if (candidate.startsWith(prefix)) {
+                candidate = candidate.substring(prefix.length());
+                break;
+            }
         }
         if (!Pattern.matches('\\d{1,12}', candidate)) {
             return null;
         }
         String digits = candidate.replaceFirst('^0+(?=\\d)', '');
-        return 'APP-' + digits.leftPad(6, '0');
+        return 'AF-' + digits.leftPad(8, '0');
     }
 
     public static String maskEmail(String email) {
@@ -705,7 +706,7 @@ public without sharing class OptimaPortalService {
     }
 
     /** Request details from the personal-info step, validated against the product's limits. */
-    private static void applyRequest(Application_Form__c formUpdate, Map<String, Object> data, Optima_Product__mdt product) {
+    private static void applyRequest(ApplicationForm formUpdate, Map<String, Object> data, Optima_Product__mdt product) {
         Boolean sent = data.containsKey('requestedAmount') || data.containsKey('termMonths') || data.containsKey('initialDeposit');
         if (!sent || product == null) {
             return;
@@ -793,7 +794,7 @@ public without sharing class OptimaPortalService {
             items.add(
                 new DocumentChecklistItem(
                     ParentRecordId = formId,
-                    Applicant__c = applicantId,
+                    Application_Applicant__c = applicantId,
                     Product_Document__c = t.productDocumentId,
                     DocumentCategoryId = categoryByCode.get(t.code),
                     Name = firstNonBlank(t.nameEn, t.code).left(80),
@@ -897,14 +898,14 @@ public without sharing class OptimaPortalService {
      * replaced by non-blank values; optional fields present in the payload may be cleared.
      * Email is validated when sent but never changed: it is the identity behind the link.
      */
-    private static void applyPersonalInfo(Applicant__c applicant, Map<String, Object> data, Optima_Product__mdt product) {
+    private static void applyPersonalInfo(Applicant applicant, Map<String, Object> data, Optima_Product__mdt product) {
         String firstName = cleanText(str(data, 'firstName'), 80);
         if (firstName != null) {
-            applicant.First_Name__c = firstName;
+            applicant.FirstName = firstName;
         }
         String lastName = cleanText(str(data, 'lastName'), 80);
         if (lastName != null) {
-            applicant.Last_Name__c = lastName;
+            applicant.LastName = lastName;
         }
         String email = str(data, 'email');
         if (String.isNotBlank(email)) {
@@ -912,7 +913,7 @@ public without sharing class OptimaPortalService {
         }
         String mobile = str(data, 'mobilePhone');
         if (String.isNotBlank(mobile)) {
-            applicant.Mobile_Phone__c = normalizePhone(mobile);
+            applicant.Phone = normalizePhone(mobile);
         }
         String dui = str(data, 'dui');
         if (String.isNotBlank(dui)) {
@@ -920,18 +921,18 @@ public without sharing class OptimaPortalService {
         }
         String birthDate = str(data, 'dateOfBirth');
         if (String.isNotBlank(birthDate)) {
-            applicant.Date_of_Birth__c = parseDate(birthDate);
-            checkAge(applicant.Date_of_Birth__c, product);
+            applicant.BirthDate = parseDate(birthDate);
+            checkAge(applicant.BirthDate, product);
         }
 
         if (data.containsKey('nit')) {
             applicant.NIT_Number__c = cleanText(str(data, 'nit'), 17);
         }
         if (data.containsKey('gender')) {
-            applicant.Gender__c = picklistValue(Applicant__c.Gender__c, str(data, 'gender'));
+            applicant.Gender__c = picklistValue(Schema.Applicant.Gender__c, str(data, 'gender'));
         }
         if (data.containsKey('maritalStatus')) {
-            applicant.Marital_Status__c = picklistValue(Applicant__c.Marital_Status__c, str(data, 'maritalStatus'));
+            applicant.Marital_Status__c = picklistValue(Schema.Applicant.Marital_Status__c, str(data, 'maritalStatus'));
         }
         if (data.containsKey('nationality')) {
             applicant.Nationality__c = cleanText(str(data, 'nationality'), 80);
@@ -940,7 +941,7 @@ public without sharing class OptimaPortalService {
             applicant.Address_Line__c = cleanText(str(data, 'addressLine'), 255);
         }
         if (data.containsKey('department')) {
-            applicant.Department__c = picklistValue(Applicant__c.Department__c, str(data, 'department'));
+            applicant.Department__c = picklistValue(Schema.Applicant.Department__c, str(data, 'department'));
         }
         if (data.containsKey('municipality')) {
             applicant.Municipality__c = cleanText(str(data, 'municipality'), 80);
@@ -949,7 +950,7 @@ public without sharing class OptimaPortalService {
             applicant.Occupation__c = cleanText(str(data, 'occupation'), 100);
         }
         if (data.containsKey('employmentType')) {
-            applicant.Employment_Type__c = picklistValue(Applicant__c.Employment_Type__c, str(data, 'employmentType'));
+            applicant.Employment_Type__c = picklistValue(Schema.Applicant.Employment_Type__c, str(data, 'employmentType'));
         }
         if (data.containsKey('employerName')) {
             applicant.Employer_Business_Name__c = cleanText(str(data, 'employerName'), 120);
@@ -962,14 +963,13 @@ public without sharing class OptimaPortalService {
             Decimal years = toDecimal(data.get('yearsInBusiness'), null);
             applicant.Years_In_Business__c = years == null || years < 0 || years > 999 ? null : years.intValue();
         }
-        applicant.Name = fullName(applicant.First_Name__c, applicant.Last_Name__c);
     }
 
-    private static Boolean isPersonalInfoComplete(Applicant__c applicant) {
-        return String.isNotBlank(applicant.First_Name__c) &&
-            String.isNotBlank(applicant.Last_Name__c) &&
+    private static Boolean isPersonalInfoComplete(Applicant applicant) {
+        return String.isNotBlank(applicant.FirstName) &&
+            String.isNotBlank(applicant.LastName) &&
             String.isNotBlank(applicant.DUI_Number__c) &&
-            applicant.Date_of_Birth__c != null &&
+            applicant.BirthDate != null &&
             String.isNotBlank(applicant.Gender__c) &&
             String.isNotBlank(applicant.Marital_Status__c) &&
             String.isNotBlank(applicant.Nationality__c) &&
@@ -1203,7 +1203,7 @@ public without sharing class OptimaPortalService {
         return requirementCache;
     }
 
-    private static Application_Form__c loadForm(Id formId) {
+    private static ApplicationForm loadForm(Id formId) {
         return [
             SELECT
                 Id,
@@ -1220,27 +1220,27 @@ public without sharing class OptimaPortalService {
                 Current_Step__c,
                 Preferred_Language__c,
                 Submitted_Date__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Id = :formId
             LIMIT 1
         ];
     }
 
-    private static Applicant__c loadApplicant(Id applicantId) {
+    private static Applicant loadApplicant(Id applicantId) {
         if (applicantId == null) {
             return null;
         }
-        List<Applicant__c> applicants = [
+        List<Applicant> applicants = [
             SELECT
                 Id,
                 Name,
-                First_Name__c,
-                Last_Name__c,
-                Email__c,
-                Mobile_Phone__c,
+                FirstName,
+                LastName,
+                Email,
+                Phone,
                 DUI_Number__c,
                 NIT_Number__c,
-                Date_of_Birth__c,
+                BirthDate,
                 Gender__c,
                 Marital_Status__c,
                 Nationality__c,
@@ -1253,7 +1253,7 @@ public without sharing class OptimaPortalService {
                 Monthly_Income__c,
                 Years_In_Business__c,
                 Personal_Info_Completed__c
-            FROM Applicant__c
+            FROM Applicant
             WHERE Id = :applicantId
             LIMIT 1
         ];
@@ -1272,9 +1272,9 @@ public without sharing class OptimaPortalService {
     // ------------------------------------------------------------------ private: DTO mapping
 
     private static OptimaPortalModels.ApplicationDTO buildApplicationDto(Id formId) {
-        Application_Form__c form = loadForm(formId);
+        ApplicationForm form = loadForm(formId);
         Optima_Product__mdt product = findProduct(form.Product_Code__c, false);
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         Map<String, DocTemplate> templates = templatesByCode(form.Product_Code__c);
 
         OptimaPortalModels.ApplicationDTO dto = new OptimaPortalModels.ApplicationDTO();
@@ -1324,7 +1324,7 @@ public without sharing class OptimaPortalService {
     }
 
     /** Used when the form's product is no longer in the catalogue. */
-    private static OptimaPortalModels.ProductDTO fallbackProductDto(Application_Form__c form) {
+    private static OptimaPortalModels.ProductDTO fallbackProductDto(ApplicationForm form) {
         OptimaPortalModels.ProductDTO dto = new OptimaPortalModels.ProductDTO();
         dto.code = form.Product_Code__c;
         dto.productType = form.Product_Type__c;
@@ -1337,15 +1337,15 @@ public without sharing class OptimaPortalService {
         return dto;
     }
 
-    private static OptimaPortalModels.ApplicantDTO toApplicantDto(Applicant__c applicant) {
+    private static OptimaPortalModels.ApplicantDTO toApplicantDto(Applicant applicant) {
         OptimaPortalModels.ApplicantDTO dto = new OptimaPortalModels.ApplicantDTO();
-        dto.firstName = applicant.First_Name__c;
-        dto.lastName = applicant.Last_Name__c;
-        dto.email = applicant.Email__c;
-        dto.mobilePhone = applicant.Mobile_Phone__c;
+        dto.firstName = applicant.FirstName;
+        dto.lastName = applicant.LastName;
+        dto.email = applicant.Email;
+        dto.mobilePhone = applicant.Phone;
         dto.dui = applicant.DUI_Number__c;
         dto.nit = applicant.NIT_Number__c;
-        dto.dateOfBirth = applicant.Date_of_Birth__c == null ? null : String.valueOf(applicant.Date_of_Birth__c);
+        dto.dateOfBirth = applicant.BirthDate == null ? null : String.valueOf(applicant.BirthDate);
         dto.gender = applicant.Gender__c;
         dto.maritalStatus = applicant.Marital_Status__c;
         dto.nationality = applicant.Nationality__c;
@@ -1379,7 +1379,7 @@ public without sharing class OptimaPortalService {
 
     // ------------------------------------------------------------------ private: primitives
 
-    private static Boolean isSubmitted(Application_Form__c form) {
+    private static Boolean isSubmitted(ApplicationForm form) {
         return SUBMITTED_STATUSES.contains(form.Status__c);
     }
 

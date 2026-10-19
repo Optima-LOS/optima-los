@@ -44,7 +44,7 @@ public with sharing class LoanReviewService {
     public static Outcome approveForManagerReview(String applicationKey, String comments) {
         Savepoint sp = Database.setSavepoint();
         try {
-            Application_Form__c app = load(applicationKey);
+            ApplicationForm app = load(applicationKey);
             if (!OFFICER_STATUSES.contains(app.Status__c)) {
                 throw new ReviewException(app.Name + ' is ' + app.Status__c
                     + '. Only Submitted or Under Review applications can be approved for manager review.');
@@ -71,7 +71,7 @@ public with sharing class LoanReviewService {
             if (String.isBlank(rejectionReason)) {
                 throw new ReviewException('A rejection reason is required.');
             }
-            Application_Form__c app = load(applicationKey);
+            ApplicationForm app = load(applicationKey);
             String stage = currentStage(app);
             requirePermission(stage);
 
@@ -96,7 +96,7 @@ public with sharing class LoanReviewService {
             if (String.isBlank(requestedItems)) {
                 throw new ReviewException('List the documents or corrections needed from the applicant.');
             }
-            Application_Form__c app = load(applicationKey);
+            ApplicationForm app = load(applicationKey);
             String stage = currentStage(app);
             requirePermission(stage);
 
@@ -117,7 +117,7 @@ public with sharing class LoanReviewService {
     public static Outcome finalApprove(String applicationKey, Decimal approvedAmount, String comments) {
         Savepoint sp = Database.setSavepoint();
         try {
-            Application_Form__c app = load(applicationKey);
+            ApplicationForm app = load(applicationKey);
             if (app.Status__c != PENDING_MANAGER) {
                 throw new ReviewException(app.Name + ' is ' + app.Status__c
                     + '. Only applications Pending Manager Approval can be given final approval.');
@@ -133,7 +133,8 @@ public with sharing class LoanReviewService {
             String previous = app.Status__c;
             app.Status__c = APPROVED;
             app.Approved_Amount__c = amount;
-            app.Converted_Account__c = WRITER.convertLead(app);
+            app.AccountId = WRITER.convertLead(app);
+            OptimaLendingRecords.linkCustomer(app.Primary_Applicant__c, app.AccountId);
             stampReviewer(app, MANAGER_STAGE, comments);
             WRITER.logReview(app, MANAGER_STAGE, 'Final Approval', previous,
                 'Approved amount ' + LoanAgentService.amount(amount)
@@ -141,7 +142,7 @@ public with sharing class LoanReviewService {
             // Saved last: the status change fires the Slack trigger, so nothing may fail after it.
             WRITER.save(app);
             return new Outcome(true, app.Name + ' approved for ' + LoanAgentService.amount(amount) + '.'
-                + (app.Converted_Account__c == null
+                + (app.AccountId == null
                     ? ' No Lead was linked, so no customer Account was created.'
                     : ' The Lead was converted and the customer Account is linked to the application.'));
         } catch (Exception e) {
@@ -151,21 +152,21 @@ public with sharing class LoanReviewService {
 
     // ---------- Steps ----------
 
-    private static Application_Form__c load(String applicationKey) {
+    private static ApplicationForm load(String applicationKey) {
         // Throws if the user can't see the application.
         Id visibleId = LoanAgentService.findApplication(applicationKey).Id;
         return [
             SELECT Id, Name, Status__c, Requested_Amount__c, Lead__c, Lead__r.IsConverted,
-                Lead__r.ConvertedAccountId, Primary_Applicant__r.First_Name__c,
-                Primary_Applicant__r.Last_Name__c
-            FROM Application_Form__c
+                Lead__r.ConvertedAccountId, Primary_Applicant__c, Primary_Applicant__r.FirstName,
+                Primary_Applicant__r.LastName
+            FROM ApplicationForm
             WHERE Id = :visibleId
             WITH SYSTEM_MODE
             FOR UPDATE
         ];
     }
 
-    private static String currentStage(Application_Form__c app) {
+    private static String currentStage(ApplicationForm app) {
         if (OFFICER_STATUSES.contains(app.Status__c)) {
             return OFFICER_STAGE;
         }
@@ -178,7 +179,7 @@ public with sharing class LoanReviewService {
     }
 
     // Approvals need every required document verified; reject and request-information do not.
-    private static void requireVerifiedDocuments(Application_Form__c app) {
+    private static void requireVerifiedDocuments(ApplicationForm app) {
         List<String> open = OptimaDocumentChecklistService.unverifiedRequired(app.Id);
         if (!open.isEmpty()) {
             throw new ReviewException(app.Name + ' cannot be approved until every required document is verified. '
@@ -193,7 +194,7 @@ public with sharing class LoanReviewService {
         }
     }
 
-    private static void stampReviewer(Application_Form__c app, String stage, String comments) {
+    private static void stampReviewer(ApplicationForm app, String stage, String comments) {
         String text = String.isBlank(comments) ? null : comments.trim();
         if (stage == OFFICER_STAGE) {
             app.Officer_Comments__c = text;
@@ -211,15 +212,15 @@ public with sharing class LoanReviewService {
     private static final Writer WRITER = new Writer();
 
     private without sharing class Writer {
-        public void save(Application_Form__c app) {
+        public void save(ApplicationForm app) {
             Database.update(app, AccessLevel.SYSTEM_MODE);
         }
 
         public void logReview(
-            Application_Form__c app, String stage, String action, String previousStatus, String comments
+            ApplicationForm app, String stage, String action, String previousStatus, String comments
         ) {
             Database.insert(new Application_Review__c(
-                Application_Form__c = app.Id,
+                Application__c = app.Id,
                 Review_Stage__c = stage,
                 Action__c = action,
                 Previous_Status__c = previousStatus,
@@ -230,7 +231,7 @@ public with sharing class LoanReviewService {
             ), AccessLevel.SYSTEM_MODE);
         }
 
-        public Boolean disqualifyLead(Application_Form__c app) {
+        public Boolean disqualifyLead(ApplicationForm app) {
             if (app.Lead__c == null || app.Lead__r.IsConverted) {
                 return false;
             }
@@ -238,7 +239,7 @@ public with sharing class LoanReviewService {
             return true;
         }
 
-        public Id convertLead(Application_Form__c app) {
+        public Id convertLead(ApplicationForm app) {
             if (app.Lead__c == null) {
                 return null;
             }

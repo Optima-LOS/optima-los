@@ -23,7 +23,7 @@
                     <div><dt>Current step</dt><dd>{currentStep}</dd></div>
                     <div><dt>Primary applicant</dt><dd>
                         <template lwc:if={app.primaryApplicantId}>
-                            <button type="button" class="link" data-id={app.primaryApplicantId} data-object="Applicant__c" onclick={openRecord}>{app.applicantName}</button>
+                            <button type="button" class="link" data-id={app.primaryApplicantId} data-object="Applicant" onclick={openRecord}>{app.applicantName}</button>
                         </template>
                         <template lwc:else>—</template></dd></div>
                     <div><dt>Channel</dt><dd>{channel}</dd></div>

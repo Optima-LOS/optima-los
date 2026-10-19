@@ -8,6 +8,7 @@ private class OptimaApplicationRecordControllerTest {
             User manager = newUser('recmanager');
             User viewer = newUser('recviewer');
             insert new List<User>{ officer, manager, viewer };
+            OptimaTestDataFactory.grantLendingLicenses(new Set<Id>{ officer.Id, manager.Id, viewer.Id });
             Map<String, Id> ps = new Map<String, Id>();
             for (PermissionSet p : [SELECT Id, Name FROM PermissionSet
                                     WHERE Name IN ('Optima_Loan_Agent_Access', 'Optima_Loan_Officer', 'Optima_Loan_Manager')]) {
@@ -21,12 +22,12 @@ private class OptimaApplicationRecordControllerTest {
                 new PermissionSetAssignment(AssigneeId = viewer.Id, PermissionSetId = ps.get('Optima_Loan_Agent_Access'))
             };
         }
-        Applicant__c applicant = new Applicant__c(Name = 'Jane Doe', First_Name__c = 'Jane', Last_Name__c = 'Doe');
-        Database.insert(applicant, AccessLevel.SYSTEM_MODE);
-        Application_Form__c app = new Application_Form__c(Status__c = 'In Progress', Product_Name__c = 'Personal Loan',
-            Requested_Amount__c = 25000, Term_Months__c = 36, Primary_Applicant__c = applicant.Id, Channel__c = 'Digital Portal',
+        ApplicationForm app = new ApplicationForm(Status__c = 'In Progress', Product_Name__c = 'Personal Loan',
+            Requested_Amount__c = 25000, Term_Months__c = 36, Channel__c = 'Digital Portal',
             Preferred_Language__c = 'en');
         Database.insert(app, AccessLevel.SYSTEM_MODE);
+        OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ app },
+            new Applicant(FirstName = 'Jane', LastName = 'Doe'));
         Database.insert(new DocumentChecklistItem(Name = 'Pay stubs', ParentRecordId = app.Id,
             IsRequired = true, Status = 'New'), AccessLevel.SYSTEM_MODE);
     }
@@ -42,8 +43,8 @@ private class OptimaApplicationRecordControllerTest {
         return [SELECT Id FROM User WHERE UserName LIKE :('optima.' + alias + '.%') LIMIT 1];
     }
 
-    private static Application_Form__c app() {
-        return [SELECT Id, Name, Status__c, Submitted_Date__c, Rejection_Reason__c FROM Application_Form__c WITH SYSTEM_MODE LIMIT 1];
+    private static ApplicationForm app() {
+        return [SELECT Id, Name, Status__c, Submitted_Date__c, Rejection_Reason__c FROM ApplicationForm WITH SYSTEM_MODE LIMIT 1];
     }
 
     @IsTest
@@ -139,7 +140,7 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void unknownRecordThrows() {
-        Application_Form__c a = app();
+        ApplicationForm a = app();
         Database.delete(a, AccessLevel.SYSTEM_MODE);
         try {
             OptimaApplicationRecordController.getApplication(a.Id);
@@ -194,12 +195,12 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void documentChecksComeFromProductRules() {
-        Application_Form__c form = app();
+        ApplicationForm form = app();
         Product_Document__c productDoc = new Product_Document__c(Name = 'DUI (front)', Document_Code__c = 'DUI_Front');
         Database.insert(productDoc, AccessLevel.SYSTEM_MODE);
         Database.insert(new List<Document_Verification_Rule__c>{
             new Document_Verification_Rule__c(Name = 'Name Matches', Product_Document__c = productDoc.Id,
-                Compare_With__c = 'First_Name__c;Last_Name__c', Mismatch_Reason__c = 'Name does not match', Sort_Order__c = 1),
+                Compare_With__c = 'FirstName;LastName', Mismatch_Reason__c = 'Name does not match', Sort_Order__c = 1),
             new Document_Verification_Rule__c(Name = 'Clear and Not Expired', Product_Document__c = productDoc.Id,
                 Required_to_Verify__c = false, Sort_Order__c = 2),
             new Document_Verification_Rule__c(Name = 'Retired', Product_Document__c = productDoc.Id, Active__c = false)
@@ -229,9 +230,9 @@ private class OptimaApplicationRecordControllerTest {
         Assert.areEqual(new List<String>{ 'a__c', 'b__c' }, OptimaDocumentChecklistService.splitFields(' A__c; ,B__c'));
         Assert.areEqual('Verified', OptimaDocumentChecklistService.uiStatus('Accepted'));
         Assert.areEqual('Odd', OptimaDocumentChecklistService.uiStatus('Odd'));
-        Applicant__c a = new Applicant__c(First_Name__c = 'Ana', Date_of_Birth__c = Date.newInstance(1990, 1, 2), Monthly_Income__c = 1500);
-        String expected = OptimaDocumentChecklistService.expectedValue(a, 'First_Name__c, Date_of_Birth__c, Monthly_Income__c, Nope__c',
-            Schema.SObjectType.Applicant__c.fields.getMap());
+        Applicant a = new Applicant(FirstName = 'Ana', BirthDate = Date.newInstance(1990, 1, 2), Monthly_Income__c = 1500);
+        String expected = OptimaDocumentChecklistService.expectedValue(a, 'FirstName, BirthDate, Monthly_Income__c, Nope__c',
+            Schema.SObjectType.Applicant.fields.getMap());
         Assert.isTrue(expected.startsWith('Ana '), expected);
     }
 }

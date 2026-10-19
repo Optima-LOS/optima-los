@@ -154,7 +154,7 @@ private class OptimaPortalControllerTest {
         }
     }
 
-    private static Application_Form__c formByNumber(String applicationNumber) {
+    private static ApplicationForm formByNumber(String applicationNumber) {
         return [
             SELECT
                 Id,
@@ -180,7 +180,7 @@ private class OptimaPortalControllerTest {
                 Access_Token_Expires__c,
                 Link_Sent_Count__c,
                 Last_Link_Sent__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Name = :applicationNumber
         ];
     }
@@ -236,14 +236,14 @@ private class OptimaPortalControllerTest {
         Test.stopTest();
 
         Assert.isTrue(result.success);
-        Assert.isTrue(result.applicationNumber.startsWith('APP-'), result.applicationNumber);
+        Assert.isTrue(result.applicationNumber.startsWith('AF-'), result.applicationNumber);
         Assert.areEqual('ma***@example.com', result.maskedEmail);
         Assert.isNotNull(result.emailSent);
         Assert.areEqual(OptimaTokenService.lastIssuedToken, result.accessToken, 'The verified registrant gets the link token');
         Assert.areEqual('es', result.language);
 
         Optima_Product__mdt loanRecord = productRecord(LOAN_CODE);
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual('Registered', form.Status__c);
         Assert.areEqual('Digital Portal', form.Channel__c);
         Assert.areEqual(LOAN_CODE, form.Product_Code__c);
@@ -267,7 +267,7 @@ private class OptimaPortalControllerTest {
 
         Lead lead = [
             SELECT FirstName, LastName, LeadSource, MobilePhone, DUI_Number__c, Product_Interest__c,
-                Preferred_Language__c, Latest_Application_Form__c
+                Preferred_Language__c, Latest_Application__c
             FROM Lead
             WHERE Id = :form.Lead__c
         ];
@@ -278,20 +278,20 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('01234567-8', lead.DUI_Number__c);
         Assert.areEqual(loanRecord.Name_EN__c, lead.Product_Interest__c);
         Assert.areEqual('es', lead.Preferred_Language__c);
-        Assert.areEqual(form.Id, lead.Latest_Application_Form__c);
+        Assert.areEqual(form.Id, lead.Latest_Application__c);
 
-        Applicant__c applicant = [
-            SELECT Name, Applicant_Type__c, Email__c, Lead__c, Application_Form__c, Date_of_Birth__c,
+        Applicant applicant = [
+            SELECT Name, FirstName, LastName, Role, Email, Lead__c, ApplicationFormId, BirthDate,
                 Personal_Info_Completed__c
-            FROM Applicant__c
+            FROM Applicant
             WHERE Id = :form.Primary_Applicant__c
         ];
-        Assert.areEqual('Maria Lopez', applicant.Name);
-        Assert.areEqual('Primary', applicant.Applicant_Type__c);
-        Assert.areEqual(EMAIL, applicant.Email__c);
+        Assert.areEqual('Maria Lopez', applicant.FirstName + ' ' + applicant.LastName);
+        Assert.areEqual('Primary Applicant', applicant.Role);
+        Assert.areEqual(EMAIL, applicant.Email);
         Assert.areEqual(form.Lead__c, applicant.Lead__c);
-        Assert.areEqual(form.Id, applicant.Application_Form__c);
-        Assert.areEqual(Date.newInstance(1990, 5, 15), applicant.Date_of_Birth__c);
+        Assert.areEqual(form.Id, applicant.ApplicationFormId);
+        Assert.areEqual(Date.newInstance(1990, 5, 15), applicant.BirthDate);
         Assert.isFalse(applicant.Personal_Info_Completed__c);
 
         Set<String> expectedCodes = new Set<String>();
@@ -307,13 +307,13 @@ private class OptimaPortalControllerTest {
         }
         Set<String> actualCodes = new Set<String>();
         for (DocumentChecklistItem doc : [
-            SELECT Document_Code__c, Status, Applicant__c
+            SELECT Document_Code__c, Status, Application_Applicant__c
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :form.Id
         ]) {
             actualCodes.add(doc.Document_Code__c);
             Assert.areEqual('New', doc.Status);
-            Assert.areEqual(form.Primary_Applicant__c, doc.Applicant__c);
+            Assert.areEqual(form.Primary_Applicant__c, doc.Application_Applicant__c);
         }
         Assert.areEqual(expectedCodes, actualCodes, 'Checklist follows the requirement metadata');
     }
@@ -336,13 +336,13 @@ private class OptimaPortalControllerTest {
         OptimaPortalModels.RegistrationResult result = register(data);
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual(existing.Id, form.Lead__c, 'The existing open lead is reused');
         Assert.areEqual(1, [SELECT COUNT() FROM Lead WHERE Email = 'existing.lead@example.com']);
 
         Lead leadAfter = [
             SELECT FirstName, LastName, Status, OwnerId, LeadSource, Preferred_Language__c, Product_Interest__c,
-                Latest_Application_Form__c
+                Latest_Application__c
             FROM Lead
             WHERE Id = :existing.Id
         ];
@@ -353,7 +353,7 @@ private class OptimaPortalControllerTest {
         Assert.areEqual(leadBefore.LeadSource, leadAfter.LeadSource, 'LeadSource is not touched');
         Assert.areEqual('en', leadAfter.Preferred_Language__c);
         Assert.areEqual(productRecord(SAVINGS_CODE).Name_EN__c, leadAfter.Product_Interest__c);
-        Assert.areEqual(form.Id, leadAfter.Latest_Application_Form__c);
+        Assert.areEqual(form.Id, leadAfter.Latest_Application__c);
         Assert.areEqual('Savings', form.Product_Type__c);
         Assert.isNotNull(form.Initial_Deposit__c);
         Assert.isNull(form.Requested_Amount__c);
@@ -371,15 +371,15 @@ private class OptimaPortalControllerTest {
         OptimaPortalModels.RegistrationResult result = register(data);
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
-        Applicant__c applicant = [
-            SELECT First_Name__c, DUI_Number__c, Mobile_Phone__c
-            FROM Applicant__c
+        ApplicationForm form = formByNumber(result.applicationNumber);
+        Applicant applicant = [
+            SELECT FirstName, DUI_Number__c, Phone
+            FROM Applicant
             WHERE Id = :form.Primary_Applicant__c
         ];
         Assert.areEqual('01234567-8', applicant.DUI_Number__c);
-        Assert.areEqual('+503 2234-5678', applicant.Mobile_Phone__c);
-        Assert.isFalse(applicant.First_Name__c.contains('<'), 'Angle brackets are stripped');
+        Assert.areEqual('+503 2234-5678', applicant.Phone);
+        Assert.isFalse(applicant.FirstName.contains('<'), 'Angle brackets are stripped');
         Assert.areEqual(25.50, form.Initial_Deposit__c.setScale(2));
     }
 
@@ -451,7 +451,7 @@ private class OptimaPortalControllerTest {
         assertRegisterFails(data, 'AMOUNT_OUT_OF_RANGE');
         Test.stopTest();
 
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is written on validation errors');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is written on validation errors');
         Assert.areEqual(0, [SELECT COUNT() FROM Lead WHERE Email = :EMAIL]);
         Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c], 'No challenge for invalid input');
     }
@@ -462,11 +462,11 @@ private class OptimaPortalControllerTest {
     static void requestResumeLinkRotatesTokenWithoutRevealingMatches() {
         OptimaPortalModels.RegistrationResult result = register(payload(SAVINGS_CODE, EMAIL));
         String firstToken = OptimaTokenService.lastIssuedToken;
-        String shortNumber = String.valueOf(Integer.valueOf(result.applicationNumber.substringAfter('APP-')));
+        String shortNumber = String.valueOf(Integer.valueOf(result.applicationNumber.substringAfter('AF-')));
 
         Test.startTest();
         OptimaTokenService.lastIssuedToken = null;
-        Assert.isTrue(OptimaPortalController.requestResumeLink(EMAIL.toUpperCase(), 'app-' + shortNumber, 'en', null, null));
+        Assert.isTrue(OptimaPortalController.requestResumeLink(EMAIL.toUpperCase(), 'af-' + shortNumber, 'en', null, null));
         String secondToken = OptimaTokenService.lastIssuedToken;
 
         OptimaTokenService.lastIssuedToken = null;
@@ -491,7 +491,7 @@ private class OptimaPortalControllerTest {
 
         Assert.isNotNull(secondToken, 'A matching request issues a new link');
         Assert.areNotEqual(firstToken, secondToken);
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual(2, form.Link_Sent_Count__c.intValue());
         Assert.areEqual(OptimaTokenService.hashToken(secondToken), form.Access_Token_Hash__c);
         assertGetApplicationFails(firstToken, 'INVALID_LINK');
@@ -540,13 +540,13 @@ private class OptimaPortalControllerTest {
         assertGetApplicationFails(OptimaTokenService.generateToken(), 'INVALID_LINK');
 
         // A product removed from the catalogue still renders from the form's own fields.
-        Application_Form__c form = formByNumber(result.applicationNumber);
-        update new Application_Form__c(Id = form.Id, Product_Code__c = 'Retired_Product');
+        ApplicationForm form = formByNumber(result.applicationNumber);
+        update new ApplicationForm(Id = form.Id, Product_Code__c = 'Retired_Product');
         OptimaPortalModels.ApplicationDTO fallback = OptimaPortalController.getApplication(token);
         Assert.areEqual('Retired_Product', fallback.product.code);
         Assert.areEqual(form.Product_Name__c, fallback.product.nameEn);
 
-        update new Application_Form__c(Id = form.Id, Access_Token_Expires__c = Datetime.now().addMinutes(-5));
+        update new ApplicationForm(Id = form.Id, Access_Token_Expires__c = Datetime.now().addMinutes(-5));
         assertGetApplicationFails(token, 'LINK_EXPIRED');
         Test.stopTest();
     }
@@ -587,8 +587,8 @@ private class OptimaPortalControllerTest {
         Assert.areEqual(5, applicant.yearsInBusiness);
         Assert.areEqual('1990-05-15', applicant.dateOfBirth);
 
-        Applicant__c stored = [SELECT Name, Personal_Info_Completed__c FROM Applicant__c WHERE Email__c = :EMAIL];
-        Assert.areEqual('María José López', stored.Name);
+        Applicant stored = [SELECT Name, FirstName, LastName, Personal_Info_Completed__c FROM Applicant WHERE Email = :EMAIL];
+        Assert.areEqual('María José López', stored.FirstName + ' ' + stored.LastName);
         Assert.isTrue(stored.Personal_Info_Completed__c);
 
         assertSaveFails(token, new Map<String, Object>{ 'dui' => 'abc' }, 'INVALID_DUI');
@@ -728,7 +728,7 @@ private class OptimaPortalControllerTest {
         Assert.isTrue(OptimaPortalController.getApplication(token).isSubmitted, 'The link still shows the submitted state');
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual('Submitted', form.Status__c);
         Assert.isTrue(form.Declaration_Accepted__c);
         Assert.isNotNull(form.Submitted_Date__c);

@@ -6,7 +6,7 @@ import getApplicant from '@salesforce/apex/OptimaApplicantRecordController.getAp
 import revealIdentity from '@salesforce/apex/OptimaApplicantRecordController.revealIdentity';
 
 const EDIT_FIELDS = [
-    'First_Name__c', 'Last_Name__c', 'Applicant_Type__c', 'Email__c', 'Mobile_Phone__c', 'Date_of_Birth__c',
+    'FirstName', 'LastName', 'Role', 'Email', 'Phone', 'BirthDate',
     'Gender__c', 'Marital_Status__c', 'Nationality__c', 'Preferred_Language__c', 'Address_Line__c',
     'Municipality__c', 'Department__c', 'Employment_Type__c', 'Employer_Business_Name__c', 'Occupation__c',
     'Monthly_Income__c', 'Years_In_Business__c'
@@ -147,7 +147,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     openApplication() {
         this[NavigationMixin.Navigate]({
             type: 'standard__recordPage',
-            attributes: { recordId: this.a.applicationId, objectApiName: 'Application_Form__c', actionName: 'view' }
+            attributes: { recordId: this.a.applicationId, objectApiName: 'ApplicationForm', actionName: 'view' }
         });
     }
 

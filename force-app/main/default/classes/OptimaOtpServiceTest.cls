@@ -50,7 +50,7 @@ private class OptimaOtpServiceTest {
                 Resend_Count__c,
                 Code_Hash__c,
                 Payload_JSON__c,
-                Application_Form__c,
+                Application__c,
                 Verified_At__c,
                 Expires_At__c
             FROM Optima_Email_Verification__c
@@ -106,8 +106,8 @@ private class OptimaOtpServiceTest {
         Assert.areEqual(64, verification.Code_Hash__c.length(), 'Only a hash of the code is stored');
         Assert.isFalse(verification.Code_Hash__c.contains(code));
         Assert.isTrue(verification.Payload_JSON__c.contains('Savings_Electronic'));
-        Assert.isNull(verification.Application_Form__c);
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is registered before verification');
+        Assert.isNull(verification.Application__c);
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is registered before verification');
         Assert.areEqual(0, [SELECT COUNT() FROM Lead WHERE Email = :EMAIL]);
     }
 
@@ -136,15 +136,15 @@ private class OptimaOtpServiceTest {
         Assert.isNull(verified.errorCode);
         Assert.areEqual(OptimaTokenService.lastIssuedToken, verified.accessToken);
         Assert.areEqual(verified.accessToken, verified.registration.accessToken);
-        Assert.isTrue(verified.applicationNumber.startsWith('APP-'));
+        Assert.isTrue(verified.applicationNumber.startsWith('AF-'));
         Assert.areEqual('en', verified.language);
         Assert.areEqual('en', verified.registration.language);
 
-        Application_Form__c form = [SELECT Id FROM Application_Form__c WHERE Name = :verified.applicationNumber];
+        ApplicationForm form = [SELECT Id FROM ApplicationForm WHERE Name = :verified.applicationNumber];
         Optima_Email_Verification__c verification = verificationFor(challenge.verificationKey);
         Assert.areEqual('Verified', verification.Status__c);
         Assert.isNotNull(verification.Verified_At__c);
-        Assert.areEqual(form.Id, verification.Application_Form__c);
+        Assert.areEqual(form.Id, verification.Application__c);
         Assert.isNull(verification.Payload_JSON__c, 'Payload is cleared once used');
         Assert.areEqual(
             verified.applicationNumber,
@@ -158,7 +158,7 @@ private class OptimaOtpServiceTest {
         );
         Assert.isFalse(replay.success);
         Assert.areEqual('CODE_EXPIRED', replay.errorCode, 'A used challenge cannot be replayed');
-        Assert.areEqual(1, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(1, [SELECT COUNT() FROM ApplicationForm]);
         try {
             OptimaPortalController.resendOtp(challenge.verificationKey);
             Assert.fail('Expected CODE_EXPIRED');
@@ -193,7 +193,7 @@ private class OptimaOtpServiceTest {
         Optima_Email_Verification__c verification = verificationFor(key);
         Assert.areEqual('Locked', verification.Status__c);
         Assert.areEqual(3, verification.Attempts__c.intValue());
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm]);
     }
 
     @IsTest
@@ -315,7 +315,7 @@ private class OptimaOtpServiceTest {
             assertCode('OTP_REQUIRED', e);
         }
         Test.stopTest();
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm]);
     }
 
     @IsTest
@@ -395,7 +395,7 @@ private class OptimaOtpServiceTest {
         Assert.areEqual('Verified', verification.Status__c);
         Assert.areEqual('Resume', verification.Context__c);
         Assert.areEqual('es', verification.Language__c);
-        Assert.isNotNull(verification.Application_Form__c);
+        Assert.isNotNull(verification.Application__c);
 
         try {
             OptimaPortalController.getApplication(firstToken);
@@ -442,7 +442,7 @@ private class OptimaOtpServiceTest {
         Assert.areEqual(1, resent.resendsRemaining);
 
         Optima_Email_Verification__c verification = verificationFor(challenge.verificationKey);
-        Assert.isNull(verification.Application_Form__c);
+        Assert.isNull(verification.Application__c);
         Assert.areEqual('Resume', verification.Context__c);
         Assert.areEqual(0, verification.Attempts__c.intValue(), 'Resend resets attempts');
     }
@@ -507,14 +507,14 @@ private class OptimaOtpServiceTest {
         Assert.isFalse(resume.otpRequired);
         Assert.isTrue(resume.linkEmailed);
         Assert.areNotEqual(tokenBeforeResume, OptimaTokenService.lastIssuedToken, 'A new link was issued');
-        Application_Form__c resumedForm = [
+        ApplicationForm resumedForm = [
             SELECT Link_Sent_Count__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Name = :challenge.registration.applicationNumber
         ];
         Assert.areEqual(2, resumedForm.Link_Sent_Count__c.intValue());
         Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c]);
-        Assert.areEqual(2, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(2, [SELECT COUNT() FROM ApplicationForm]);
     }
 
     // ------------------------------------------------------------------ settings, codes and email

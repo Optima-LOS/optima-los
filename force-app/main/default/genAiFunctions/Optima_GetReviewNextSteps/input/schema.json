@@ -4,7 +4,7 @@
   "properties" : {
     "loanApplicationId" : {
       "title" : "loanApplicationId",
-      "description" : "Application number, for example APP-001001, or the record Id.",
+      "description" : "Application number, for example AF-00001001, or the record Id.",
       "lightning:type" : "lightning__textType",
       "lightning:isPII" : false,
       "copilotAction:isUserInput" : true

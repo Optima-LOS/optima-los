@@ -626,7 +626,7 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     openApplicant(event) {
         this[NavigationMixin.GenerateUrl]({
             type: 'standard__recordPage',
-            attributes: { recordId: event.currentTarget.dataset.id, objectApiName: 'Applicant__c', actionName: 'view' }
+            attributes: { recordId: event.currentTarget.dataset.id, objectApiName: 'Applicant', actionName: 'view' }
         }).then((url) => window.open(url, '_blank'));
     }
 
