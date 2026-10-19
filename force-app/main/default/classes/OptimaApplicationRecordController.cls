@@ -320,9 +320,9 @@ public with sharing class OptimaApplicationRecordController {
     @AuraEnabled
     public static List<FieldChange> getHistory(Id recordId) {
         List<FieldChange> changes = new List<FieldChange>();
-        for (Application_Form__History h : [
+        for (ApplicationFormHistory h : [
             SELECT Id, Field, OldValue, NewValue, CreatedBy.Name, CreatedDate
-            FROM Application_Form__History WHERE ParentId = :recordId
+            FROM ApplicationFormHistory WHERE ApplicationFormId = :recordId
             WITH SYSTEM_MODE ORDER BY CreatedDate DESC, Id DESC LIMIT 100
         ]) {
             changes.add(toChange(h.Id, h.Field, h.OldValue, h.NewValue, h.CreatedBy?.Name, h.CreatedDate));
