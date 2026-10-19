@@ -1,7 +1,7 @@
 import { LightningElement, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { notifyRecordUpdateAvailable, updateRecord } from 'lightning/uiRecordApi';
 import getProduct from '@salesforce/apex/OptimaProductRecordController.getProduct';
 import OptimaRecordEditModal from 'c/optimaRecordEditModal';
 import OptimaProductDocumentModal from 'c/optimaProductDocumentModal';
@@ -27,14 +27,14 @@ const EDIT_SECTIONS = [
         title: 'Website',
         description: 'Whether and where the product appears on the Optima website.',
         fields: ['Display_on_Portal__c', 'Portal_Sort_Order__c', { name: 'Portal_Image_Path__c', span: 2 }]
-    },
-    {
-        title: 'Website text',
-        description: 'English on the left, Spanish on the right. Benefits and requirements: one per line.',
-        fields: ['Tagline__c', 'Tagline_ES__c', 'Description', 'Description_ES__c',
-            'Benefits__c', 'Benefits_ES__c', 'Requirements__c', 'Requirements_ES__c']
     }
 ];
+
+/** Website text fields per language (edited in the Website content panel). */
+const CONTENT_FIELDS = {
+    en: { tagline: 'Tagline__c', description: 'Description', benefits: 'Benefits__c', requirements: 'Requirements__c' },
+    es: { tagline: 'Tagline_ES__c', description: 'Description_ES__c', benefits: 'Benefits_ES__c', requirements: 'Requirements_ES__c' }
+};
 
 const STATUS_ORDER = ['Registered', 'In Progress', 'Submitted', 'Under Review', 'More Information Required',
     'Pending Manager Approval', 'Approved', 'Rejected'];
@@ -65,6 +65,9 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     loading = true;
     errorMessage;
     lang = 'en';
+    editingContent = false;
+    savingContent = false;
+    drafts;
 
     connectedCallback() {
         this.load();
@@ -181,6 +184,79 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
 
     showEs() {
         this.lang = 'es';
+    }
+
+    // ---------- website content editing ----------
+
+    get contentPanelClass() {
+        return this.editingContent ? 'surface panel panel-editing' : 'surface panel';
+    }
+
+    get showContentEdit() {
+        return this.p.canEditProduct && !this.editingContent && !this.content.isEmpty;
+    }
+
+    get draft() {
+        return this.drafts ? this.drafts[this.lang] : {};
+    }
+
+    get editingNote() {
+        return 'Editing the ' + (this.lang === 'es' ? 'Spanish' : 'English') + ' text · switch language above to edit the other one';
+    }
+
+    get saveContentLabel() {
+        return this.savingContent ? 'Saving…' : 'Save text';
+    }
+
+    startContentEdit() {
+        const pick = (c) => ({
+            tagline: c?.tagline || '',
+            description: c?.description || '',
+            benefits: c?.benefits || '',
+            requirements: c?.requirements || ''
+        });
+        this.drafts = { en: pick(this.p.en), es: pick(this.p.es) };
+        this.editingContent = true;
+    }
+
+    cancelContentEdit() {
+        this.editingContent = false;
+        this.drafts = undefined;
+    }
+
+    handleDraft(event) {
+        const field = event.target.dataset.field;
+        this.drafts = {
+            ...this.drafts,
+            [this.lang]: { ...this.drafts[this.lang], [field]: event.detail.value }
+        };
+    }
+
+    async saveContent() {
+        const fields = { Id: this.recordId };
+        ['en', 'es'].forEach((lang) => {
+            Object.entries(CONTENT_FIELDS[lang]).forEach(([key, api]) => {
+                const value = (this.drafts[lang][key] || '').trim();
+                fields[api] = value || null;
+            });
+        });
+        this.savingContent = true;
+        try {
+            await updateRecord({ fields });
+            this.toast('success', 'Saved', 'Website text updated in English and Spanish.');
+            this.editingContent = false;
+            this.drafts = undefined;
+            await this.load();
+        } catch (e) {
+            const output = e?.body?.output || {};
+            const messages = [
+                ...(output.errors || []).map((x) => x.message),
+                ...Object.values(output.fieldErrors || {}).flat().map((x) => x.message)
+            ];
+            this.toast('error', 'Not saved', messages.join(' ') || e?.body?.message || 'Something went wrong.');
+        } finally {
+            this.savingContent = false;
+        }
     }
 
     get content() {

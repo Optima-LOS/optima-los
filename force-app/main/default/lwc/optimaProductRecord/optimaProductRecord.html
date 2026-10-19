@@ -77,19 +77,71 @@
 
             <!-- Website content + applications -->
             <section class="columns">
-                <div class="surface panel">
+                <div class={contentPanelClass}>
                     <div class="panel-head">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:world" size="x-small" class="title-icon"></lightning-icon>
                             <span>Website content</span>
                         </h2>
-                        <div class="segmented" role="group" aria-label="Language">
-                            <button type="button" class={enClass} onclick={showEn} aria-pressed={isEn}>English</button>
-                            <button type="button" class={esClass} onclick={showEs} aria-pressed={isEs}>Español</button>
+                        <div class="head-tools">
+                            <div class="segmented" role="group" aria-label="Language">
+                                <button type="button" class={enClass} onclick={showEn} aria-pressed={isEn}>English</button>
+                                <button type="button" class={esClass} onclick={showEs} aria-pressed={isEs}>Español</button>
+                            </div>
+                            <template lwc:if={showContentEdit}>
+                                <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={startContentEdit}>
+                                    <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-navy"></lightning-icon>
+                                    <span>Edit</span>
+                                </button>
+                            </template>
                         </div>
                     </div>
-                    <template lwc:if={content.isEmpty}>
-                        <p class="hint">No website text in this language yet. Use Edit to add it.</p>
+
+                    <template lwc:if={editingContent}>
+                        <div class="content-form">
+                            <div class="cf-field">
+                                <p class="cf-label">Headline</p>
+                                <lightning-input label="Headline" variant="label-hidden" value={draft.tagline}
+                                    data-field="tagline" onchange={handleDraft} max-length="255"
+                                    placeholder="e.g. Get the assets you need right away!"></lightning-input>
+                            </div>
+                            <div class="cf-field">
+                                <p class="cf-label">Description</p>
+                                <lightning-textarea label="Description" variant="label-hidden" value={draft.description}
+                                    data-field="description" onchange={handleDraft}
+                                    placeholder="One or two sentences about the product"></lightning-textarea>
+                            </div>
+                            <div class="cf-grid">
+                                <div class="cf-field">
+                                    <p class="cf-label">Benefits <span class="cf-note">one per line</span></p>
+                                    <lightning-textarea class="tall" label="Benefits" variant="label-hidden" value={draft.benefits}
+                                        data-field="benefits" onchange={handleDraft}></lightning-textarea>
+                                </div>
+                                <div class="cf-field">
+                                    <p class="cf-label">Requirements <span class="cf-note">one per line</span></p>
+                                    <lightning-textarea class="tall" label="Requirements" variant="label-hidden" value={draft.requirements}
+                                        data-field="requirements" onchange={handleDraft}></lightning-textarea>
+                                </div>
+                            </div>
+                            <div class="cf-bar">
+                                <p class="hint">{editingNote}</p>
+                                <div class="cf-actions">
+                                    <button type="button" class="btn btn-ghost" onclick={cancelContentEdit} disabled={savingContent}>Cancel</button>
+                                    <button type="button" class="btn btn-primary" onclick={saveContent} disabled={savingContent}>{saveContentLabel}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    <template lwc:elseif={content.isEmpty}>
+                        <div class="content-empty">
+                            <p class="hint">No website text in this language yet.</p>
+                            <template lwc:if={p.canEditProduct}>
+                                <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={startContentEdit}>
+                                    <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
+                                    <span>Add text</span>
+                                </button>
+                            </template>
+                        </div>
                     </template>
                     <template lwc:else>
                         <div class="content">

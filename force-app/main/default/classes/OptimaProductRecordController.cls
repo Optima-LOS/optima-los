@@ -29,6 +29,7 @@ public with sharing class OptimaProductRecordController {
         @AuraEnabled public List<DocumentRequirement> documents;
         @AuraEnabled public List<Option> compareOptions;
         @AuraEnabled public Boolean canManageDocuments;
+        @AuraEnabled public Boolean canEditProduct;
         @AuraEnabled public Integer applicationCount;
         @AuraEnabled public List<StatusCount> statusCounts;
         @AuraEnabled public List<ApplicationRow> recentApplications;
@@ -133,6 +134,7 @@ public with sharing class OptimaProductRecordController {
                 v.compareOptions.add(o);
             }
         }
+        v.canEditProduct = Schema.SObjectType.Product2.isUpdateable();
         v.canManageDocuments = Schema.SObjectType.Product_Document__c.isUpdateable()
             && Schema.SObjectType.Document_Verification_Rule__c.isCreateable();
         addApplications(v);
