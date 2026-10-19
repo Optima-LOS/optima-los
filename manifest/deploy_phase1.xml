@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-        <members>Applicant__c</members>
-        <members>Application_Form__c</members>
         <members>Application_Review__c</members>
         <members>Document_Verification_Rule__c</members>
         <members>Optima_Document_Requirement__mdt</members>
@@ -39,7 +37,6 @@
         <members>ApplicationForm.Preferred_Language__c</members>
         <members>ApplicationForm.Privacy_Consent__c</members>
         <members>ApplicationFormProduct.Initial_Deposit__c</members>
-        <members>DocumentChecklistItem.Applicant__c</members>
         <members>DocumentChecklistItem.Content_Document_Id__c</members>
         <members>DocumentChecklistItem.Document_Code__c</members>
         <members>DocumentChecklistItem.File_Name__c</members>
@@ -47,21 +44,18 @@
         <members>DocumentChecklistItem.Sort_Order__c</members>
         <members>DocumentChecklistItem.Uploaded_Date__c</members>
         <members>Lead.DUI_Number__c</members>
-        <members>Lead.Latest_Application_Form__c</members>
         <members>Lead.Preferred_Language__c</members>
         <members>Lead.Product_Interest__c</members>
         <members>Product2.Benefits_ES__c</members>
         <members>Product2.Benefits__c</members>
         <members>Product2.Description_ES__c</members>
         <members>Product2.Display_on_Portal__c</members>
-        <members>Product2.Interest_Rate__c</members>
         <members>Product2.Max_Amount__c</members>
         <members>Product2.Max_Term_Months__c</members>
         <members>Product2.Min_Age__c</members>
         <members>Product2.Min_Amount__c</members>
         <members>Product2.Min_Term_Months__c</members>
         <members>Product2.Name_ES__c</members>
-        <members>Product2.Portal_Category__c</members>
         <members>Product2.Portal_Image_Path__c</members>
         <members>Product2.Portal_Product_Type__c</members>
         <members>Product2.Portal_Sort_Order__c</members>

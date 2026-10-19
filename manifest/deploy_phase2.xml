@@ -88,8 +88,6 @@
         <name>PermissionSet</name>
     </types>
     <types>
-        <members>Applicant__c-Applicant Layout</members>
-        <members>Application_Form__c-Application Form Layout</members>
         <members>DocumentChecklistItem-Document Checklist Item Layout</members>
         <members>Document_Verification_Rule__c-Document Verification Rule Layout</members>
         <members>Optima_Document_Requirement__mdt-Optima Document Requirement Layout</members>
@@ -102,15 +100,11 @@
     </types>
     <types>
         <members>Optima_Applicant_Page</members>
-        <members>Optima_Applicant_Record_Page</members>
         <members>Optima_Application_Form_Page</members>
-        <members>Optima_Application_Record_Page</members>
         <members>Product_Record_Page</members>
         <name>FlexiPage</name>
     </types>
     <types>
-        <members>Applicant__c</members>
-        <members>Application_Form__c</members>
         <members>Optima_Email_Verification__c</members>
         <name>CustomTab</name>
     </types>
@@ -119,8 +113,6 @@
         <name>CustomApplication</name>
     </types>
     <types>
-        <members>Applicant__c.All</members>
-        <members>Application_Form__c.All</members>
         <members>Product2.Optima_Products</members>
         <name>ListView</name>
     </types>

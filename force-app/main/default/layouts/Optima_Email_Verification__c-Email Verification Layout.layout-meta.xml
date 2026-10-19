@@ -45,10 +45,6 @@
         <layoutColumns>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Application_Form__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Readonly</behavior>
                 <field>Attempts__c</field>
             </layoutItems>
             <layoutItems>
