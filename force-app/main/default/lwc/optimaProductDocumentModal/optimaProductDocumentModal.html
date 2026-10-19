@@ -1,0 +1,92 @@
+<template>
+    <lightning-modal-header label={heading}></lightning-modal-header>
+    <lightning-modal-body>
+        <div class="body">
+            <template lwc:if={errorMessage}>
+                <div class="note" role="alert">
+                    <lightning-icon icon-name="utility:error" size="x-small" class="note-icon"></lightning-icon>
+                    <span>{errorMessage}</span>
+                </div>
+            </template>
+
+            <!-- Document -->
+            <section class="section">
+                <h3 class="section-title">Document</h3>
+                <div class="grid">
+                    <lightning-input label="Name (English)" required value={form.name} data-field="name"
+                        onchange={handleField} max-length="120" placeholder="e.g. Proof of income"></lightning-input>
+                    <lightning-input label="Name (Spanish)" value={form.nameEs} data-field="nameEs"
+                        onchange={handleField} max-length="120" placeholder="e.g. Comprobante de ingresos"></lightning-input>
+                    <lightning-input label="Help text for applicants (English)" value={form.help} data-field="help"
+                        onchange={handleField} max-length="255" placeholder="What to upload, e.g. last 3 payslips"></lightning-input>
+                    <lightning-input label="Help text for applicants (Spanish)" value={form.helpEs} data-field="helpEs"
+                        onchange={handleField} max-length="255"></lightning-input>
+                    <lightning-input label="Code" value={form.code} data-field="code" onchange={handleField}
+                        max-length="80" field-level-help="Internal key, filled from the English name. Must be unique for this product."></lightning-input>
+                    <div class="switches">
+                        <lightning-input type="toggle" label="Required" checked={form.required} data-field="required"
+                            onchange={handleField} message-toggle-active="Required" message-toggle-inactive="Optional"></lightning-input>
+                        <lightning-input type="toggle" label="Active" checked={form.active} data-field="active"
+                            onchange={handleField} message-toggle-active="Asked for" message-toggle-inactive="Not asked"></lightning-input>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Checks -->
+            <section class="section">
+                <div class="section-head">
+                    <div>
+                        <h3 class="section-title">Verification checks</h3>
+                        <p class="hint">What the loan officer confirms when verifying this document. Pick applicant fields to compare, or none for a visual check (e.g. "Clear and not expired").</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-with-icon" onclick={addRule}>
+                        <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
+                        <span>Add check</span>
+                    </button>
+                </div>
+
+                <template lwc:if={hasRules}>
+                    <ol class="rules">
+                        <template for:each={ruleViews} for:item="r">
+                            <li key={r.key} class={r.cardClass}>
+                                <div class="rule-top">
+                                    <span class="rule-num">{r.number}</span>
+                                    <lightning-input class="rule-name" label="Check name" variant="label-hidden" required
+                                        placeholder="Check name, e.g. Name matches" value={r.name} data-key={r.key}
+                                        data-field="name" onchange={handleRuleField} max-length="80"></lightning-input>
+                                    <lightning-input type="toggle" label="Must pass" checked={r.mustPass} data-key={r.key}
+                                        data-field="mustPass" onchange={handleRuleField} message-toggle-active="" message-toggle-inactive=""></lightning-input>
+                                    <lightning-input type="toggle" label="On" checked={r.active} data-key={r.key}
+                                        data-field="active" onchange={handleRuleField} message-toggle-active="" message-toggle-inactive=""></lightning-input>
+                                    <lightning-button-icon icon-name="utility:delete" variant="bare" alternative-text="Remove check"
+                                        title="Remove check" data-key={r.key} onclick={removeRule}></lightning-button-icon>
+                                </div>
+                                <p class="kind">{r.kind}</p>
+                                <div class="opts" role="group" aria-label="Compare with">
+                                    <template for:each={r.options} for:item="o">
+                                        <button key={o.key} type="button" class={o.cls} aria-pressed={o.pressed}
+                                            data-key={r.key} data-value={o.value} onclick={toggleOption}>{o.label}</button>
+                                    </template>
+                                </div>
+                                <lightning-input label="Reason shown when it fails" value={r.mismatchReason} data-key={r.key}
+                                    data-field="mismatchReason" onchange={handleRuleField} max-length="255"
+                                    placeholder="e.g. Name does not match"></lightning-input>
+                            </li>
+                        </template>
+                    </ol>
+                </template>
+                <template lwc:else>
+                    <div class="empty">
+                        <p class="hint">No checks yet. The officer can still verify or reject the document by looking at it.</p>
+                    </div>
+                </template>
+            </section>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <div class="foot">
+            <button type="button" class="btn btn-ghost" onclick={cancel}>Cancel</button>
+            <button type="button" class="btn btn-primary" onclick={save} disabled={saving}>{saveLabel}</button>
+        </div>
+    </lightning-modal-footer>
+</template>

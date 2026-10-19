@@ -163,11 +163,19 @@
             <!-- Documents -->
             <section class="surface panel">
                 <div class="panel-head">
-                    <h2 class="panel-title">
-                        <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Documents applicants upload</span>
-                    </h2>
-                    <span class="panel-meta">{requiredCount} required · {documentCount} active</span>
+                    <div class="panel-title-group">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Documents applicants upload</span>
+                        </h2>
+                        <span class="panel-meta">{requiredCount} required · {optionalCount} optional<template lwc:if={inactiveCount}> · {inactiveCount} inactive</template></span>
+                    </div>
+                    <template lwc:if={p.canManageDocuments}>
+                        <button type="button" class="btn btn-primary btn-with-icon" onclick={addDocument}>
+                            <lightning-icon icon-name="utility:add" size="xx-small" class="icon-on-dark"></lightning-icon>
+                            <span>Add document</span>
+                        </button>
+                    </template>
                 </div>
                 <template lwc:if={hasDocuments}>
                     <ul class="req-list">
@@ -175,25 +183,59 @@
                             <li key={d.id} class={d.rowClass}>
                                 <span class="req-num mono">{d.index}</span>
                                 <div class="req-body">
-                                    <button type="button" class="req-name" data-id={d.id} data-object="Product_Document__c" onclick={openRecord}>{d.name}</button>
-                                    <template lwc:if={d.nameEs}><span class="hint">&nbsp;· {d.nameEs}</span></template>
+                                    <div class="req-title">
+                                        <button type="button" class="req-name" data-id={d.id} onclick={editDocument}
+                                            disabled={d.readOnly} title="Edit document">{d.name}</button>
+                                        <template lwc:if={d.nameEs}><span class="hint">{d.nameEs}</span></template>
+                                        <template lwc:if={d.inactive}><span class="doc-chip chip-grey">Inactive</span></template>
+                                    </div>
                                     <div class="checks">
-                                        <template lwc:if={d.hasChecks}>
-                                            <lightning-icon icon-name="utility:check" size="xx-small" class="check-icon"></lightning-icon>
-                                            <span class="hint">Verified against</span>
-                                            <template for:each={d.checks} for:item="c">
-                                                <span key={c} class="check-chip">{c}</span>
+                                        <template lwc:if={d.hasRules}>
+                                            <template for:each={d.ruleChips} for:item="c">
+                                                <span key={c.key} class={c.cls} title={c.title}>
+                                                    <lightning-icon icon-name={c.icon} size="xx-small" class="chip-icon"></lightning-icon>
+                                                    <span>{c.name}</span>
+                                                </span>
                                             </template>
                                         </template>
-                                        <template lwc:else><span class="hint">Manual review only (no data checks)</span></template>
+                                        <template lwc:else><span class="hint">No checks · officer reviews it visually</span></template>
                                     </div>
+                                    <template lwc:if={d.usedText}><p class="hint used">{d.usedText}</p></template>
                                 </div>
-                                <span class={d.chip.cls}>{d.chip.label}</span>
+                                <div class="req-actions">
+                                    <div class="segmented" role="group" aria-label="Required or optional">
+                                        <button type="button" class={d.reqClass} data-id={d.id} data-required="true"
+                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.reqPressed}>Required</button>
+                                        <button type="button" class={d.optClass} data-id={d.id} data-required="false"
+                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.optPressed}>Optional</button>
+                                    </div>
+                                    <template lwc:if={p.canManageDocuments}>
+                                        <lightning-button-menu alternative-text="More actions" icon-size="small" menu-alignment="right"
+                                            data-id={d.id} onselect={handleMenu}>
+                                            <lightning-menu-item value="edit" label="Edit document and checks" prefix-icon-name="utility:edit"></lightning-menu-item>
+                                            <lightning-menu-item value="up" label="Move up" prefix-icon-name="utility:arrowup" disabled={d.first}></lightning-menu-item>
+                                            <lightning-menu-item value="down" label="Move down" prefix-icon-name="utility:arrowdown" disabled={d.last}></lightning-menu-item>
+                                            <lightning-menu-item value="toggle" label={d.toggleLabel} prefix-icon-name={d.toggleIcon}></lightning-menu-item>
+                                            <lightning-menu-divider></lightning-menu-divider>
+                                            <lightning-menu-item value="delete" label="Delete" prefix-icon-name="utility:delete"></lightning-menu-item>
+                                        </lightning-button-menu>
+                                    </template>
+                                </div>
                             </li>
                         </template>
                     </ul>
                 </template>
-                <template lwc:else><p class="hint">No documents set up for this product. Add them in the Related tab.</p></template>
+                <template lwc:else>
+                    <div class="empty">
+                        <p class="hint">No documents set up for this product yet.</p>
+                        <template lwc:if={p.canManageDocuments}>
+                            <button type="button" class="btn btn-ghost btn-with-icon" onclick={addDocument}>
+                                <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
+                                <span>Add the first document</span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
             </section>
         </template>
     </div>

@@ -4,6 +4,12 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getProduct from '@salesforce/apex/OptimaProductRecordController.getProduct';
 import OptimaApplicantEditModal from 'c/optimaApplicantEditModal';
+import OptimaProductDocumentModal from 'c/optimaProductDocumentModal';
+import LightningConfirm from 'lightning/confirm';
+import setDocumentRequired from '@salesforce/apex/OptimaProductDocumentAdmin.setRequired';
+import setDocumentActive from '@salesforce/apex/OptimaProductDocumentAdmin.setActive';
+import moveDocument from '@salesforce/apex/OptimaProductDocumentAdmin.move';
+import deleteProductDocument from '@salesforce/apex/OptimaProductDocumentAdmin.deleteDocument';
 import { asset } from 'c/optimaAssets';
 
 const EDIT_FIELDS = [
@@ -187,22 +193,126 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         return (this.p.documents || []).filter((d) => d.required && d.active).length;
     }
 
-    get documentCount() {
-        return (this.p.documents || []).filter((d) => d.active).length;
+    get optionalCount() {
+        return (this.p.documents || []).filter((d) => !d.required && d.active).length;
+    }
+
+    get inactiveCount() {
+        return (this.p.documents || []).filter((d) => !d.active).length;
     }
 
     get documentItems() {
-        return (this.p.documents || []).map((d, i) => ({
-            ...d,
-            index: i + 1,
-            rowClass: d.active ? 'req-row' : 'req-row req-inactive',
-            chip: !d.active
-                ? { cls: 'doc-chip chip-grey', label: 'Inactive' }
-                : d.required
-                    ? { cls: 'doc-chip chip-navy', label: 'Required' }
-                    : { cls: 'doc-chip chip-grey', label: 'Optional' },
-            hasChecks: d.checks && d.checks.length > 0
-        }));
+        const docs = this.p.documents || [];
+        const readOnly = !this.p.canManageDocuments;
+        return docs.map((d, i) => {
+            const rules = (d.rules || []).filter((r) => r.active);
+            return {
+                ...d,
+                index: i + 1,
+                first: i === 0,
+                last: i === docs.length - 1,
+                readOnly,
+                inactive: !d.active,
+                rowClass: d.active ? 'req-row' : 'req-row req-inactive',
+                reqClass: d.required ? 'seg seg-on' : 'seg',
+                optClass: d.required ? 'seg' : 'seg seg-on',
+                reqPressed: d.required ? 'true' : 'false',
+                optPressed: d.required ? 'false' : 'true',
+                toggleLabel: d.active ? 'Deactivate (stop asking for it)' : 'Activate',
+                toggleIcon: d.active ? 'utility:hide' : 'utility:preview',
+                usedText: d.usedCount ? 'Used in ' + d.usedCount + (d.usedCount === 1 ? ' application' : ' applications') : null,
+                hasRules: rules.length > 0,
+                ruleChips: rules.map((r) => {
+                    const compares = r.fieldLabels && r.fieldLabels.length > 0;
+                    return {
+                        key: r.id,
+                        name: r.name,
+                        icon: compares ? 'utility:link' : 'utility:preview',
+                        cls: r.mustPass ? 'check-chip' : 'check-chip check-soft',
+                        title: (compares ? 'Compares: ' + r.fieldLabels.join(', ') : 'Visual check')
+                            + (r.mustPass ? ' · must pass' : ' · advisory')
+                            + (r.mismatchReason ? ' · if it fails: ' + r.mismatchReason : '')
+                    };
+                })
+            };
+        });
+    }
+
+    findDocument(id) {
+        return (this.p.documents || []).find((d) => d.id === id);
+    }
+
+    async openDocumentModal(document) {
+        const result = await OptimaProductDocumentModal.open({
+            size: 'medium',
+            label: document ? 'Edit document' : 'Add document',
+            productId: this.recordId,
+            compareOptions: this.p.compareOptions || [],
+            document
+        });
+        if (result === 'saved') {
+            this.toast('success', document ? 'Document updated' : 'Document added', (document ? document.name : 'The document') + ' is saved.');
+            await this.load();
+        }
+    }
+
+    addDocument() {
+        this.openDocumentModal(null);
+    }
+
+    editDocument(event) {
+        this.openDocumentModal(this.findDocument(event.currentTarget.dataset.id));
+    }
+
+    async setRequired(event) {
+        const { id, required } = event.currentTarget.dataset;
+        const doc = this.findDocument(id);
+        const value = required === 'true';
+        if (!doc || doc.required === value) {
+            return;
+        }
+        // Show the change at once; the server confirms it.
+        this.p = { ...this.p, documents: this.p.documents.map((d) => (d.id === id ? { ...d, required: value } : d)) };
+        await this.run(() => setDocumentRequired({ documentId: id, required: value }));
+    }
+
+    async handleMenu(event) {
+        const id = event.currentTarget.dataset.id;
+        const doc = this.findDocument(id);
+        const action = event.detail.value;
+        if (action === 'edit') {
+            this.openDocumentModal(doc);
+        } else if (action === 'up' || action === 'down') {
+            await this.run(() => moveDocument({ documentId: id, direction: action === 'up' ? -1 : 1 }));
+        } else if (action === 'toggle') {
+            await this.run(() => setDocumentActive({ documentId: id, active: !doc.active }),
+                doc.active ? doc.name + ' is no longer asked for on new applications.' : doc.name + ' is active again.');
+        } else if (action === 'delete') {
+            const ok = await LightningConfirm.open({
+                label: 'Delete document',
+                message: 'Delete "' + doc.name + '" and its checks? This cannot be undone.',
+                theme: 'error'
+            });
+            if (ok) {
+                await this.run(() => deleteProductDocument({ documentId: id }), doc.name + ' was deleted.');
+            }
+        }
+    }
+
+    async run(action, successMessage) {
+        try {
+            await action();
+            if (successMessage) {
+                this.toast('success', 'Saved', successMessage);
+            }
+        } catch (e) {
+            this.toast('error', 'Not saved', e?.body?.message || e?.message || 'Something went wrong.');
+        }
+        await this.load();
+    }
+
+    toast(variant, title, message) {
+        this.dispatchEvent(new ShowToastEvent({ variant, title, message }));
     }
 
     // ---------- applications ----------
@@ -262,7 +372,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             fields: EDIT_FIELDS
         });
         if (result === 'saved') {
-            this.dispatchEvent(new ShowToastEvent({ variant: 'success', title: 'Saved', message: this.p.name + ' was updated.' }));
+            this.toast('success', 'Saved', this.p.name + ' was updated.');
             await this.load();
             try {
                 await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);

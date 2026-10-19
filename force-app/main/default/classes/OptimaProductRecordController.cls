@@ -27,6 +27,8 @@ public with sharing class OptimaProductRecordController {
         @AuraEnabled public Content en;
         @AuraEnabled public Content es;
         @AuraEnabled public List<DocumentRequirement> documents;
+        @AuraEnabled public List<Option> compareOptions;
+        @AuraEnabled public Boolean canManageDocuments;
         @AuraEnabled public Integer applicationCount;
         @AuraEnabled public List<StatusCount> statusCounts;
         @AuraEnabled public List<ApplicationRow> recentApplications;
@@ -46,9 +48,29 @@ public with sharing class OptimaProductRecordController {
         @AuraEnabled public String name;
         @AuraEnabled public String nameEs;
         @AuraEnabled public String help;
+        @AuraEnabled public String helpEs;
         @AuraEnabled public Boolean required;
         @AuraEnabled public Boolean active;
+        @AuraEnabled public Decimal sortOrder;
+        @AuraEnabled public Integer usedCount;
         @AuraEnabled public List<String> checks;
+        @AuraEnabled public List<CheckRule> rules;
+    }
+
+    /** One verification check of a document: data fields it compares (none = visual check) and what happens on mismatch. */
+    public class CheckRule {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String name;
+        @AuraEnabled public List<String> fields;
+        @AuraEnabled public List<String> fieldLabels;
+        @AuraEnabled public String mismatchReason;
+        @AuraEnabled public Boolean mustPass;
+        @AuraEnabled public Boolean active;
+    }
+
+    public class Option {
+        @AuraEnabled public String value;
+        @AuraEnabled public String label;
     }
 
     public class StatusCount {
@@ -102,6 +124,17 @@ public with sharing class OptimaProductRecordController {
         v.en = content(p.Name, p.Tagline__c, p.Description, p.Benefits__c, p.Requirements__c);
         v.es = content(p.Name_ES__c, p.Tagline_ES__c, p.Description_ES__c, p.Benefits_ES__c, p.Requirements_ES__c);
         v.documents = documents(p.Id);
+        v.compareOptions = new List<Option>();
+        for (Schema.PicklistEntry e : Document_Verification_Rule__c.Compare_With__c.getDescribe().getPicklistValues()) {
+            if (e.isActive()) {
+                Option o = new Option();
+                o.value = e.getValue();
+                o.label = e.getLabel().removeStart('Applicant ');
+                v.compareOptions.add(o);
+            }
+        }
+        v.canManageDocuments = Schema.SObjectType.Product_Document__c.isUpdateable()
+            && Schema.SObjectType.Document_Verification_Rule__c.isCreateable();
         addApplications(v);
         return v;
     }
@@ -122,10 +155,21 @@ public with sharing class OptimaProductRecordController {
             fieldLabels.put(e.getValue(), e.getLabel().removeStart('Applicant '));
         }
 
+        Map<Id, Integer> usage = new Map<Id, Integer>();
+        for (AggregateResult ar : [
+            SELECT Product_Document__c doc, COUNT(Id) n FROM DocumentChecklistItem
+            WHERE Product_Document__r.Product__c = :productId
+            WITH SYSTEM_MODE
+            GROUP BY Product_Document__c
+        ]) {
+            usage.put((Id) ar.get('doc'), (Integer) ar.get('n'));
+        }
+
         List<DocumentRequirement> result = new List<DocumentRequirement>();
         for (Product_Document__c d : [
-            SELECT Id, Name, Document_Code__c, Name_EN__c, Name_ES__c, Help_EN__c, Required__c, Active__c,
-                (SELECT Compare_With__c FROM Verification_Rules__r WHERE Active__c = true ORDER BY Sort_Order__c NULLS LAST)
+            SELECT Id, Name, Document_Code__c, Name_EN__c, Name_ES__c, Help_EN__c, Help_ES__c, Required__c, Active__c, Sort_Order__c,
+                (SELECT Id, Name, Compare_With__c, Mismatch_Reason__c, Required_to_Verify__c, Active__c
+                 FROM Verification_Rules__r ORDER BY Sort_Order__c NULLS LAST, CreatedDate)
             FROM Product_Document__c
             WHERE Product__c = :productId
             WITH SYSTEM_MODE
@@ -137,24 +181,43 @@ public with sharing class OptimaProductRecordController {
             r.name = String.isBlank(d.Name_EN__c) ? d.Name : d.Name_EN__c;
             r.nameEs = d.Name_ES__c;
             r.help = d.Help_EN__c;
+            r.helpEs = d.Help_ES__c;
             r.required = d.Required__c;
             r.active = d.Active__c;
+            r.sortOrder = d.Sort_Order__c;
+            r.usedCount = usage.containsKey(d.Id) ? usage.get(d.Id) : 0;
+            r.rules = new List<CheckRule>();
             Set<String> fields = new Set<String>();
             for (Document_Verification_Rule__c rule : d.Verification_Rules__r) {
-                if (String.isNotBlank(rule.Compare_With__c)) {
+                CheckRule c = new CheckRule();
+                c.id = rule.Id;
+                c.name = rule.Name;
+                c.mismatchReason = rule.Mismatch_Reason__c;
+                c.mustPass = rule.Required_to_Verify__c;
+                c.active = rule.Active__c;
+                c.fields = ordered(rule.Compare_With__c, fieldLabels, false);
+                c.fieldLabels = ordered(rule.Compare_With__c, fieldLabels, true);
+                r.rules.add(c);
+                if (rule.Active__c && String.isNotBlank(rule.Compare_With__c)) {
                     fields.addAll(rule.Compare_With__c.split(';'));
                 }
             }
-            // Same order as the Compare With picklist (names first, then identity, address, income...).
-            r.checks = new List<String>();
-            for (String field : fieldLabels.keySet()) {
-                if (fields.remove(field)) {
-                    r.checks.add(fieldLabels.get(field));
-                }
-            }
-            r.checks.addAll(fields);
+            r.checks = ordered(String.join(new List<String>(fields), ';'), fieldLabels, true);
             result.add(r);
         }
+        return result;
+    }
+
+    /** Field API names (or their labels) in the same order as the Compare With picklist. */
+    private static List<String> ordered(String compareWith, Map<String, String> fieldLabels, Boolean asLabels) {
+        Set<String> fields = new Set<String>(String.isBlank(compareWith) ? new List<String>() : compareWith.split(';'));
+        List<String> result = new List<String>();
+        for (String field : fieldLabels.keySet()) {
+            if (fields.remove(field)) {
+                result.add(asLabels ? fieldLabels.get(field) : field);
+            }
+        }
+        result.addAll(fields);
         return result;
     }
 
