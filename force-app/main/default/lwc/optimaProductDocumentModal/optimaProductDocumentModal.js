@@ -8,6 +8,7 @@ const key = () => 'rule-' + nextKey++;
 /** Add or edit one product document and its verification checks, in a single form. */
 export default class OptimaProductDocumentModal extends LightningModal {
     @api productId;
+    @api productName;
     @api compareOptions = [];
 
     form = { name: '', nameEs: '', help: '', helpEs: '', code: '', required: true, active: true };
@@ -48,11 +49,52 @@ export default class OptimaProductDocumentModal extends LightningModal {
     }
 
     get heading() {
-        return this.docId ? 'Edit document' : 'Add document';
+        return this.docId ? this.form.name || 'Edit document' : 'Add a document';
+    }
+
+    get kicker() {
+        return this.docId ? 'Edit document' : 'New document';
+    }
+
+    get subheading() {
+        return this.productName ? 'Applicants of ' + this.productName + ' upload this document' : 'Product document';
+    }
+
+    get footNote() {
+        const n = this.rules.filter((r) => r.active).length;
+        return n === 0 ? 'No checks · reviewed visually' : n + (n === 1 ? ' active check' : ' active checks');
     }
 
     get saveLabel() {
-        return this.saving ? 'Saving…' : 'Save';
+        if (this.saving) return 'Saving…';
+        return this.docId ? 'Save changes' : 'Add document';
+    }
+
+    get requiredChecked() {
+        return this.form.required ? 'true' : 'false';
+    }
+
+    get activeChecked() {
+        return this.form.active ? 'true' : 'false';
+    }
+
+    get requiredHint() {
+        return this.form.required ? 'Applicants must upload it to submit' : 'Applicants may skip it';
+    }
+
+    get activeHint() {
+        return this.form.active ? 'Asked for on new applications' : 'Not asked for on new applications';
+    }
+
+    toggleField(event) {
+        const field = event.currentTarget.dataset.field;
+        this.form = { ...this.form, [field]: !this.form[field] };
+    }
+
+    toggleRuleField(event) {
+        const { key: ruleKey, field } = event.currentTarget.dataset;
+        const rule = this.rules.find((r) => r.key === ruleKey);
+        this.updateRule(ruleKey, { [field]: !rule[field] });
     }
 
     // ---------- document fields ----------
@@ -86,7 +128,13 @@ export default class OptimaProductDocumentModal extends LightningModal {
                 ...r,
                 number: i + 1,
                 cardClass: r.active ? 'rule' : 'rule rule-off',
-                kind: selected.size ? 'Compares with the applicant’s data' : 'Visual check (no data compared)',
+                mustPassChecked: r.mustPass ? 'true' : 'false',
+                activeChecked: r.active ? 'true' : 'false',
+                kind: selected.size
+                    ? 'Compares ' + selected.size + (selected.size === 1 ? ' field' : ' fields') + ' with the applicant’s data'
+                    : 'Visual check · pick fields below to compare data',
+                kindClass: selected.size ? 'kind kind-data' : 'kind kind-visual',
+                kindIcon: selected.size ? 'utility:link' : 'utility:preview',
                 options: (this.compareOptions || []).map((o) => ({
                     ...o,
                     key: r.key + '-' + o.value,

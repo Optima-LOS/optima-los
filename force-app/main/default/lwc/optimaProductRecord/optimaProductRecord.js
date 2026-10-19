@@ -3,7 +3,7 @@ import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getProduct from '@salesforce/apex/OptimaProductRecordController.getProduct';
-import OptimaApplicantEditModal from 'c/optimaApplicantEditModal';
+import OptimaRecordEditModal from 'c/optimaRecordEditModal';
 import OptimaProductDocumentModal from 'c/optimaProductDocumentModal';
 import LightningConfirm from 'lightning/confirm';
 import setDocumentRequired from '@salesforce/apex/OptimaProductDocumentAdmin.setRequired';
@@ -12,12 +12,28 @@ import moveDocument from '@salesforce/apex/OptimaProductDocumentAdmin.move';
 import deleteProductDocument from '@salesforce/apex/OptimaProductDocumentAdmin.deleteDocument';
 import { asset } from 'c/optimaAssets';
 
-const EDIT_FIELDS = [
-    'Name', 'Name_ES__c', 'ProductCode', 'Family', 'IsActive', 'Portal_Product_Type__c',
-    'Display_on_Portal__c', 'Portal_Sort_Order__c', 'Portal_Image_Path__c', 'Min_Age__c',
-    'Min_Amount__c', 'Max_Amount__c', 'Min_Term_Months__c', 'Max_Term_Months__c',
-    'Tagline__c', 'Tagline_ES__c', 'Description', 'Description_ES__c',
-    'Benefits__c', 'Benefits_ES__c', 'Requirements__c', 'Requirements_ES__c'
+const EDIT_SECTIONS = [
+    {
+        title: 'Product',
+        description: 'How the product is named and grouped.',
+        fields: ['Name', 'Name_ES__c', 'ProductCode', 'Family', 'Portal_Product_Type__c', 'IsActive']
+    },
+    {
+        title: 'Limits',
+        description: 'Applicants choose an amount and term within these limits.',
+        fields: ['Min_Amount__c', 'Max_Amount__c', 'Min_Term_Months__c', 'Max_Term_Months__c', 'Min_Age__c']
+    },
+    {
+        title: 'Website',
+        description: 'Whether and where the product appears on the Optima website.',
+        fields: ['Display_on_Portal__c', 'Portal_Sort_Order__c', { name: 'Portal_Image_Path__c', span: 2 }]
+    },
+    {
+        title: 'Website text',
+        description: 'English on the left, Spanish on the right. Benefits and requirements: one per line.',
+        fields: ['Tagline__c', 'Tagline_ES__c', 'Description', 'Description_ES__c',
+            'Benefits__c', 'Benefits_ES__c', 'Requirements__c', 'Requirements_ES__c']
+    }
 ];
 
 const STATUS_ORDER = ['Registered', 'In Progress', 'Submitted', 'Under Review', 'More Information Required',
@@ -247,6 +263,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             size: 'medium',
             label: document ? 'Edit document' : 'Add document',
             productId: this.recordId,
+            productName: this.p.name,
             compareOptions: this.p.compareOptions || [],
             document
         });
@@ -363,13 +380,16 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     }
 
     async openEdit() {
-        const result = await OptimaApplicantEditModal.open({
+        const result = await OptimaRecordEditModal.open({
             size: 'medium',
             label: 'Edit ' + this.p.name,
-            heading: 'Edit ' + this.p.name,
+            kicker: 'Edit product',
+            heading: this.p.name,
+            subheading: this.subtitle,
+            icon: 'utility:product',
             objectApiName: 'Product2',
             recordId: this.recordId,
-            fields: EDIT_FIELDS
+            sections: EDIT_SECTIONS
         });
         if (result === 'saved') {
             this.toast('success', 'Saved', this.p.name + ' was updated.');

@@ -4,13 +4,28 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getApplicant from '@salesforce/apex/OptimaApplicantRecordController.getApplicant';
 import revealIdentity from '@salesforce/apex/OptimaApplicantRecordController.revealIdentity';
-import OptimaApplicantEditModal from 'c/optimaApplicantEditModal';
+import OptimaRecordEditModal from 'c/optimaRecordEditModal';
 
-const EDIT_FIELDS = [
-    'FirstName', 'LastName', 'Role', 'Email', 'Phone', 'BirthDate',
-    'Gender__c', 'Marital_Status__c', 'Nationality__c', 'Preferred_Language__c', 'Address_Line__c',
-    'Municipality__c', 'Department__c', 'Employment_Type__c', 'Employer_Business_Name__c', 'Occupation__c',
-    'Monthly_Income__c', 'Years_In_Business__c'
+const EDIT_SECTIONS = [
+    {
+        title: 'Personal details',
+        description: 'As shown on the applicant’s ID document.',
+        fields: ['FirstName', 'LastName', 'BirthDate', 'Gender__c', 'Marital_Status__c', 'Nationality__c', 'Role', 'Preferred_Language__c']
+    },
+    {
+        title: 'Contact',
+        description: 'Where Optima sends codes, links and updates.',
+        fields: ['Email', 'Phone']
+    },
+    {
+        title: 'Address',
+        fields: [{ name: 'Address_Line__c', span: 2 }, 'Municipality__c', 'Department__c']
+    },
+    {
+        title: 'Employment and income',
+        description: 'Used to assess repayment capacity.',
+        fields: ['Employment_Type__c', 'Occupation__c', { name: 'Employer_Business_Name__c', span: 2 }, 'Monthly_Income__c', 'Years_In_Business__c']
+    }
 ];
 
 const dash = (v) => (v === null || v === undefined || v === '' ? '—' : v);
@@ -169,12 +184,16 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     // ---------- edit ----------
 
     async openEdit() {
-        const result = await OptimaApplicantEditModal.open({
+        const result = await OptimaRecordEditModal.open({
             size: 'medium',
             label: 'Edit ' + this.a.name,
-            heading: 'Edit ' + this.a.name,
+            kicker: 'Edit applicant',
+            heading: this.a.name,
+            subheading: [this.a.applicationName, this.a.productName].filter(Boolean).join(' · '),
+            icon: 'utility:user',
+            objectApiName: 'Applicant',
             recordId: this.recordId,
-            fields: EDIT_FIELDS
+            sections: EDIT_SECTIONS
         });
         if (result === 'saved') {
             await this.handleEditSuccess();

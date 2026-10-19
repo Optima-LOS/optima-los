@@ -1,92 +1,174 @@
 <template>
-    <lightning-modal-header label={heading}></lightning-modal-header>
     <lightning-modal-body>
-        <div class="body">
-            <template lwc:if={errorMessage}>
-                <div class="note" role="alert">
-                    <lightning-icon icon-name="utility:error" size="x-small" class="note-icon"></lightning-icon>
-                    <span>{errorMessage}</span>
+        <div class="shell">
+            <header class="m-head">
+                <span class="m-icon"><lightning-icon icon-name="utility:file" size="small"></lightning-icon></span>
+                <div class="m-titles">
+                    <p class="m-kicker">{kicker}</p>
+                    <h2 class="m-title">{heading}</h2>
+                    <p class="m-sub">{subheading}</p>
                 </div>
-            </template>
+            </header>
 
-            <!-- Document -->
-            <section class="section">
-                <h3 class="section-title">Document</h3>
-                <div class="grid">
-                    <lightning-input label="Name (English)" required value={form.name} data-field="name"
-                        onchange={handleField} max-length="120" placeholder="e.g. Proof of income"></lightning-input>
-                    <lightning-input label="Name (Spanish)" value={form.nameEs} data-field="nameEs"
-                        onchange={handleField} max-length="120" placeholder="e.g. Comprobante de ingresos"></lightning-input>
-                    <lightning-input label="Help text for applicants (English)" value={form.help} data-field="help"
-                        onchange={handleField} max-length="255" placeholder="What to upload, e.g. last 3 payslips"></lightning-input>
-                    <lightning-input label="Help text for applicants (Spanish)" value={form.helpEs} data-field="helpEs"
-                        onchange={handleField} max-length="255"></lightning-input>
-                    <lightning-input label="Code" value={form.code} data-field="code" onchange={handleField}
-                        max-length="80" field-level-help="Internal key, filled from the English name. Must be unique for this product."></lightning-input>
-                    <div class="switches">
-                        <lightning-input type="toggle" label="Required" checked={form.required} data-field="required"
-                            onchange={handleField} message-toggle-active="Required" message-toggle-inactive="Optional"></lightning-input>
-                        <lightning-input type="toggle" label="Active" checked={form.active} data-field="active"
-                            onchange={handleField} message-toggle-active="Asked for" message-toggle-inactive="Not asked"></lightning-input>
+            <div class="m-content">
+                <template lwc:if={errorMessage}>
+                    <div class="m-error" role="alert">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        <span>{errorMessage}</span>
                     </div>
-                </div>
-            </section>
+                </template>
 
-            <!-- Checks -->
-            <section class="section">
-                <div class="section-head">
-                    <div>
-                        <h3 class="section-title">Verification checks</h3>
-                        <p class="hint">What the loan officer confirms when verifying this document. Pick applicant fields to compare, or none for a visual check (e.g. "Clear and not expired").</p>
+                <!-- 1. Document -->
+                <section class="m-section">
+                    <div class="m-section-head">
+                        <div class="m-section-title-row">
+                            <span class="m-step">1</span>
+                            <div>
+                                <h3 class="m-section-title">Document</h3>
+                                <p class="m-section-desc">What applicants see on the website when they upload it.</p>
+                            </div>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-ghost btn-with-icon" onclick={addRule}>
-                        <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
-                        <span>Add check</span>
+                    <div class="m-grid">
+                        <div class="m-field">
+                            <p class="m-label">Name (English)<abbr class="m-req" title="required">*</abbr></p>
+                            <lightning-input label="Name (English)" variant="label-hidden" required value={form.name}
+                                data-field="name" onchange={handleField} max-length="120" placeholder="e.g. Proof of income"></lightning-input>
+                        </div>
+                        <div class="m-field">
+                            <p class="m-label">Name (Spanish)</p>
+                            <lightning-input label="Name (Spanish)" variant="label-hidden" value={form.nameEs}
+                                data-field="nameEs" onchange={handleField} max-length="120" placeholder="e.g. Comprobante de ingresos"></lightning-input>
+                        </div>
+                        <div class="m-field">
+                            <p class="m-label">Help text (English)</p>
+                            <lightning-input label="Help text (English)" variant="label-hidden" value={form.help}
+                                data-field="help" onchange={handleField} max-length="255" placeholder="e.g. Your last 3 payslips"></lightning-input>
+                        </div>
+                        <div class="m-field">
+                            <p class="m-label">Help text (Spanish)</p>
+                            <lightning-input label="Help text (Spanish)" variant="label-hidden" value={form.helpEs}
+                                data-field="helpEs" onchange={handleField} max-length="255" placeholder="e.g. Sus últimas 3 boletas de pago"></lightning-input>
+                        </div>
+                        <div class="m-field">
+                            <p class="m-label">Code</p>
+                            <lightning-input label="Code" variant="label-hidden" value={form.code} data-field="code"
+                                onchange={handleField} max-length="80"></lightning-input>
+                            <p class="m-help">Internal key, filled in from the English name. Unique per product.</p>
+                        </div>
+                        <div class="m-field">
+                            <p class="m-label">Settings</p>
+                            <div class="switch-list">
+                                <button type="button" class="switch-row" role="switch" aria-checked={requiredChecked}
+                                    data-field="required" onclick={toggleField}>
+                                    <span class="switch"><span class="knob"></span></span>
+                                    <span class="switch-text">
+                                        <span class="switch-title">Required</span>
+                                        <span class="m-help">{requiredHint}</span>
+                                    </span>
+                                </button>
+                                <button type="button" class="switch-row" role="switch" aria-checked={activeChecked}
+                                    data-field="active" onclick={toggleField}>
+                                    <span class="switch"><span class="knob"></span></span>
+                                    <span class="switch-text">
+                                        <span class="switch-title">Active</span>
+                                        <span class="m-help">{activeHint}</span>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Checks -->
+                <section class="m-section">
+                    <div class="m-section-head">
+                        <div class="m-section-title-row">
+                            <span class="m-step">2</span>
+                            <div>
+                                <h3 class="m-section-title">Verification checks</h3>
+                                <p class="m-section-desc">What the loan officer confirms when verifying. Pick applicant fields to compare, or none for a visual check like "Clear and not expired".</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={addRule}>
+                            <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
+                            <span>Add check</span>
+                        </button>
+                    </div>
+
+                    <div class="rules-wrap">
+                        <template lwc:if={hasRules}>
+                            <ol class="rules">
+                                <template for:each={ruleViews} for:item="r">
+                                    <li key={r.key} class={r.cardClass}>
+                                        <div class="rule-top">
+                                            <span class="rule-num">{r.number}</span>
+                                            <lightning-input class="rule-name" label="Check name" variant="label-hidden" required
+                                                placeholder="Check name, e.g. Name matches" value={r.name} data-key={r.key}
+                                                data-field="name" onchange={handleRuleField} max-length="80"></lightning-input>
+                                            <button type="button" class="mini-switch" role="switch" aria-checked={r.mustPassChecked}
+                                                data-key={r.key} data-field="mustPass" onclick={toggleRuleField} title="Must pass before the document can be verified">
+                                                <span class="switch"><span class="knob"></span></span>
+                                                <span>Must pass</span>
+                                            </button>
+                                            <button type="button" class="mini-switch" role="switch" aria-checked={r.activeChecked}
+                                                data-key={r.key} data-field="active" onclick={toggleRuleField} title="Turn this check on or off">
+                                                <span class="switch"><span class="knob"></span></span>
+                                                <span>On</span>
+                                            </button>
+                                            <button type="button" class="icon-btn" data-key={r.key} onclick={removeRule}
+                                                title="Remove check" aria-label="Remove check">
+                                                <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                            </button>
+                                        </div>
+                                        <div class="rule-body">
+                                            <div class="kind-row">
+                                                <span class={r.kindClass}>
+                                                    <lightning-icon icon-name={r.kindIcon} size="xx-small"></lightning-icon>
+                                                    <span>{r.kind}</span>
+                                                </span>
+                                            </div>
+                                            <div class="opts" role="group" aria-label="Compare with">
+                                                <template for:each={r.options} for:item="o">
+                                                    <button key={o.key} type="button" class={o.cls} aria-pressed={o.pressed}
+                                                        data-key={r.key} data-value={o.value} onclick={toggleOption}>{o.label}</button>
+                                                </template>
+                                            </div>
+                                            <div class="m-field">
+                                                <p class="m-label small">Reason shown when it fails</p>
+                                                <lightning-input label="Reason shown when it fails" variant="label-hidden" value={r.mismatchReason}
+                                                    data-key={r.key} data-field="mismatchReason" onchange={handleRuleField} max-length="255"
+                                                    placeholder="e.g. Name does not match"></lightning-input>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ol>
+                        </template>
+                        <template lwc:else>
+                            <div class="empty">
+                                <span class="empty-icon"><lightning-icon icon-name="utility:check" size="small"></lightning-icon></span>
+                                <p class="switch-title">No checks yet</p>
+                                <p class="m-help">The officer can still verify or reject the document by looking at it.</p>
+                                <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={addRule}>
+                                    <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
+                                    <span>Add the first check</span>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="m-foot">
+                <p class="m-foot-note">{footNote}</p>
+                <div class="m-actions">
+                    <button type="button" class="btn btn-ghost" onclick={cancel} disabled={saving}>Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick={save} disabled={saving}>
+                        <template lwc:if={saving}><span class="spinner" aria-hidden="true"></span></template>{saveLabel}
                     </button>
                 </div>
-
-                <template lwc:if={hasRules}>
-                    <ol class="rules">
-                        <template for:each={ruleViews} for:item="r">
-                            <li key={r.key} class={r.cardClass}>
-                                <div class="rule-top">
-                                    <span class="rule-num">{r.number}</span>
-                                    <lightning-input class="rule-name" label="Check name" variant="label-hidden" required
-                                        placeholder="Check name, e.g. Name matches" value={r.name} data-key={r.key}
-                                        data-field="name" onchange={handleRuleField} max-length="80"></lightning-input>
-                                    <lightning-input type="toggle" label="Must pass" checked={r.mustPass} data-key={r.key}
-                                        data-field="mustPass" onchange={handleRuleField} message-toggle-active="" message-toggle-inactive=""></lightning-input>
-                                    <lightning-input type="toggle" label="On" checked={r.active} data-key={r.key}
-                                        data-field="active" onchange={handleRuleField} message-toggle-active="" message-toggle-inactive=""></lightning-input>
-                                    <lightning-button-icon icon-name="utility:delete" variant="bare" alternative-text="Remove check"
-                                        title="Remove check" data-key={r.key} onclick={removeRule}></lightning-button-icon>
-                                </div>
-                                <p class="kind">{r.kind}</p>
-                                <div class="opts" role="group" aria-label="Compare with">
-                                    <template for:each={r.options} for:item="o">
-                                        <button key={o.key} type="button" class={o.cls} aria-pressed={o.pressed}
-                                            data-key={r.key} data-value={o.value} onclick={toggleOption}>{o.label}</button>
-                                    </template>
-                                </div>
-                                <lightning-input label="Reason shown when it fails" value={r.mismatchReason} data-key={r.key}
-                                    data-field="mismatchReason" onchange={handleRuleField} max-length="255"
-                                    placeholder="e.g. Name does not match"></lightning-input>
-                            </li>
-                        </template>
-                    </ol>
-                </template>
-                <template lwc:else>
-                    <div class="empty">
-                        <p class="hint">No checks yet. The officer can still verify or reject the document by looking at it.</p>
-                    </div>
-                </template>
-            </section>
+            </footer>
         </div>
     </lightning-modal-body>
-    <lightning-modal-footer>
-        <div class="foot">
-            <button type="button" class="btn btn-ghost" onclick={cancel}>Cancel</button>
-            <button type="button" class="btn btn-primary" onclick={save} disabled={saving}>{saveLabel}</button>
-        </div>
-    </lightning-modal-footer>
 </template>
