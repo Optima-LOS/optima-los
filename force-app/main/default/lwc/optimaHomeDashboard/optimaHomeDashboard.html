@@ -1,0 +1,141 @@
+<template>
+    <div class="dash">
+        <template lwc:if={loading}>
+            <div class="surface loading"><lightning-spinner alternative-text="Loading dashboard" size="small"></lightning-spinner></div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="surface note">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={s}>
+            <!-- Greeting -->
+            <section class="hero">
+                <div class="hero-text">
+                    <p class="hero-date">{today}</p>
+                    <h1 class="hero-title">{greeting}</h1>
+                    <p class="hero-sub">{headline}</p>
+                </div>
+                <div class="hero-actions">
+                    <button type="button" class="btn btn-light btn-with-icon" onclick={openList}>
+                        <lightning-icon icon-name="utility:description" size="xx-small" class="icon-navy"></lightning-icon>
+                        <span>Applications</span>
+                    </button>
+                    <button type="button" class="btn btn-light btn-with-icon" onclick={openLeads}>
+                        <lightning-icon icon-name="utility:lead" size="xx-small" class="icon-navy"></lightning-icon>
+                        <span>Leads</span>
+                    </button>
+                    <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text="Refresh"
+                        title="Refresh" onclick={load} class="refresh"></lightning-button-icon>
+                </div>
+            </section>
+
+            <!-- Tiles -->
+            <section class="tiles">
+                <template for:each={tiles} for:item="t">
+                    <div key={t.key} class={t.cls}>
+                        <div class="tile-top">
+                            <span class="tile-label">{t.label}</span>
+                            <span class="tile-icon"><lightning-icon icon-name={t.icon} size="x-small"></lightning-icon></span>
+                        </div>
+                        <p class="tile-value">{t.value}</p>
+                        <p class="tile-note">{t.note}</p>
+                    </div>
+                </template>
+            </section>
+
+            <!-- Pipeline -->
+            <section class="surface panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">
+                        <lightning-icon icon-name="utility:trail" size="x-small" class="title-icon"></lightning-icon>
+                        <span>Pipeline</span>
+                    </h2>
+                    <span class="panel-meta">{stageTotal} applications</span>
+                </div>
+                <template lwc:if={hasPipeline}>
+                    <div class="pipe-bar" role="img" aria-label="Applications by stage">
+                        <template for:each={pipeline} for:item="p">
+                            <template lwc:if={p.hasCount}>
+                                <span key={p.key} class={p.segClass} style={p.segStyle} title={p.title}></span>
+                            </template>
+                        </template>
+                    </div>
+                    <ul class="pipe-legend">
+                        <template for:each={pipeline} for:item="p">
+                            <li key={p.key}>
+                                <span class={p.dotClass}></span>
+                                <span class="pipe-stage">{p.stage}</span>
+                                <span class="pipe-count">{p.count}</span>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else><p class="hint">No applications yet.</p></template>
+            </section>
+
+            <!-- Lists -->
+            <section class="columns">
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:warning" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Needs attention</span>
+                        </h2>
+                        <span class="panel-meta">Oldest first</span>
+                    </div>
+                    <template lwc:if={hasAttention}>
+                        <ul class="rows">
+                            <template for:each={attentionRows} for:item="a">
+                                <li key={a.id}>
+                                    <button type="button" class="row" data-id={a.id} onclick={openRecord}>
+                                        <span class="avatar">{a.initials}</span>
+                                        <span class="row-main">
+                                            <span class="row-title">{a.applicantName} <span class="muted">· {a.name}</span></span>
+                                            <span class="hint">{a.detail}</span>
+                                        </span>
+                                        <span class="row-side">
+                                            <span class={a.chipClass}>{a.status}</span>
+                                            <span class={a.waitClass}>{a.wait} · {a.owner}</span>
+                                        </span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else>
+                        <div class="empty">
+                            <lightning-icon icon-name="utility:success" size="small" class="ok-icon"></lightning-icon>
+                            <p class="hint">Nothing waiting for review. Nice work.</p>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="surface panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:new" size="x-small" class="title-icon"></lightning-icon>
+                            <span>Latest submissions</span>
+                        </h2>
+                    </div>
+                    <template lwc:if={hasLatest}>
+                        <ul class="rows">
+                            <template for:each={latestRows} for:item="a">
+                                <li key={a.id}>
+                                    <button type="button" class="row" data-id={a.id} onclick={openRecord}>
+                                        <span class="avatar avatar-soft">{a.initials}</span>
+                                        <span class="row-main">
+                                            <span class="row-title">{a.applicantName} <span class="muted">· {a.name}</span></span>
+                                            <span class="hint">{a.detail}</span>
+                                        </span>
+                                        <span class={a.chipClass}>{a.status}</span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template lwc:else><p class="hint">No submissions yet.</p></template>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>
