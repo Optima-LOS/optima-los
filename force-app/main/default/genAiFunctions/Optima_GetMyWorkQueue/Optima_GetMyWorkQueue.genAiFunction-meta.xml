@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Returns the signed-in user's own loan work: applications they own with document progress and the next step, applicants waiting to send information, overdue items, applications waiting in the Loan Review and Manager Approval queues, and tasks due this week.</description>
+    <invocationTarget>GetMyWorkQueueAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <masterLabel>Get My Loan Work Queue</masterLabel>
+</GenAiFunction>

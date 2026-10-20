@@ -24,7 +24,13 @@
         <masterLabel>utterance4</masterLabel>
         <utterance>Which applications are awaiting manager approval?</utterance>
     </aiPluginUtterances>
-    <description>Answers questions from loan reviewers about Optima loan applications: search, application details, status, applications pending review, missing documents and next review steps.</description>
+    <aiPluginUtterances>
+        <developerName>utterance5</developerName>
+        <language>en_US</language>
+        <masterLabel>utterance5</masterLabel>
+        <utterance>What's waiting for me today?</utterance>
+    </aiPluginUtterances>
+    <description>Answers questions from loan reviewers about Optima loan applications: their own work queue, search, application details, status, applications pending review, missing documents and next review steps.</description>
     <developerName>Optima_Loan_Application_Lookup</developerName>
     <genAiFunctions>
         <functionName>Optima_SearchLoanApplications</functionName>
@@ -41,6 +47,15 @@
     <genAiFunctions>
         <functionName>Optima_GetReviewNextSteps</functionName>
     </genAiFunctions>
+    <genAiFunctions>
+        <functionName>Optima_GetMyWorkQueue</functionName>
+    </genAiFunctions>
+    <genAiPluginInstructions>
+        <description>Use Get My Loan Work Queue when the user asks about their own work: what is waiting for them, their queue or pipeline, what is overdue, documents to verify, applicants waiting, or their tasks. Present it as a short list and keep the application numbers.</description>
+        <developerName>instruction8</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction8</masterLabel>
+    </genAiPluginInstructions>
     <genAiPluginInstructions>
         <description>Only present loan information returned by these actions. Never invent, assume or estimate application data.</description>
         <developerName>instruction1</developerName>
