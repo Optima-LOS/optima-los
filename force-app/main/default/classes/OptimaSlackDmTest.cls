@@ -95,4 +95,23 @@ private class OptimaSlackDmTest {
             return res;
         }
     }
+
+    @IsTest
+    static void websiteMessagesAreRelayedToAnInternalUser() {
+        SlackNotificationService.Notification n = new SlackNotificationService.Notification('LOAN_REVIEW',
+            SlackNotificationService.Status.INFO, 'Applicant sent the requested information: AF-1')
+            .toUser('ana@example.com').addField('Product', 'Seasonal Loan').addButton('Open application', 'https://x/y', 'primary');
+        SlackNotificationService.forceRelay = true;
+        Test.startTest();
+        SlackNotificationService.notify(new List<SlackNotificationService.Notification>{ n });
+        Test.stopTest();
+        Assert.areEqual(1, SlackNotificationService.lastRelayed.size(), 'Published as an event');
+
+        List<SlackNotificationService.Notification> back = SlackNotificationService.fromWire(
+            SlackNotificationService.toWire(new List<SlackNotificationService.Notification>{ n }));
+        Assert.areEqual(n.title, back[0].title);
+        Assert.areEqual('ana@example.com', back[0].recipientEmail);
+        Assert.areEqual('Seasonal Loan', back[0].fields[0].value);
+        Assert.areEqual('primary', back[0].buttons[0].style);
+    }
 }

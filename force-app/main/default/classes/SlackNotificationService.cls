@@ -167,10 +167,68 @@ public with sharing class SlackNotificationService {
                 }
             }
         }
-        if (toSend.isEmpty() || (Test.isRunningTest() && !sendInTests)) {
+        if (toSend.isEmpty()) {
+            return;
+        }
+        // The website's guest user can't use the Slack credential: hand the messages to an internal user.
+        if (UserInfo.getUserType() == 'Guest' || forceRelay) {
+            lastRelayed = toSend;
+            EventBus.publish(new Optima_Slack_Message__e(Payload__c = toWire(toSend)));
+            return;
+        }
+        if (Test.isRunningTest() && !sendInTests) {
             return;
         }
         System.enqueueJob(new SlackMessageJob(toSend));
+    }
+
+    @TestVisible private static Boolean forceRelay = false;
+    @TestVisible private static List<Notification> lastRelayed;
+
+    /** Notifications as plain JSON, so they can travel in a platform event. */
+    public static String toWire(List<Notification> notifications) {
+        List<Object> out = new List<Object>();
+        for (Notification n : notifications) {
+            List<Object> fields = new List<Object>();
+            for (Field f : n.fields) {
+                fields.add(new Map<String, Object>{ 'label' => f.label, 'value' => f.value });
+            }
+            List<Object> buttons = new List<Object>();
+            for (Button b : n.buttons) {
+                buttons.add(new Map<String, Object>{ 'label' => b.label, 'url' => b.url, 'style' => b.style });
+            }
+            out.add(new Map<String, Object>{
+                'channelKey' => n.channelKey, 'status' => n.status.name(), 'title' => n.title, 'message' => n.message,
+                'recipientEmail' => n.recipientEmail, 'fields' => fields, 'buttons' => buttons
+            });
+        }
+        return JSON.serialize(out);
+    }
+
+    /** Rebuilds notifications from toWire() through the normal builder (same validation). */
+    public static List<Notification> fromWire(String payload) {
+        List<Notification> result = new List<Notification>();
+        if (String.isBlank(payload)) {
+            return result;
+        }
+        for (Object o : (List<Object>) JSON.deserializeUntyped(payload)) {
+            Map<String, Object> m = (Map<String, Object>) o;
+            Notification n = new Notification((String) m.get('channelKey'), parseStatus((String) m.get('status')), (String) m.get('title'))
+                .withMessage((String) m.get('message'));
+            if (m.get('recipientEmail') != null) {
+                n.toUser((String) m.get('recipientEmail'));
+            }
+            for (Object fo : (List<Object>) m.get('fields')) {
+                Map<String, Object> f = (Map<String, Object>) fo;
+                n.addField((String) f.get('label'), f.get('value'));
+            }
+            for (Object bo : (List<Object>) m.get('buttons')) {
+                Map<String, Object> b = (Map<String, Object>) bo;
+                n.addButton((String) b.get('label'), (String) b.get('url'), (String) b.get('style'));
+            }
+            result.add(n);
+        }
+        return result;
     }
 
     public static void notify(Notification notification) {
