@@ -235,6 +235,16 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
         });
     }
 
+    /** Opens Salesforce's standard Convert Lead screen (account, contact, optional opportunity). */
+    convertLead() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: {
+                url: '/lightning/cmp/runtime_sales_lead__convertDesktopConsole?leadConvert__leadId=' + this.recordId
+            }
+        });
+    }
+
     async openEdit() {
         const result = await OptimaRecordEditModal.open({
             size: 'medium',

@@ -27,6 +27,11 @@
                         <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
                             alternative-text="Refresh" title="Refresh" onclick={load}></lightning-button-icon>
                         <template lwc:if={l.canEdit}>
+                            <button type="button" class="btn btn-ghost btn-with-icon" onclick={convertLead}
+                                title="Convert this lead to an account and contact">
+                                <lightning-icon icon-name="utility:change_record_type" size="xx-small" class="icon-navy"></lightning-icon>
+                                <span>Convert</span>
+                            </button>
                             <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
                                 <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
                                 <span>Edit</span>

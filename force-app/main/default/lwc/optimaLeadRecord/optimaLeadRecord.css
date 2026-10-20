@@ -129,6 +129,9 @@
     gap: 6px;
 }
 .icon-on-dark { --slds-c-icon-color-foreground-default: var(--o-white); }
+.btn-ghost { background: var(--o-white); color: var(--o-navy); border-color: var(--o-line); }
+.btn-ghost:hover { border-color: var(--o-navy-3); }
+.icon-navy { --slds-c-icon-color-foreground-default: var(--o-navy); }
 
 /* ---------- notes ---------- */
 .note {
