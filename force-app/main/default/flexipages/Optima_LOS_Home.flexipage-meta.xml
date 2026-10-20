@@ -3,16 +3,8 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>flexcardName</name>
-                    <value>DigitalLendingLoanCalculator</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>recordId</name>
-                    <value>{recordId}</value>
-                </componentInstanceProperties>
-                <componentName>runtime_omnistudio:flexcard</componentName>
-                <identifier>runtime_omnistudio_flexcard</identifier>
+                <componentName>optimaLoanCalculator</componentName>
+                <identifier>c_optimaLoanCalculator</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
