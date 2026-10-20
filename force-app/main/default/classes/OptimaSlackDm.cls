@@ -34,12 +34,14 @@ public without sharing class OptimaSlackDm {
                 }
                 Boolean ownerIsUser = form.OwnerId != null && form.OwnerId.getSObjectType() == User.SObjectType;
 
+                Boolean resubmitted = before.Status__c == 'More Information Required' && form.Status__c == 'Submitted';
                 // Someone else assigned it to this person (Omni-Channel accepts are made by the person themselves).
-                if (ownerIsUser && form.OwnerId != before.OwnerId && form.OwnerId != me && IN_REVIEW.contains(form.Status__c)) {
+                if (ownerIsUser && form.OwnerId != before.OwnerId && form.OwnerId != me && IN_REVIEW.contains(form.Status__c)
+                        && !resubmitted) {
                     pending.add(new Pending(form.Id, form.OwnerId, 'assigned'));
                 }
                 // Applicant sent the requested information back.
-                if (ownerIsUser && before.Status__c == 'More Information Required' && form.Status__c == 'Submitted') {
+                if (ownerIsUser && resubmitted) {
                     pending.add(new Pending(form.Id, form.OwnerId, 'resubmitted'));
                 }
                 // Manager decided on an application this officer sent for approval.
