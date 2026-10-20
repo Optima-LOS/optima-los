@@ -198,7 +198,7 @@ private class ApplicationFormSlackNotifierTest {
             Status__c = 'Pending Manager Approval');
         SlackNotificationService.Notification n = ApplicationFormSlackNotifier.addButtons(
             new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'Ready'), app);
-        Assert.areEqual(4, n.buttons.size(), 'Open, Approve, Reject, Request info');
+        Assert.areEqual(3, n.buttons.size(), 'Open, Approve, Reject');
         Assert.areEqual('Approve', n.buttons[1].label);
         Assert.areEqual('primary', n.buttons[1].style);
         Assert.areEqual('danger', n.buttons[2].style);
@@ -207,8 +207,8 @@ private class ApplicationFormSlackNotifierTest {
         app.Status__c = 'Submitted';
         SlackNotificationService.Notification submitted = ApplicationFormSlackNotifier.addButtons(
             new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'New'), app);
-        Assert.areEqual(2, submitted.buttons.size(), 'Open + Request info');
-        Assert.isTrue(submitted.buttons[1].url.endsWith('c__action=requestInfo'));
+        Assert.areEqual(1, submitted.buttons.size(), 'Open only');
+        Assert.isFalse(JSON.serialize(n.buttons).contains('requestInfo'), 'No Request info button');
 
         Map<String, Object> payload = SlackNotificationService.buildPayload(n, 'C123');
         String json = JSON.serialize(payload);

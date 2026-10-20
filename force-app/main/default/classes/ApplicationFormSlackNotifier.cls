@@ -139,15 +139,9 @@ public without sharing class ApplicationFormSlackNotifier {
     @TestVisible
     private static SlackNotificationService.Notification addButtons(SlackNotificationService.Notification n, ApplicationForm app) {
         n.addButton('Open application', actionUrl(app.Id, null), app.Status__c == 'Submitted' ? 'primary' : null);
-        switch on app.Status__c {
-            when 'Submitted' {
-                n.addButton('Request info', actionUrl(app.Id, 'requestInfo'), null);
-            }
-            when 'Pending Manager Approval' {
-                n.addButton('Approve', actionUrl(app.Id, 'approve'), 'primary');
-                n.addButton('Reject', actionUrl(app.Id, 'reject'), 'danger');
-                n.addButton('Request info', actionUrl(app.Id, 'requestInfo'), null);
-            }
+        if (app.Status__c == 'Pending Manager Approval') {
+            n.addButton('Approve', actionUrl(app.Id, 'approve'), 'primary');
+            n.addButton('Reject', actionUrl(app.Id, 'reject'), 'danger');
         }
         return n;
     }
