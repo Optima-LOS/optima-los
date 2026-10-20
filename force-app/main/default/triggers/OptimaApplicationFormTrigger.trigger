@@ -5,5 +5,6 @@ trigger OptimaApplicationFormTrigger on ApplicationForm (before insert, before u
         return;
     }
     OptimaApplicationFormSync.afterSave(Trigger.new, Trigger.oldMap);
+    OptimaOmniRouter.requestRouting(Trigger.new, Trigger.oldMap);
     ApplicationFormSlackNotifier.handle(Trigger.new, Trigger.oldMap);
 }
