@@ -11,11 +11,14 @@ public without sharing class OptimaPortalService {
     public static final Set<String> SUBMITTED_STATUSES = new Set<String>{
         'Submitted',
         'Under Review',
+        'Pending Manager Approval',
         'Approved',
         'Rejected'
     };
 
-    private static final Set<String> RESUMABLE_STATUSES = new Set<String>{ STATUS_REGISTERED, STATUS_IN_PROGRESS };
+    public static final String STATUS_MORE_INFO = 'More Information Required';
+    // Applicants can come back to their application while it is open, or when Optima asked for more information.
+    private static final Set<String> RESUMABLE_STATUSES = new Set<String>{ STATUS_REGISTERED, STATUS_IN_PROGRESS, STATUS_MORE_INFO };
     // Document Checklist Item statuses: New (not uploaded), Pending (uploaded, awaiting review), Accepted, Rejected.
     private static final String ITEM_NEW = 'New';
     private static final String ITEM_PENDING = 'Pending';
@@ -1143,7 +1146,8 @@ public without sharing class OptimaPortalService {
                 Status__c,
                 Current_Step__c,
                 Preferred_Language__c,
-                Submitted_Date__c
+                Submitted_Date__c,
+                Information_Requested__c
             FROM ApplicationForm
             WHERE Id = :formId
             LIMIT 1
@@ -1186,7 +1190,7 @@ public without sharing class OptimaPortalService {
 
     private static List<DocumentChecklistItem> loadDocuments(Id formId) {
         return [
-            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c
+            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c, Comments
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :formId
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
@@ -1218,6 +1222,8 @@ public without sharing class OptimaPortalService {
             dto.documents.add(toDocumentDto(doc, templates.get(doc.Document_Code__c)));
         }
         dto.submittedDate = toIso(form.Submitted_Date__c);
+        // What the reviewer asked for, shown on the website while the applicant updates the application.
+        dto.informationRequested = form.Status__c == STATUS_MORE_INFO ? form.Information_Requested__c : null;
         return dto;
     }
 
@@ -1298,6 +1304,8 @@ public without sharing class OptimaPortalService {
         dto.fileName = doc.File_Name__c;
         dto.uploadedDate = toIso(doc.Uploaded_Date__c);
         dto.sortOrder = toInteger(doc.Sort_Order__c);
+        // The reviewer's reason, so the applicant knows what to fix.
+        dto.reviewNote = doc.Status == 'Rejected' ? doc.Comments : null;
         return dto;
     }
 

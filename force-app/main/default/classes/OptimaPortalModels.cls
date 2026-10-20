@@ -166,6 +166,9 @@ public class OptimaPortalModels {
         public String uploadedDate;
         @AuraEnabled
         public Integer sortOrder;
+        /** Why the reviewer rejected this document (only for rejected documents). */
+        @AuraEnabled
+        public String reviewNote;
     }
 
     public class ApplicationDTO {
@@ -195,5 +198,8 @@ public class OptimaPortalModels {
         public List<DocumentDTO> documents;
         @AuraEnabled
         public String submittedDate;
+        /** What Optima asked for (only while the status is More Information Required). */
+        @AuraEnabled
+        public String informationRequested;
     }
 }

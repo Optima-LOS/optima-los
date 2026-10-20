@@ -13,6 +13,8 @@ const STATUS_KEYS = {
     'In Progress': 'statusInProgress',
     Submitted: 'statusSubmitted',
     'Under Review': 'statusUnderReview',
+    'More Information Required': 'statusMoreInfo',
+    'Pending Manager Approval': 'statusUnderReview',
     Approved: 'statusApproved',
     Rejected: 'statusRejected'
 };
@@ -168,6 +170,21 @@ export default class OptimaApplicationForm extends LightningElement {
 
     get submittedDate() {
         return this.app ? formatDate(this.app.submittedDate, this.lang) : '';
+    }
+
+    get needsMoreInfo() {
+        return this.app && this.app.status === 'More Information Required';
+    }
+
+    get rejectedDocNames() {
+        const es = this.lang === 'es';
+        return (this.app?.documents || [])
+            .filter((d) => d.status === 'Rejected')
+            .map((d) => ((es ? d.nameEs : d.nameEn) || d.nameEn) + (d.reviewNote ? ': ' + d.reviewNote : ''));
+    }
+
+    get hasRejectedDocs() {
+        return this.rejectedDocNames.length > 0;
     }
 
     get submittedText() {

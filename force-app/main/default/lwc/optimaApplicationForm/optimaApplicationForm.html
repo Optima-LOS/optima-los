@@ -44,6 +44,29 @@
                     <span class="o-chip o-chip-navy">{statusLabel}</span>
                 </header>
 
+                <template lwc:if={needsMoreInfo}>
+                    <div class="info-request o-fade-up" role="status">
+                        <div class="info-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg>
+                        </div>
+                        <div class="info-body">
+                            <h2 class="info-title">{L.moreInfoTitle}</h2>
+                            <p class="info-text">{L.moreInfoText}</p>
+                            <template lwc:if={app.informationRequested}>
+                                <p class="info-items">{app.informationRequested}</p>
+                            </template>
+                            <template lwc:if={hasRejectedDocs}>
+                                <p class="info-label">{L.moreInfoDocs}</p>
+                                <ul class="info-list">
+                                    <template for:each={rejectedDocNames} for:item="d">
+                                        <li key={d}>{d}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
                 <ol class="stepper">
                     <template for:each={steps} for:item="step">
                         <li key={step.key} class={step.cssClass}>

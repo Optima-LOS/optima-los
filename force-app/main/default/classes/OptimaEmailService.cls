@@ -36,6 +36,29 @@ public without sharing class OptimaEmailService {
         );
     }
 
+    /** Tells the applicant what Optima needs and gives them a fresh link to update the application. */
+    public static Boolean sendMoreInformationRequest(
+        String toAddress,
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String requestedItems,
+        List<String> documentLines,
+        String linkUrl,
+        String language
+    ) {
+        Boolean spanish = isSpanish(language);
+        String subject = spanish
+            ? 'Necesitamos información adicional para tu solicitud ' + applicationNumber + ' | Optima'
+            : 'We need more information for your application ' + applicationNumber + ' | Optima';
+        return send(
+            toAddress,
+            subject,
+            buildMoreInfoHtml(firstName, applicationNumber, productName, requestedItems, documentLines, linkUrl, spanish),
+            buildMoreInfoText(firstName, applicationNumber, productName, requestedItems, documentLines, linkUrl, spanish)
+        );
+    }
+
     public static Boolean sendSubmissionConfirmation(
         String toAddress,
         String firstName,
@@ -302,6 +325,86 @@ public without sharing class OptimaEmailService {
             ? 'Tu enlace para continuar la solicitud ' + applicationNumber
             : 'Your link to continue application ' + applicationNumber;
         return layout(preheader, content, spanish);
+    }
+
+    @TestVisible
+    private static String buildMoreInfoHtml(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String requestedItems,
+        List<String> documentLines,
+        String linkUrl,
+        Boolean spanish
+    ) {
+        String items = '';
+        if (String.isNotBlank(requestedItems)) {
+            items += '<p style="margin:0 0 8px;font-family:' + FONT + ';font-size:14px;line-height:22px;color:' + TEXT_COLOR + ';white-space:pre-line;">' +
+                esc(requestedItems) + '</p>';
+        }
+        if (documentLines != null && !documentLines.isEmpty()) {
+            items += '<p style="margin:8px 0 4px;font-family:' + FONT + ';font-size:13px;font-weight:bold;color:' + NAVY + ';">' +
+                (spanish ? 'Documentos para cargar de nuevo:' : 'Documents to upload again:') + '</p><ul style="margin:0;padding-left:20px;">';
+            for (String line : documentLines) {
+                items += '<li style="font-family:' + FONT + ';font-size:14px;line-height:22px;color:' + TEXT_COLOR + ';">' + esc(line) + '</li>';
+            }
+            items += '</ul>';
+        }
+        String content =
+            heading(greeting(firstName, spanish)) +
+            paragraph(
+                spanish
+                    ? 'Revisamos tu solicitud y necesitamos algo más de información para continuar:'
+                    : 'We reviewed your application and need a little more information to continue:'
+            ) +
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;background-color:' + PAGE_BACKGROUND + ';border-left:4px solid ' + GREEN + ';">' +
+            '<tr><td style="padding:14px 18px;">' + items + '</td></tr></table>' +
+            detailsBox(applicationNumber, productName, spanish) +
+            paragraph(
+                spanish
+                    ? 'Usa el botón para abrir tu solicitud, cargar lo que falta y enviarla de nuevo. Tus demás datos y documentos siguen guardados.'
+                    : 'Use the button to open your application, upload what is missing and send it again. Your other details and documents are kept.'
+            ) +
+            button(spanish ? 'Actualizar mi solicitud' : 'Update my application', linkUrl) +
+            paragraph(expiryNote(spanish)) +
+            '<p style="margin:0;font-family:' + FONT + ';font-size:13px;line-height:20px;color:' + MUTED_COLOR + ';">' +
+            (spanish
+                ? 'No compartas este enlace: da acceso a tu solicitud.'
+                : 'Do not share this link: it gives access to your application.') +
+            '</p>';
+        String preheader = spanish
+            ? 'Necesitamos información adicional para tu solicitud ' + applicationNumber
+            : 'We need more information for application ' + applicationNumber;
+        return layout(preheader, content, spanish);
+    }
+
+    private static String buildMoreInfoText(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        String requestedItems,
+        List<String> documentLines,
+        String linkUrl,
+        Boolean spanish
+    ) {
+        String text = greeting(firstName, spanish) + '\n\n' +
+            (spanish
+                ? 'Revisamos tu solicitud y necesitamos algo más de información para continuar:'
+                : 'We reviewed your application and need a little more information to continue:') + '\n';
+        if (String.isNotBlank(requestedItems)) {
+            text += requestedItems + '\n';
+        }
+        if (documentLines != null && !documentLines.isEmpty()) {
+            text += (spanish ? 'Documentos para cargar de nuevo:' : 'Documents to upload again:') + '\n';
+            for (String line : documentLines) {
+                text += '- ' + line + '\n';
+            }
+        }
+        return text + '\n' +
+            (spanish ? 'Actualiza tu solicitud aquí:' : 'Update your application here:') + '\n' + linkUrl + '\n\n' +
+            detailsText(applicationNumber, productName, spanish) + '\n\n' +
+            expiryNote(spanish) + '\n\n' +
+            footerText(spanish);
     }
 
     @TestVisible

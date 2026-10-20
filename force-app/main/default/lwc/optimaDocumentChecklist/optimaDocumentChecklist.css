@@ -232,3 +232,10 @@
         justify-content: space-between;
     }
 }
+.doc-reason {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b3261e;
+}

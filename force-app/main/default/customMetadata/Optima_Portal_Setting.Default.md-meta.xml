@@ -48,7 +48,7 @@
     </values>
     <values>
         <field>Site_Base_URL__c</field>
-        <value xsi:nil="true"/>
+        <value xsi:type="xsd:string">https://ksquaresolutions.my.site.com/OptimaPoC</value>
     </values>
     <values>
         <field>Support_Email__c</field>
