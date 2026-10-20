@@ -434,18 +434,21 @@ public without sharing class OptimaPortalService {
         }
 
         // A checklist item holds one file: clear links left by an earlier file (e.g. after Remove).
-        // If one can't be cleared, the new file goes on the application; the item still points to it.
-        Id publishTo = releaseChecklistFile(doc.Id) ? doc.Id : form.Id;
+        Boolean itemFree = releaseChecklistFile(doc.Id);
 
         String title = safeName.substringBeforeLast('.');
         ContentVersion version = new ContentVersion(
             Title = (String.isBlank(title) ? 'document' : title).left(255),
             PathOnClient = safeName,
-            VersionData = body,
-            FirstPublishLocationId = publishTo
+            VersionData = body
         );
         insert version;
         Id contentDocumentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
+        // Attach as a Viewer link: on the checklist item when it is free, otherwise on the application
+        // (the item still points to the file through Content_Document_Id__c).
+        if (!(itemFree && attachFile(contentDocumentId, doc.Id))) {
+            attachFile(contentDocumentId, form.Id);
+        }
 
         doc.Status = ITEM_PENDING;
         doc.File_Name__c = safeName;
@@ -983,6 +986,19 @@ public without sharing class OptimaPortalService {
     }
 
     // ------------------------------------------------------------------ private: uploads
+
+    private static Boolean attachFile(Id contentDocumentId, Id recordId) {
+        Database.SaveResult r = Database.insert(new ContentDocumentLink(
+            ContentDocumentId = contentDocumentId,
+            LinkedEntityId = recordId,
+            ShareType = 'V',
+            Visibility = 'AllUsers'
+        ), false);
+        if (!r.isSuccess()) {
+            System.debug(LoggingLevel.WARN, 'File not attached to ' + recordId + ': ' + r.getErrors()[0].getMessage());
+        }
+        return r.isSuccess();
+    }
 
     /** Removes file links from a checklist item; true when none is left. */
     @TestVisible
