@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesIncludeBosses>false</doesIncludeBosses>
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>Manager Approval</name>
+    <queueMembers>
+        <users>
+            <user>jayapratap.kothapalli@optima.poc</user>
+            <user>khateeja.k@optima.poc</user>
+        </users>
+    </queueMembers>
+    <queueRoutingConfig>Optima_Loan_Routing</queueRoutingConfig>
+    <queueSobject>
+        <sobjectType>ApplicationForm</sobjectType>
+    </queueSobject>
+</Queue>

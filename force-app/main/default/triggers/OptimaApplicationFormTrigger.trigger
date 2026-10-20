@@ -1,6 +1,7 @@
 trigger OptimaApplicationFormTrigger on ApplicationForm (before insert, before update, after insert, after update) {
     if (Trigger.isBefore) {
         OptimaApplicationFormSync.beforeSave(Trigger.new);
+        OptimaRouting.route(Trigger.new, Trigger.oldMap);
         return;
     }
     OptimaApplicationFormSync.afterSave(Trigger.new, Trigger.oldMap);

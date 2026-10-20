@@ -69,4 +69,5 @@
     <tabs>standard-Dashboard</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>
+    <utilityBar>Optima_LOS_UtilityBar</utilityBar>
 </CustomApplication>
