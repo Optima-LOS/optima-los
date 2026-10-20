@@ -52,7 +52,11 @@ public without sharing class OptimaOmniRouter implements Schedulable {
             }
         }
         if (!events.isEmpty()) {
-            EventBus.publish(events);
+            for (Database.SaveResult r : EventBus.publish(events)) {
+                if (!r.isSuccess()) {
+                    System.debug(LoggingLevel.ERROR, 'Route request not published: ' + r.getErrors());
+                }
+            }
         }
     }
 

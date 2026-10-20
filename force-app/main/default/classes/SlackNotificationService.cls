@@ -173,7 +173,10 @@ public with sharing class SlackNotificationService {
         // The website's guest user can't use the Slack credential: hand the messages to an internal user.
         if (UserInfo.getUserType() == 'Guest' || forceRelay) {
             lastRelayed = toSend;
-            EventBus.publish(new Optima_Slack_Message__e(Payload__c = toWire(toSend)));
+            Database.SaveResult r = EventBus.publish(new Optima_Slack_Message__e(Payload__c = toWire(toSend)));
+            if (!r.isSuccess()) {
+                System.debug(LoggingLevel.ERROR, 'Slack relay event not published: ' + r.getErrors());
+            }
             return;
         }
         if (Test.isRunningTest() && !sendInTests) {
