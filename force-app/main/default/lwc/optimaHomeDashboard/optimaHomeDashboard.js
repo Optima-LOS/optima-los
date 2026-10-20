@@ -1,6 +1,10 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSummary from '@salesforce/apex/OptimaHomeController.getSummary';
+import searchApplications from '@salesforce/apex/OptimaHomeController.searchApplications';
+import assignToMe from '@salesforce/apex/OptimaHomeController.assignToMe';
+import completeTask from '@salesforce/apex/OptimaHomeController.completeTask';
 
 const STAGE_TONE = {
     Registered: 'grey',
@@ -22,27 +26,50 @@ const STATUS_CHIP = {
     Rejected: 'red'
 };
 
+const TABS = [
+    { key: 'mine', label: 'My queue', empty: 'Your queue is clear. Pick something up from Team.' },
+    { key: 'team', label: 'Team', empty: 'No other applications in review.' },
+    { key: 'waitingOnApplicant', label: 'Waiting on applicant', empty: 'Nobody owes us information right now.' }
+];
+
 const money = (value) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
 
 const compactMoney = (value) =>
     new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value || 0);
 
-function waitingText(hours) {
-    if (hours == null) return 'Not submitted';
-    if (hours < 1) return 'Just now';
-    if (hours < 24) return Math.round(hours) + 'h waiting';
+const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+
+function age(hours) {
+    if (hours == null) return '—';
+    if (hours < 1) return 'now';
+    if (hours < 24) return Math.round(hours) + 'h';
     const days = Math.floor(hours / 24);
-    return days + (days === 1 ? ' day' : ' days') + ' waiting';
+    return days + 'd';
+}
+
+function initials(name) {
+    return (name || '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 }
 
 export default class OptimaHomeDashboard extends NavigationMixin(LightningElement) {
     s;
     loading = true;
     errorMessage;
+    tab = 'mine';
+    busyId;
+
+    searchTerm = '';
+    searchResults;
+    searching = false;
+    searchTimer;
 
     connectedCallback() {
         this.load();
+    }
+
+    disconnectedCallback() {
+        clearTimeout(this.searchTimer);
     }
 
     load = async () => {
@@ -66,19 +93,66 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
     }
 
     get today() {
-        return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+        return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
     }
 
     get headline() {
         const s = this.s;
-        if (!s) return '';
-        if (s.waiting > 0) {
-            return s.waiting + (s.waiting === 1 ? ' application has' : ' applications have') + ' been waiting over ' + s.waitingHours + ' hours.';
+        const parts = [];
+        if (s.myQueue) parts.push(s.myQueue + (s.myQueue === 1 ? ' application' : ' applications') + ' in your queue');
+        if (s.docsToVerify) parts.push(s.docsToVerify + (s.docsToVerify === 1 ? ' document' : ' documents') + ' to verify');
+        if (s.myOverdue) parts.push(s.myOverdue + ' overdue');
+        if (!parts.length) return 'Your queue is clear.';
+        return parts.join(' · ') + '.';
+    }
+
+    // ---------- search ----------
+
+    handleSearch(event) {
+        this.searchTerm = event.target.value;
+        clearTimeout(this.searchTimer);
+        if (this.searchTerm.trim().length < 2) {
+            this.searchResults = undefined;
+            return;
         }
-        if (s.inReview > 0) {
-            return s.inReview + (s.inReview === 1 ? ' application is' : ' applications are') + ' in review. Nothing is overdue.';
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.searchTimer = setTimeout(() => this.runSearch(), 300);
+    }
+
+    async runSearch() {
+        this.searching = true;
+        try {
+            const rows = await searchApplications({ term: this.searchTerm });
+            this.searchResults = rows.map((a) => ({
+                ...a,
+                applicantName: a.applicant || 'Applicant',
+                detail: [a.name, a.product, a.amount != null ? money(a.amount) : null].filter(Boolean).join(' · '),
+                chipClass: 'chip chip-' + (STATUS_CHIP[a.status] || 'grey')
+            }));
+        } catch (e) {
+            this.searchResults = [];
+        } finally {
+            this.searching = false;
         }
-        return 'No applications waiting for review.';
+    }
+
+    handleSearchKey(event) {
+        if (event.key === 'Escape') {
+            this.clearSearch();
+        }
+    }
+
+    clearSearch() {
+        this.searchTerm = '';
+        this.searchResults = undefined;
+    }
+
+    get showResults() {
+        return this.searchResults !== undefined;
+    }
+
+    get hasResults() {
+        return this.searchResults && this.searchResults.length > 0;
     }
 
     // ---------- tiles ----------
@@ -87,38 +161,154 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         const s = this.s;
         return [
             {
-                key: 'review',
-                label: 'In review',
-                value: s.inReview,
-                note: compactMoney(s.inReviewAmount) + ' requested · ' + s.mine + ' mine',
-                icon: 'utility:description',
+                key: 'queue',
+                label: 'My queue',
+                value: s.myQueue,
+                note: s.waitingOnApplicant.length + ' waiting on applicants',
+                icon: 'utility:inbox',
                 cls: 'tile tile-navy'
             },
             {
-                key: 'waiting',
-                label: 'Waiting > ' + s.waitingHours + 'h',
-                value: s.waiting,
-                note: s.waiting ? 'Needs attention today' : 'All on time',
+                key: 'docs',
+                label: 'Documents to verify',
+                value: s.docsToVerify,
+                note: s.docsToVerify ? 'Uploaded, not reviewed yet' : 'Nothing to verify',
+                icon: 'utility:file',
+                cls: s.docsToVerify ? 'tile tile-sky' : 'tile tile-green'
+            },
+            {
+                key: 'overdue',
+                label: 'Overdue · ' + s.waitingHours + 'h+',
+                value: s.myOverdue,
+                note: s.myOverdue ? 'In your queue, act today' : 'All on time',
                 icon: 'utility:clock',
-                cls: s.waiting ? 'tile tile-red' : 'tile tile-green'
+                cls: s.myOverdue ? 'tile tile-red' : 'tile tile-green'
             },
             {
-                key: 'manager',
-                label: 'Manager approval',
-                value: s.pendingApproval,
-                note: s.avgDecisionDays != null ? 'Avg ' + s.avgDecisionDays + ' days to decide' : 'Waiting for final approval',
+                key: 'decisions',
+                label: 'My decisions · this week',
+                value: s.myDecisionsWeek,
+                note: s.avgDecisionDays != null ? 'Team average ' + s.avgDecisionDays + ' days' : 'Sent on, approved or rejected',
                 icon: 'utility:approval',
-                cls: 'tile tile-sky'
-            },
-            {
-                key: 'approved',
-                label: 'Approved this month',
-                value: s.approvedThisMonth,
-                note: compactMoney(s.approvedAmountThisMonth) + ' · ' + s.rejectedThisMonth + ' rejected',
-                icon: 'utility:success',
                 cls: 'tile tile-green'
             }
         ];
+    }
+
+    // ---------- work list ----------
+
+    get tabs() {
+        return TABS.map((t) => {
+            const count = (this.s[t.key] || []).length;
+            return {
+                ...t,
+                count,
+                cls: t.key === this.tab ? 'tab tab-on' : 'tab',
+                selected: t.key === this.tab ? 'true' : 'false'
+            };
+        });
+    }
+
+    selectTab(event) {
+        this.tab = event.currentTarget.dataset.key;
+    }
+
+    get isTeamTab() {
+        return this.tab === 'team';
+    }
+
+    get emptyText() {
+        return TABS.find((t) => t.key === this.tab).empty;
+    }
+
+    get workRows() {
+        const limit = this.s.waitingHours;
+        return (this.s[this.tab] || []).map((w) => {
+            const overdue = w.hoursWaiting != null && w.hoursWaiting > limit;
+            const pct = w.docsTotal ? Math.round((w.docsVerified / w.docsTotal) * 100) : 0;
+            return {
+                ...w,
+                initials: initials(w.applicant),
+                applicantName: w.applicant || 'Applicant',
+                detail: [w.product, w.amount != null ? money(w.amount) : null, w.termMonths ? w.termMonths + ' mo' : null]
+                    .filter(Boolean)
+                    .join(' · '),
+                chipClass: 'chip chip-' + (STATUS_CHIP[w.status] || 'grey'),
+                hasDocs: w.docsTotal > 0,
+                docText: w.docsVerified + '/' + w.docsTotal + ' verified',
+                docStyle: 'width:' + pct + '%',
+                docFillClass: pct === 100 ? 'doc-fill doc-done' : 'doc-fill',
+                age: age(w.hoursWaiting),
+                ageTitle: w.submittedDate ? 'Submitted ' + dayFormat.format(new Date(w.submittedDate)) : 'Not submitted',
+                ageClass: overdue ? 'age age-late' : 'age',
+                actionClass: 'action action-' + (w.nextTone || 'navy'),
+                owner: w.mine ? 'You' : w.ownerName,
+                busy: this.busyId === w.id
+            };
+        });
+    }
+
+    get hasWork() {
+        return this.workRows.length > 0;
+    }
+
+    async takeOver(event) {
+        event.stopPropagation();
+        const id = event.currentTarget.dataset.id;
+        this.busyId = id;
+        try {
+            await assignToMe({ applicationId: id });
+            this.toast('success', 'Assigned to you', 'The application is now in your queue.');
+            await this.load();
+        } catch (e) {
+            this.toast('error', 'Not assigned', e?.body?.message || 'Something went wrong.');
+        } finally {
+            this.busyId = undefined;
+        }
+    }
+
+    // ---------- tasks ----------
+
+    get taskRows() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return (this.s.tasks || []).map((t) => {
+            let when = 'No date';
+            let whenClass = 'when';
+            if (t.dueDate) {
+                const [y, m, d] = t.dueDate.split('-').map(Number);
+                const due = new Date(y, m - 1, d);
+                const diff = Math.round((due - today) / 86400000);
+                if (diff < 0) {
+                    when = 'Overdue · ' + dayFormat.format(due);
+                    whenClass = 'when when-late';
+                } else if (diff === 0) {
+                    when = 'Today';
+                    whenClass = 'when when-today';
+                } else {
+                    when = diff === 1 ? 'Tomorrow' : dayFormat.format(due);
+                }
+            }
+            return { ...t, when, whenClass, high: t.priority === 'High', busy: this.busyId === t.id };
+        });
+    }
+
+    get hasTasks() {
+        return this.taskRows.length > 0;
+    }
+
+    async finishTask(event) {
+        const id = event.currentTarget.dataset.id;
+        this.busyId = id;
+        try {
+            await completeTask({ taskId: id });
+            this.toast('success', 'Task completed', '');
+            await this.load();
+        } catch (e) {
+            this.toast('error', 'Not completed', e?.body?.message || 'Something went wrong.');
+        } finally {
+            this.busyId = undefined;
+        }
     }
 
     // ---------- pipeline ----------
@@ -128,7 +318,6 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
     }
 
     get pipeline() {
-        const total = this.stageTotal || 1;
         return (this.s?.stages || []).map((st) => {
             const tone = STAGE_TONE[st.stage] || 'grey';
             return {
@@ -138,7 +327,6 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
                 segClass: 'seg-bar fill-' + tone,
                 dotClass: 'dot fill-' + tone,
                 hasCount: st.count > 0,
-                pct: Math.round((st.count / total) * 100) + '%',
                 title: st.stage + ': ' + st.count
             };
         });
@@ -148,62 +336,35 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         return this.stageTotal > 0;
     }
 
-    // ---------- lists ----------
-
-    rows(list) {
-        return (list || []).map((a) => {
-            const overdue = a.hoursWaiting != null && a.hoursWaiting > this.s.waitingHours;
-            return {
-                ...a,
-                applicantName: a.applicant || 'Applicant',
-                detail: [a.product, a.amount != null ? money(a.amount) : null].filter(Boolean).join(' · '),
-                owner: a.mine ? 'You' : a.ownerName,
-                wait: waitingText(a.hoursWaiting),
-                waitClass: overdue ? 'wait wait-late' : 'wait',
-                chipClass: 'chip chip-' + (STATUS_CHIP[a.status] || 'grey'),
-                initials: (a.applicant || '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('')
-            };
-        });
-    }
-
-    get attentionRows() {
-        return this.rows(this.s?.attention);
-    }
-
-    get latestRows() {
-        return this.rows(this.s?.latest);
-    }
-
-    get hasAttention() {
-        return this.attentionRows.length > 0;
-    }
-
-    get hasLatest() {
-        return this.latestRows.length > 0;
+    get teamStats() {
+        const s = this.s;
+        return [
+            { key: 'review', label: 'In review', value: s.teamInReview + ' · ' + compactMoney(s.teamInReviewAmount) },
+            { key: 'approved', label: 'Approved this month', value: s.approvedThisMonth + ' · ' + compactMoney(s.approvedAmountThisMonth) },
+            { key: 'avg', label: 'Avg. time to decision', value: s.avgDecisionDays != null ? s.avgDecisionDays + ' days' : '—' }
+        ];
     }
 
     // ---------- navigation ----------
 
     openRecord(event) {
+        const { id, object } = event.currentTarget.dataset;
         this[NavigationMixin.Navigate]({
             type: 'standard__recordPage',
-            attributes: { recordId: event.currentTarget.dataset.id, objectApiName: 'ApplicationForm', actionName: 'view' }
+            attributes: { recordId: id, objectApiName: object || 'ApplicationForm', actionName: 'view' }
         });
     }
 
-    openList() {
+    openList(event) {
+        const object = event.currentTarget.dataset.object;
         this[NavigationMixin.Navigate]({
             type: 'standard__objectPage',
-            attributes: { objectApiName: 'ApplicationForm', actionName: 'list' },
+            attributes: { objectApiName: object, actionName: 'list' },
             state: { filterName: 'Recent' }
         });
     }
 
-    openLeads() {
-        this[NavigationMixin.Navigate]({
-            type: 'standard__objectPage',
-            attributes: { objectApiName: 'Lead', actionName: 'list' },
-            state: { filterName: 'Recent' }
-        });
+    toast(variant, title, message) {
+        this.dispatchEvent(new ShowToastEvent({ variant, title, message }));
     }
 }

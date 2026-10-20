@@ -8,24 +8,49 @@
         </template>
 
         <template lwc:if={s}>
-            <!-- Greeting -->
+            <!-- Greeting + search -->
             <section class="hero">
                 <div class="hero-text">
                     <p class="hero-date">{today}</p>
                     <h1 class="hero-title">{greeting}</h1>
                     <p class="hero-sub">{headline}</p>
                 </div>
-                <div class="hero-actions">
-                    <button type="button" class="btn btn-light btn-with-icon" onclick={openList}>
-                        <lightning-icon icon-name="utility:description" size="xx-small" class="icon-navy"></lightning-icon>
-                        <span>Applications</span>
-                    </button>
-                    <button type="button" class="btn btn-light btn-with-icon" onclick={openLeads}>
-                        <lightning-icon icon-name="utility:lead" size="xx-small" class="icon-navy"></lightning-icon>
-                        <span>Leads</span>
-                    </button>
-                    <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text="Refresh"
-                        title="Refresh" onclick={load} class="refresh"></lightning-button-icon>
+                <div class="hero-tools">
+                    <div class="search" role="search">
+                        <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+                        <input class="search-input" type="search" placeholder="Find application, applicant or email…"
+                            value={searchTerm} oninput={handleSearch} onkeydown={handleSearchKey}
+                            aria-label="Search applications" autocomplete="off" />
+                        <template lwc:if={showResults}>
+                            <div class="results" role="listbox">
+                                <template lwc:if={searching}><p class="result-note">Searching…</p></template>
+                                <template lwc:elseif={hasResults}>
+                                    <template for:each={searchResults} for:item="r">
+                                        <button key={r.id} type="button" class="result" role="option" data-id={r.id} onclick={openRecord}>
+                                            <span class="result-main">
+                                                <span class="result-title">{r.applicantName}</span>
+                                                <span class="result-sub">{r.detail}</span>
+                                            </span>
+                                            <span class={r.chipClass}>{r.status}</span>
+                                        </button>
+                                    </template>
+                                </template>
+                                <template lwc:else><p class="result-note">No applications match "{searchTerm}".</p></template>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-light btn-with-icon" data-object="ApplicationForm" onclick={openList}>
+                            <lightning-icon icon-name="utility:description" size="xx-small" class="icon-navy"></lightning-icon>
+                            <span>Applications</span>
+                        </button>
+                        <button type="button" class="btn btn-light btn-with-icon" data-object="Lead" onclick={openList}>
+                            <lightning-icon icon-name="utility:lead" size="xx-small" class="icon-navy"></lightning-icon>
+                            <span>Leads</span>
+                        </button>
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text="Refresh"
+                            title="Refresh" onclick={load}></lightning-button-icon>
+                    </div>
                 </div>
             </section>
 
@@ -43,97 +68,140 @@
                 </template>
             </section>
 
-            <!-- Pipeline -->
-            <section class="surface panel">
-                <div class="panel-head">
-                    <h2 class="panel-title">
-                        <lightning-icon icon-name="utility:trail" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Pipeline</span>
-                    </h2>
-                    <span class="panel-meta">{stageTotal} applications</span>
-                </div>
-                <template lwc:if={hasPipeline}>
-                    <div class="pipe-bar" role="img" aria-label="Applications by stage">
-                        <template for:each={pipeline} for:item="p">
-                            <template lwc:if={p.hasCount}>
-                                <span key={p.key} class={p.segClass} style={p.segStyle} title={p.title}></span>
-                            </template>
-                        </template>
-                    </div>
-                    <ul class="pipe-legend">
-                        <template for:each={pipeline} for:item="p">
-                            <li key={p.key}>
-                                <span class={p.dotClass}></span>
-                                <span class="pipe-stage">{p.stage}</span>
-                                <span class="pipe-count">{p.count}</span>
-                            </li>
-                        </template>
-                    </ul>
-                </template>
-                <template lwc:else><p class="hint">No applications yet.</p></template>
-            </section>
-
-            <!-- Lists -->
-            <section class="columns">
-                <div class="surface panel">
+            <section class="main">
+                <!-- My work -->
+                <div class="surface panel work">
                     <div class="panel-head">
                         <h2 class="panel-title">
-                            <lightning-icon icon-name="utility:warning" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Needs attention</span>
+                            <lightning-icon icon-name="utility:work_order_type" size="x-small" class="title-icon"></lightning-icon>
+                            <span>My work</span>
                         </h2>
-                        <span class="panel-meta">Oldest first</span>
+                        <div class="tabs" role="tablist" aria-label="Work lists">
+                            <template for:each={tabs} for:item="t">
+                                <button key={t.key} type="button" role="tab" class={t.cls} aria-selected={t.selected}
+                                    data-key={t.key} onclick={selectTab}>
+                                    <span>{t.label}</span><span class="tab-count">{t.count}</span>
+                                </button>
+                            </template>
+                        </div>
                     </div>
-                    <template lwc:if={hasAttention}>
-                        <ul class="rows">
-                            <template for:each={attentionRows} for:item="a">
-                                <li key={a.id}>
-                                    <button type="button" class="row" data-id={a.id} onclick={openRecord}>
-                                        <span class="avatar">{a.initials}</span>
-                                        <span class="row-main">
-                                            <span class="row-title">{a.applicantName} <span class="muted">· {a.name}</span></span>
-                                            <span class="hint">{a.detail}</span>
-                                        </span>
-                                        <span class="row-side">
-                                            <span class={a.chipClass}>{a.status}</span>
-                                            <span class={a.waitClass}>{a.wait} · {a.owner}</span>
+
+                    <template lwc:if={hasWork}>
+                        <div class="work-head" aria-hidden="true">
+                            <span>Applicant</span><span>Documents</span><span>Waiting</span><span>Next step</span>
+                        </div>
+                        <ul class="work-list">
+                            <template for:each={workRows} for:item="w">
+                                <li key={w.id} class="work-row">
+                                    <button type="button" class="who" data-id={w.id} onclick={openRecord}>
+                                        <span class="avatar">{w.initials}</span>
+                                        <span class="who-main">
+                                            <span class="who-title">{w.applicantName} <span class="muted">· {w.name}</span></span>
+                                            <span class="who-sub">{w.detail}</span>
                                         </span>
                                     </button>
+                                    <div class="docs">
+                                        <template lwc:if={w.hasDocs}>
+                                            <span class="doc-bar"><span class={w.docFillClass} style={w.docStyle}></span></span>
+                                            <span class="doc-text">{w.docText}</span>
+                                        </template>
+                                        <template lwc:else><span class="doc-text">—</span></template>
+                                    </div>
+                                    <span class={w.ageClass} title={w.ageTitle}>{w.age}</span>
+                                    <div class="next">
+                                        <template lwc:if={isTeamTab}>
+                                            <span class="owner">{w.owner}</span>
+                                            <button type="button" class="btn btn-ghost btn-sm" data-id={w.id} onclick={takeOver} disabled={w.busy}>Assign to me</button>
+                                        </template>
+                                        <template lwc:else>
+                                            <button type="button" class={w.actionClass} data-id={w.id} onclick={openRecord}>
+                                                <span>{w.nextAction}</span>
+                                                <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                                            </button>
+                                        </template>
+                                    </div>
                                 </li>
                             </template>
                         </ul>
                     </template>
                     <template lwc:else>
                         <div class="empty">
-                            <lightning-icon icon-name="utility:success" size="small" class="ok-icon"></lightning-icon>
-                            <p class="hint">Nothing waiting for review. Nice work.</p>
+                            <span class="empty-icon"><lightning-icon icon-name="utility:success" size="small"></lightning-icon></span>
+                            <p class="hint">{emptyText}</p>
                         </div>
                     </template>
                 </div>
 
-                <div class="surface panel">
-                    <div class="panel-head">
-                        <h2 class="panel-title">
-                            <lightning-icon icon-name="utility:new" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Latest submissions</span>
-                        </h2>
+                <div class="side">
+                    <!-- Tasks -->
+                    <div class="surface panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:task" size="x-small" class="title-icon"></lightning-icon>
+                                <span>My tasks</span>
+                            </h2>
+                            <span class="panel-meta">Next 7 days</span>
+                        </div>
+                        <template lwc:if={hasTasks}>
+                            <ul class="task-list">
+                                <template for:each={taskRows} for:item="t">
+                                    <li key={t.id} class="task">
+                                        <button type="button" class="check" data-id={t.id} onclick={finishTask} disabled={t.busy}
+                                            title="Mark as completed" aria-label="Mark as completed">
+                                            <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                        </button>
+                                        <div class="task-main">
+                                            <button type="button" class="task-title" data-id={t.id} data-object="Task" onclick={openRecord}>
+                                                <template lwc:if={t.high}><span class="flag">!</span></template>{t.subject}
+                                            </button>
+                                            <span class="task-sub">
+                                                <span class={t.whenClass}>{t.when}</span>
+                                                <template lwc:if={t.relatedName}><span class="muted"> · {t.relatedName}</span></template>
+                                            </span>
+                                        </div>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else><p class="hint">No open tasks this week.</p></template>
                     </div>
-                    <template lwc:if={hasLatest}>
-                        <ul class="rows">
-                            <template for:each={latestRows} for:item="a">
-                                <li key={a.id}>
-                                    <button type="button" class="row" data-id={a.id} onclick={openRecord}>
-                                        <span class="avatar avatar-soft">{a.initials}</span>
-                                        <span class="row-main">
-                                            <span class="row-title">{a.applicantName} <span class="muted">· {a.name}</span></span>
-                                            <span class="hint">{a.detail}</span>
-                                        </span>
-                                        <span class={a.chipClass}>{a.status}</span>
-                                    </button>
-                                </li>
+
+                    <!-- Team pipeline -->
+                    <div class="surface panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:trail" size="x-small" class="title-icon"></lightning-icon>
+                                <span>Team pipeline</span>
+                            </h2>
+                            <span class="panel-meta">{stageTotal} total</span>
+                        </div>
+                        <template lwc:if={hasPipeline}>
+                            <div class="pipe-bar" role="img" aria-label="Applications by stage">
+                                <template for:each={pipeline} for:item="p">
+                                    <template lwc:if={p.hasCount}>
+                                        <span key={p.key} class={p.segClass} style={p.segStyle} title={p.title}></span>
+                                    </template>
+                                </template>
+                            </div>
+                            <ul class="pipe-legend">
+                                <template for:each={pipeline} for:item="p">
+                                    <li key={p.key}>
+                                        <span class={p.dotClass}></span>
+                                        <span class="pipe-stage">{p.stage}</span>
+                                        <span class="pipe-count">{p.count}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <dl class="stats">
+                            <template for:each={teamStats} for:item="st">
+                                <div key={st.key}>
+                                    <dt>{st.label}</dt>
+                                    <dd>{st.value}</dd>
+                                </div>
                             </template>
-                        </ul>
-                    </template>
-                    <template lwc:else><p class="hint">No submissions yet.</p></template>
+                        </dl>
+                    </div>
                 </div>
             </section>
         </template>
