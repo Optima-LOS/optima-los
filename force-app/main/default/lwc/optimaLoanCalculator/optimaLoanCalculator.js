@@ -307,10 +307,14 @@ export default class OptimaLoanCalculator extends LightningElement {
         const t = this.totals;
         const total = this.amount + t.interest || 1;
         const principalPct = Math.round((this.amount / total) * 100);
+        const circumference = 2 * Math.PI * 48;
+        const principalLength = (circumference * this.amount) / total;
         return {
-            principalStyle: `width: ${principalPct}%`,
             principalPct: principalPct + '%',
-            interestPct: 100 - principalPct + '%'
+            interestPct: 100 - principalPct + '%',
+            dash: `${principalLength.toFixed(2)} ${circumference.toFixed(2)}`,
+            total: money(this.amount + t.interest, 0),
+            ariaLabel: `Principal ${principalPct}%, interest ${100 - principalPct}% of ${money(this.amount + t.interest, 0)}`
         };
     }
 

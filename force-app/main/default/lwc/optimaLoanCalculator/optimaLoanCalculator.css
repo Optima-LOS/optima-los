@@ -283,29 +283,30 @@
     color: rgba(255, 255, 255, 0.7);
 }
 
-.split { display: grid; gap: 8px; margin-bottom: 8px; }
-
-.split-bar {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--o-sky);
-    overflow: hidden;
+.res-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
 }
 
-.split-principal {
-    display: block;
-    height: 100%;
-    background: var(--o-green);
-    border-radius: 999px 0 0 999px;
-    transition: width 0.2s ease;
+.res-main {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
 }
+
+.res-main .res-note { margin: 0 0 6px; }
 
 .split-legend {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 6px 16px;
     font-size: 12px;
     color: rgba(255, 255, 255, 0.8);
 }
+.split-legend strong { color: var(--o-white); }
 
 .dot {
     display: inline-block;
@@ -316,6 +317,58 @@
 }
 .dot-principal { background: var(--o-green); }
 .dot-interest { background: var(--o-sky); }
+
+/* donut: interest is the full ring underneath, principal drawn on top from 12 o'clock */
+.ring {
+    position: relative;
+    width: 128px;
+    height: 128px;
+    flex-shrink: 0;
+}
+
+.ring-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.ring-track,
+.ring-interest,
+.ring-principal {
+    fill: none;
+    stroke-width: 14;
+}
+.ring-track { stroke: rgba(255, 255, 255, 0.1); }
+.ring-interest { stroke: var(--o-sky); }
+.ring-principal {
+    stroke: var(--o-green);
+    stroke-linecap: butt;
+    transition: stroke-dasharray 0.3s ease;
+}
+
+.ring-center {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    gap: 1px;
+}
+
+.ring-caption {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.ring-total {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--o-white);
+    font-variant-numeric: tabular-nums;
+}
 
 .res-list {
     margin: 0;
@@ -435,7 +488,11 @@
     .body { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (max-width: 420px) {
+    .res-top { flex-direction: column; align-items: flex-start; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .split-principal,
+    .ring-principal,
     .range::-webkit-slider-thumb { transition: none; }
 }

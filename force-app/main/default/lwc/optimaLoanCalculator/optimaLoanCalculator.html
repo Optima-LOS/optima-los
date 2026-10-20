@@ -95,15 +95,26 @@
 
             <!-- Result -->
             <aside class="result" aria-live="polite">
-                <p class="res-label">{headline.label}</p>
-                <p class="res-value">{headline.value}</p>
-                <p class="res-note">{headlineNote}</p>
-
-                <div class="split" aria-label="Principal and interest">
-                    <div class="split-bar"><span class="split-principal" style={split.principalStyle}></span></div>
-                    <div class="split-legend">
-                        <span><i class="dot dot-principal"></i>Principal {split.principalPct}</span>
-                        <span><i class="dot dot-interest"></i>Interest {split.interestPct}</span>
+                <div class="res-top">
+                    <div class="res-main">
+                        <p class="res-label">{headline.label}</p>
+                        <p class="res-value">{headline.value}</p>
+                        <p class="res-note">{headlineNote}</p>
+                        <div class="split-legend">
+                            <span><i class="dot dot-principal"></i>Principal <strong>{split.principalPct}</strong></span>
+                            <span><i class="dot dot-interest"></i>Interest <strong>{split.interestPct}</strong></span>
+                        </div>
+                    </div>
+                    <div class="ring" role="img" aria-label={split.ariaLabel}>
+                        <svg viewBox="0 0 120 120" class="ring-svg" aria-hidden="true">
+                            <circle class="ring-track" cx="60" cy="60" r="48"></circle>
+                            <circle class="ring-interest" cx="60" cy="60" r="48"></circle>
+                            <circle class="ring-principal" cx="60" cy="60" r="48" stroke-dasharray={split.dash}></circle>
+                        </svg>
+                        <div class="ring-center">
+                            <span class="ring-caption">Total</span>
+                            <span class="ring-total">{split.total}</span>
+                        </div>
                     </div>
                 </div>
 
