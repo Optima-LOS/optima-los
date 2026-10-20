@@ -474,7 +474,12 @@ public without sharing class OptimaPortalService {
         doc.Comments = null;
         update doc;
         if (contentDocumentId != null) {
-            delete [SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId];
+            // The checklist item is already cleared; a file the guest can't delete must not block the removal.
+            for (Database.DeleteResult r : Database.delete([SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId], false)) {
+                if (!r.isSuccess()) {
+                    System.debug(LoggingLevel.WARN, 'Old file not deleted: ' + r.getErrors()[0].getMessage());
+                }
+            }
         }
         return toDocumentDto(doc, templatesByCode(form.Product_Code__c).get(doc.Document_Code__c));
     }
@@ -980,7 +985,8 @@ public without sharing class OptimaPortalService {
             throw new OptimaPortalException(OptimaPortalException.INVALID_LINK);
         }
         List<DocumentChecklistItem> docs = [
-            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c
+            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c,
+                Content_Document_Id__c, Comments
             FROM DocumentChecklistItem
             WHERE Id = :docId AND ParentRecordId = :formId
             LIMIT 1

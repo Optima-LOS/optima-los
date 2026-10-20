@@ -55,6 +55,27 @@ private class OptimaMoreInfoNotifierTest {
     }
 
     @IsTest
+    static void applicantCanRemoveARejectedDocument() {
+        ApplicationForm a = app();
+        Database.update(new ApplicationForm(Id = a.Id, Status__c = 'More Information Required'), AccessLevel.SYSTEM_MODE);
+        ApplicationForm withToken = new ApplicationForm(Id = a.Id, Link_Sent_Count__c = 0);
+        String token = OptimaTokenService.applyNewToken(withToken);
+        Database.update(withToken, AccessLevel.SYSTEM_MODE);
+
+        ContentVersion v = new ContentVersion(Title = 'income', PathOnClient = 'income.jpg', VersionData = Blob.valueOf('x'));
+        insert v;
+        Id fileId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :v.Id].ContentDocumentId;
+        DocumentChecklistItem rejected = [SELECT Id FROM DocumentChecklistItem WHERE Status = 'Rejected' LIMIT 1];
+        Database.update(new DocumentChecklistItem(Id = rejected.Id, Content_Document_Id__c = fileId, File_Name__c = 'income.jpg'),
+            AccessLevel.SYSTEM_MODE);
+
+        OptimaPortalModels.DocumentDTO dto = OptimaPortalService.removeDocument(token, rejected.Id);
+        Assert.areEqual('Pending', dto.status, 'Back to "to upload"');
+        Assert.isNull(dto.fileName);
+        Assert.areEqual(0, [SELECT COUNT() FROM ContentDocument WHERE Id = :fileId], 'Old file deleted');
+    }
+
+    @IsTest
     static void websiteShowsTheRequestAndReasons() {
         ApplicationForm a = app();
         Database.update(new ApplicationForm(Id = a.Id, Status__c = 'More Information Required',

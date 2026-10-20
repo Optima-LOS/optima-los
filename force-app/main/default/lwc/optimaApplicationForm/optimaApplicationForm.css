@@ -261,9 +261,11 @@
 }
 
 .review-docs li {
-    display: flex;
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    column-gap: 12px;
+    min-height: 26px;
 }
 
 .review-doc-name {
@@ -273,19 +275,36 @@
 }
 
 .dot {
+    display: block;
     width: 10px;
     height: 10px;
+    margin: 0;
+    padding: 0;
     border-radius: 50%;
     background: var(--o-line);
-    flex-shrink: 0;
 }
 
-.dot.ok {
+.dot.dot-ok {
     background: var(--o-green);
 }
 
-.dot.missing {
+.dot.dot-missing {
     background: var(--o-warning);
+}
+
+.dot.dot-rejected {
+    background: #c62828;
+}
+
+.review-status {
+    font-size: 13px;
+    color: var(--o-muted);
+    white-space: nowrap;
+}
+
+.review-status-rejected {
+    color: #c62828;
+    font-weight: 600;
 }
 
 .missing {

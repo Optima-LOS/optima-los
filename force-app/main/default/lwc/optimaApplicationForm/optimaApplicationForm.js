@@ -272,7 +272,8 @@ export default class OptimaApplicationForm extends LightningElement {
             id: doc.id,
             name: (es ? doc.nameEs : doc.nameEn) || doc.nameEn,
             statusLabel: labels[doc.status] || doc.status,
-            dotClass: DONE.includes(doc.status) ? 'dot ok' : doc.required ? 'dot missing' : 'dot'
+            dotClass: doc.status === 'Rejected' ? 'dot dot-rejected' : DONE.includes(doc.status) ? 'dot dot-ok' : doc.required ? 'dot dot-missing' : 'dot',
+            statusClass: 'review-status review-status-' + String(doc.status || 'Pending').toLowerCase()
         }));
     }
 
