@@ -132,6 +132,30 @@ public without sharing class ApplicationFormSlackNotifier {
         if (String.isNotBlank(m.detail) && m.detail != '-') {
             n.addField(m.detailLabel, m.detail);
         }
-        return n.addField('Record', LoanAgentService.recordUrl(app.Id));
+        return addButtons(n, app);
+    }
+
+    /** Link buttons that open the application, and the right decision dialog, in Salesforce. */
+    @TestVisible
+    private static SlackNotificationService.Notification addButtons(SlackNotificationService.Notification n, ApplicationForm app) {
+        n.addButton('Open application', actionUrl(app.Id, null), app.Status__c == 'Submitted' ? 'primary' : null);
+        switch on app.Status__c {
+            when 'Submitted' {
+                n.addButton('Request info', actionUrl(app.Id, 'requestInfo'), null);
+            }
+            when 'Pending Manager Approval' {
+                n.addButton('Approve', actionUrl(app.Id, 'approve'), 'primary');
+                n.addButton('Reject', actionUrl(app.Id, 'reject'), 'danger');
+                n.addButton('Request info', actionUrl(app.Id, 'requestInfo'), null);
+            }
+        }
+        return n;
+    }
+
+    /** Lightning record URL; c__action opens that dialog on the Optima application page. */
+    @TestVisible
+    private static String actionUrl(Id appId, String action) {
+        String url = URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/ApplicationForm/' + appId + '/view';
+        return action == null ? url : url + '?c__action=' + action;
     }
 }

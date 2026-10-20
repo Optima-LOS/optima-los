@@ -40,6 +40,7 @@ public with sharing class SlackNotificationService {
     @TestVisible private static final Integer MAX_MESSAGE_LENGTH = 3000;
     @TestVisible private static final Integer MAX_FIELDS = 10;
     @TestVisible private static final Integer MAX_FIELD_LENGTH = 2000;
+    @TestVisible private static final Integer MAX_BUTTONS = 5;
 
     public class SlackNotificationException extends Exception {}
 
@@ -54,6 +55,7 @@ public with sharing class SlackNotificationService {
         public String title { get; private set; }
         public String message { get; private set; }
         public List<Field> fields { get; private set; }
+        public List<Button> buttons { get; private set; }
 
         public Notification(String channelKey, Status status, String title) {
             if (String.isBlank(channelKey) || !CHANNELS.containsKey(channelKey)) {
@@ -72,6 +74,20 @@ public with sharing class SlackNotificationService {
             this.status = status;
             this.title = title.trim();
             this.fields = new List<Field>();
+            this.buttons = new List<Button>();
+        }
+
+        /** A link button under the message (opens the URL; no Slack app interactivity needed).
+         *  style: null (default), 'primary' (green) or 'danger' (red). */
+        public Notification addButton(String label, String url, String style) {
+            if (String.isBlank(label) || String.isBlank(url)) {
+                throw new SlackNotificationException('Slack button label and URL are required.');
+            }
+            if (buttons.size() >= MAX_BUTTONS) {
+                throw new SlackNotificationException('A Slack notification supports at most ' + MAX_BUTTONS + ' buttons.');
+            }
+            buttons.add(new Button(label.trim(), url.trim(), style));
+            return this;
         }
 
         public Notification withMessage(String message) {
@@ -101,6 +117,18 @@ public with sharing class SlackNotificationService {
         public Field(String label, String value) {
             this.label = label;
             this.value = value;
+        }
+    }
+
+    public class Button {
+        public String label { get; private set; }
+        public String url { get; private set; }
+        public String style { get; private set; }
+
+        public Button(String label, String url, String style) {
+            this.label = label;
+            this.url = url;
+            this.style = style == 'primary' || style == 'danger' ? style : null;
         }
     }
 
@@ -293,6 +321,24 @@ public with sharing class SlackNotificationService {
                 'type' => 'section',
                 'fields' => fieldBlocks
             });
+        }
+
+        if (!n.buttons.isEmpty()) {
+            List<Object> elements = new List<Object>();
+            Integer i = 0;
+            for (Button b : n.buttons) {
+                Map<String, Object> el = new Map<String, Object>{
+                    'type' => 'button',
+                    'action_id' => 'optima_link_' + (i++),
+                    'text' => new Map<String, Object>{ 'type' => 'plain_text', 'text' => b.label.abbreviate(75), 'emoji' => true },
+                    'url' => b.url
+                };
+                if (b.style != null) {
+                    el.put('style', b.style);
+                }
+                elements.add(el);
+            }
+            blocks.add(new Map<String, Object>{ 'type' => 'actions', 'elements' => elements });
         }
 
         blocks.add(new Map<String, Object>{

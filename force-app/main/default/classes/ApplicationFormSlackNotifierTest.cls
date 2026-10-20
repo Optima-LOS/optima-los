@@ -65,7 +65,8 @@ private class ApplicationFormSlackNotifierTest {
         Assert.isTrue(o.contains('*Applicant*\\nJane Doe'), o);
         Assert.isTrue(o.contains('*Status*\\nPending Manager Approval'), o);
         Assert.isTrue(o.contains('*Reviewed by*'), o);
-        Assert.isTrue(o.contains('*Record*\\n' + URL.getOrgDomainUrl().toExternalForm() + '/' + officer.Id), o);
+        Assert.isTrue(o.contains('/lightning/r/ApplicationForm/' + officer.Id + '/view?c__action=approve'), o);
+        Assert.isTrue(o.contains('"text":"Approve"'), o);
 
         String f = bodyFor(fin.Name);
         Assert.isTrue(f.contains(':white_check_mark: Loan Application Approved'), f);
@@ -189,5 +190,29 @@ private class ApplicationFormSlackNotifierTest {
         Assert.areEqual(1, BODIES.size(), 'A service decision posts exactly one message, from the trigger');
         Assert.isTrue(BODIES[0].contains('Ready for Manager Approval'), BODIES[0]);
         Assert.isTrue(BODIES[0].contains('*Reviewed by*\\nOfficer'), BODIES[0]);
+    }
+
+    @IsTest
+    static void messagesCarryDecisionButtons() {
+        ApplicationForm app = new ApplicationForm(Id = ApplicationForm.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA',
+            Status__c = 'Pending Manager Approval');
+        SlackNotificationService.Notification n = ApplicationFormSlackNotifier.addButtons(
+            new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'Ready'), app);
+        Assert.areEqual(4, n.buttons.size(), 'Open, Approve, Reject, Request info');
+        Assert.areEqual('Approve', n.buttons[1].label);
+        Assert.areEqual('primary', n.buttons[1].style);
+        Assert.areEqual('danger', n.buttons[2].style);
+        Assert.isTrue(n.buttons[1].url.endsWith('/view?c__action=approve'), n.buttons[1].url);
+
+        app.Status__c = 'Submitted';
+        SlackNotificationService.Notification submitted = ApplicationFormSlackNotifier.addButtons(
+            new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'New'), app);
+        Assert.areEqual(2, submitted.buttons.size(), 'Open + Request info');
+        Assert.isTrue(submitted.buttons[1].url.endsWith('c__action=requestInfo'));
+
+        Map<String, Object> payload = SlackNotificationService.buildPayload(n, 'C123');
+        String json = JSON.serialize(payload);
+        Assert.isTrue(json.contains('"type":"actions"'), 'Buttons are rendered as an actions block');
+        Assert.isTrue(json.contains('"style":"danger"'));
     }
 }

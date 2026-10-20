@@ -1,5 +1,5 @@
-import { LightningElement, api } from 'lwc';
-import { NavigationMixin } from 'lightning/navigation';
+import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getApplication from '@salesforce/apex/OptimaApplicationRecordController.getApplication';
@@ -21,6 +21,14 @@ const NEXT_LABELS = {
     'Under Review': 'Start Review',
     'Pending Manager Approval': 'Approve for Manager Review',
     Approved: 'Approve Loan'
+};
+
+// Slack button actions -> the status dialog they open.
+const SLACK_ACTIONS = {
+    requestInfo: 'More Information Required',
+    sendToManager: 'Pending Manager Approval',
+    approve: 'Approved',
+    reject: 'Rejected'
 };
 
 const STATUS_DIALOG = {
@@ -95,6 +103,16 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         this.load();
     }
 
+    // Slack buttons open the page with ?c__action=requestInfo|approve|reject|sendToManager.
+    requestedAction;
+    handledAction;
+
+    @wire(CurrentPageReference)
+    wiredPage(ref) {
+        this.requestedAction = ref?.state?.c__action;
+        this.runRequestedAction();
+    }
+
     async load() {
         this.loading = !this.app;
         try {
@@ -104,6 +122,33 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
             this.errorMessage = this.reduceError(e);
         } finally {
             this.loading = false;
+        }
+        this.runRequestedAction();
+    }
+
+    /** Opens the decision dialog asked for by a Slack button, once, if it still applies. */
+    runRequestedAction() {
+        const action = this.requestedAction;
+        if (!action || !this.app) return;
+        const key = this.recordId + ':' + action;
+        if (this.handledAction === key) return;
+        this.handledAction = key;
+        const target = SLACK_ACTIONS[action];
+        if (!target) return;
+        const allowed = {
+            'More Information Required': ['Submitted', 'Under Review', 'Pending Manager Approval'],
+            'Pending Manager Approval': ['Submitted', 'Under Review'],
+            Approved: ['Pending Manager Approval'],
+            Rejected: ['Submitted', 'Under Review', 'Pending Manager Approval']
+        }[target];
+        if (allowed && allowed.includes(this.app.status)) {
+            this.openStatus(target);
+        } else {
+            this.dispatchEvent(new ShowToastEvent({
+                variant: 'info',
+                title: this.app.name + ' is ' + this.app.status,
+                message: 'That action from Slack no longer applies, so nothing was opened.'
+            }));
         }
     }
 
