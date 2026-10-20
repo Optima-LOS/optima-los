@@ -76,6 +76,27 @@ private class OptimaMoreInfoNotifierTest {
     }
 
     @IsTest
+    static void applicantCanUploadOverAnOldFile() {
+        ApplicationForm a = app();
+        Database.update(new ApplicationForm(Id = a.Id, Status__c = 'More Information Required'), AccessLevel.SYSTEM_MODE);
+        ApplicationForm withToken = new ApplicationForm(Id = a.Id, Link_Sent_Count__c = 0);
+        String token = OptimaTokenService.applyNewToken(withToken);
+        Database.update(withToken, AccessLevel.SYSTEM_MODE);
+
+        // The rejected document still has its first file linked to the checklist item.
+        DocumentChecklistItem rejected = [SELECT Id FROM DocumentChecklistItem WHERE Status = 'Rejected' LIMIT 1];
+        ContentVersion old = new ContentVersion(Title = 'old', PathOnClient = 'old.jpg', VersionData = Blob.valueOf('x'),
+            FirstPublishLocationId = rejected.Id);
+        insert old;
+
+        String jpeg = EncodingUtil.base64Encode(EncodingUtil.convertFromHex('FFD8FFE000104A46494600010100000100010000FFD9'));
+        OptimaPortalModels.DocumentDTO dto = OptimaPortalService.uploadDocument(token, rejected.Id, 'new.jpg', jpeg, 'image/jpeg');
+        Assert.areEqual('Uploaded', dto.status);
+        Assert.areEqual('new.jpg', dto.fileName);
+        Assert.areEqual(1, [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :rejected.Id], 'Only the new file');
+    }
+
+    @IsTest
     static void websiteShowsTheRequestAndReasons() {
         ApplicationForm a = app();
         Database.update(new ApplicationForm(Id = a.Id, Status__c = 'More Information Required',

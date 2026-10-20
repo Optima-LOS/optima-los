@@ -433,12 +433,16 @@ public without sharing class OptimaPortalService {
             throw new OptimaPortalException(OptimaPortalException.FILE_TOO_LARGE);
         }
 
+        // A checklist item holds one file: clear links left by an earlier file (e.g. after Remove).
+        // If one can't be cleared, the new file goes on the application; the item still points to it.
+        Id publishTo = releaseChecklistFile(doc.Id) ? doc.Id : form.Id;
+
         String title = safeName.substringBeforeLast('.');
         ContentVersion version = new ContentVersion(
             Title = (String.isBlank(title) ? 'document' : title).left(255),
             PathOnClient = safeName,
             VersionData = body,
-            FirstPublishLocationId = doc.Id
+            FirstPublishLocationId = publishTo
         );
         insert version;
         Id contentDocumentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
@@ -473,6 +477,7 @@ public without sharing class OptimaPortalService {
         doc.Uploaded_Date__c = null;
         doc.Comments = null;
         update doc;
+        releaseChecklistFile(doc.Id);
         if (contentDocumentId != null) {
             // The checklist item is already cleared; a file the guest can't delete must not block the removal.
             for (Database.DeleteResult r : Database.delete([SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId], false)) {
@@ -978,6 +983,23 @@ public without sharing class OptimaPortalService {
     }
 
     // ------------------------------------------------------------------ private: uploads
+
+    /** Removes file links from a checklist item; true when none is left. */
+    @TestVisible
+    private static Boolean releaseChecklistFile(Id checklistItemId) {
+        List<ContentDocumentLink> links = [SELECT Id FROM ContentDocumentLink WHERE LinkedEntityId = :checklistItemId];
+        if (links.isEmpty()) {
+            return true;
+        }
+        Boolean allGone = true;
+        for (Database.DeleteResult r : Database.delete(links, false)) {
+            if (!r.isSuccess()) {
+                allGone = false;
+                System.debug(LoggingLevel.WARN, 'Old file link kept: ' + r.getErrors()[0].getMessage());
+            }
+        }
+        return allGone;
+    }
 
     private static DocumentChecklistItem findDocument(Id formId, String documentId) {
         Id docId = toId(documentId);
