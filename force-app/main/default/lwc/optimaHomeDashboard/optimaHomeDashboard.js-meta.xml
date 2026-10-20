@@ -8,4 +8,10 @@
         <target>lightning__HomePage</target>
         <target>lightning__AppPage</target>
     </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="section" type="String" label="Section" datasource="all,main,side" default="all"
+                description="main: greeting, tiles and work list. side: my tasks and team pipeline (for the sidebar). all: both."/>
+        </targetConfig>
+    </targetConfigs>
 </LightningComponentBundle>

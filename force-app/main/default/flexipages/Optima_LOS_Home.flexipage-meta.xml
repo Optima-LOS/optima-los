@@ -3,6 +3,10 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>section</name>
+                    <value>main</value>
+                </componentInstanceProperties>
                 <componentName>optimaHomeDashboard</componentName>
                 <identifier>c_optimaHomeDashboard</identifier>
             </componentInstance>
@@ -29,6 +33,16 @@
         <type>Region</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>section</name>
+                    <value>side</value>
+                </componentInstanceProperties>
+                <componentName>optimaHomeDashboard</componentName>
+                <identifier>c_optimaHomeDashboard_side</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentName>home:recentRecordContainer</componentName>

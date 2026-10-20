@@ -8,6 +8,7 @@
         </template>
 
         <template lwc:if={s}>
+            <template lwc:if={showMain}>
             <!-- Greeting + search -->
             <section class="hero">
                 <div class="hero-text">
@@ -68,8 +69,11 @@
                 </template>
             </section>
 
-            <section class="main">
+            </template>
+
+            <section class={mainClass}>
                 <!-- My work -->
+                <template lwc:if={showMain}>
                 <div class="surface panel work">
                     <div class="panel-head">
                         <h2 class="panel-title">
@@ -96,7 +100,7 @@
                                     <button type="button" class="who" data-id={w.id} onclick={openRecord}>
                                         <span class="avatar">{w.initials}</span>
                                         <span class="who-main">
-                                            <span class="who-title">{w.applicantName} <span class="muted">· {w.name}</span></span>
+                                            <span class="who-title">{w.applicantName}</span>
                                             <span class="who-sub">{w.detail}</span>
                                         </span>
                                     </button>
@@ -131,7 +135,9 @@
                         </div>
                     </template>
                 </div>
+                </template>
 
+                <template lwc:if={showSide}>
                 <div class="side">
                     <!-- Tasks -->
                     <div class="surface panel">
@@ -203,6 +209,7 @@
                         </dl>
                     </div>
                 </div>
+                </template>
             </section>
         </template>
     </div>

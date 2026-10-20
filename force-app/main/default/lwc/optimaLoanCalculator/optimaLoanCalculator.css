@@ -421,7 +421,8 @@
     transition: background 0.15s ease;
     --slds-c-icon-color-foreground-default: var(--o-white);
 }
-.result .schedule-btn { margin-top: 14px; }
+.result .schedule-btn { margin-top: auto; }
+.res-list { margin-bottom: 18px; }
 .schedule-btn:hover { background: rgba(255, 255, 255, 0.08); }
 .schedule-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(41, 172, 228, 0.5); }
 

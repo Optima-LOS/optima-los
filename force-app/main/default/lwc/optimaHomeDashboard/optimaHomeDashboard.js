@@ -1,4 +1,4 @@
-import { LightningElement } from 'lwc';
+import { LightningElement, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getSummary from '@salesforce/apex/OptimaHomeController.getSummary';
@@ -53,6 +53,9 @@ function initials(name) {
 }
 
 export default class OptimaHomeDashboard extends NavigationMixin(LightningElement) {
+    /** 'main' = greeting, tiles and work list; 'side' = tasks and team pipeline; 'all' = both. */
+    @api section = 'all';
+
     s;
     loading = true;
     errorMessage;
@@ -83,6 +86,18 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
             this.loading = false;
         }
     };
+
+    get showMain() {
+        return this.section !== 'side';
+    }
+
+    get showSide() {
+        return this.section !== 'main';
+    }
+
+    get mainClass() {
+        return this.section === 'all' ? 'main main-split' : 'main';
+    }
 
     // ---------- greeting ----------
 
@@ -230,7 +245,7 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
                 ...w,
                 initials: initials(w.applicant),
                 applicantName: w.applicant || 'Applicant',
-                detail: [w.product, w.amount != null ? money(w.amount) : null, w.termMonths ? w.termMonths + ' mo' : null]
+                detail: [w.name, w.product, w.amount != null ? money(w.amount) : null, w.termMonths ? w.termMonths + ' mo' : null]
                     .filter(Boolean)
                     .join(' · '),
                 chipClass: 'chip chip-' + (STATUS_CHIP[w.status] || 'grey'),
