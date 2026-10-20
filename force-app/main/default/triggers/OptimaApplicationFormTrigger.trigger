@@ -8,4 +8,5 @@ trigger OptimaApplicationFormTrigger on ApplicationForm (before insert, before u
     OptimaOmniRouter.requestRouting(Trigger.new, Trigger.oldMap);
     OptimaMoreInfoNotifier.handle(Trigger.new, Trigger.oldMap);
     ApplicationFormSlackNotifier.handle(Trigger.new, Trigger.oldMap);
+    OptimaSlackDm.handleApplications(Trigger.new, Trigger.oldMap);
 }

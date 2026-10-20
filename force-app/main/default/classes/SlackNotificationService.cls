@@ -21,6 +21,10 @@ public with sharing class SlackNotificationService {
     public enum Status { SUCCESS, INFO, WARNING, ERROR }
 
     private static final String ENDPOINT = 'callout:Slack_API/api/chat.postMessage';
+    private static final String LOOKUP_ENDPOINT = 'callout:Slack_API/api/users.lookupByEmail?email=';
+    // Slack member id by email, per transaction (one lookup per person per job).
+    private static final Map<String, String> SLACK_IDS = new Map<String, String>();
+    @TestVisible private static String lastLookupError;
     private static final Integer TIMEOUT_MS = 10000;
 
     // Channel keys callers may use. Add new channels here.
@@ -56,6 +60,8 @@ public with sharing class SlackNotificationService {
         public String message { get; private set; }
         public List<Field> fields { get; private set; }
         public List<Button> buttons { get; private set; }
+        /** Set for a direct message: the person's email, matched to their Slack account. */
+        public String recipientEmail { get; private set; }
 
         public Notification(String channelKey, Status status, String title) {
             if (String.isBlank(channelKey) || !CHANNELS.containsKey(channelKey)) {
@@ -87,6 +93,15 @@ public with sharing class SlackNotificationService {
                 throw new SlackNotificationException('A Slack notification supports at most ' + MAX_BUTTONS + ' buttons.');
             }
             buttons.add(new Button(label.trim(), url.trim(), style));
+            return this;
+        }
+
+        /** Sends this notification as a direct message to the Slack member with this email. */
+        public Notification toUser(String email) {
+            if (String.isBlank(email)) {
+                throw new SlackNotificationException('A direct message needs the recipient email.');
+            }
+            this.recipientEmail = email.trim().toLowerCase();
             return this;
         }
 
@@ -173,6 +188,16 @@ public with sharing class SlackNotificationService {
         }
 
         String channelId = CHANNELS.get(notification.channelKey);
+        if (notification.recipientEmail != null) {
+            channelId = slackUserId(notification.recipientEmail);
+            if (channelId == null) {
+                Result skipped = new Result();
+                skipped.success = false;
+                skipped.error = 'no_slack_user';
+                System.debug(LoggingLevel.WARN, 'No Slack member for ' + notification.recipientEmail + '; DM skipped.');
+                return skipped;
+            }
+        }
 
         HttpRequest req = new HttpRequest();
         req.setEndpoint(ENDPOINT);
@@ -198,6 +223,35 @@ public with sharing class SlackNotificationService {
                 + ', Title: ' + notification.title);
         }
         return result;
+    }
+
+    /** Slack member id for an email (users.lookupByEmail), or null when there is no exact match or no scope. */
+    @TestVisible
+    private static String slackUserId(String email) {
+        if (SLACK_IDS.containsKey(email)) {
+            return SLACK_IDS.get(email);
+        }
+        String id;
+        try {
+            HttpRequest req = new HttpRequest();
+            req.setEndpoint(LOOKUP_ENDPOINT + EncodingUtil.urlEncode(email, 'UTF-8'));
+            req.setMethod('GET');
+            req.setTimeout(TIMEOUT_MS);
+            HttpResponse res = new Http().send(req);
+            Map<String, Object> body = (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+            Object user = body.get('user');
+            if (body.get('ok') == true && user != null) {
+                id = (String) ((Map<String, Object>) user).get('id');
+            } else {
+                lastLookupError = String.valueOf(body.get('error'));
+                System.debug(LoggingLevel.WARN, 'Slack lookup for ' + email + ': ' + lastLookupError);
+            }
+        } catch (Exception e) {
+            lastLookupError = e.getTypeName() + ': ' + e.getMessage();
+            System.debug(LoggingLevel.WARN, 'Slack lookup failed: ' + lastLookupError);
+        }
+        SLACK_IDS.put(email, id);
+        return id;
     }
 
     public static Status parseStatus(String value) {
