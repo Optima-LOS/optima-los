@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Plazo del préstamo en meses (solo productos de préstamo).</help>
+    <label>Plazo (meses)</label>
+    <name>Term_Months__c</name>
+</CustomFieldTranslation>

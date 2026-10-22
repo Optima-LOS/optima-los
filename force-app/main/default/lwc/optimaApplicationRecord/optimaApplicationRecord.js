@@ -5,22 +5,38 @@ import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getApplication from '@salesforce/apex/OptimaApplicationRecordController.getApplication';
 import changeStatus from '@salesforce/apex/OptimaApplicationRecordController.changeStatus';
 import reviewDocument from '@salesforce/apex/OptimaApplicationRecordController.reviewDocument';
+import fetchCreditGrade from '@salesforce/apex/OptimaApplicationRecordController.fetchCreditGrade';
+import draftComment from '@salesforce/apex/OptimaReviewDraftService.draftComment';
+import OptimaOwnerModal from 'c/optimaOwnerModal';
+import { makeT, isSpanish, valueLabel, intlLocale } from 'c/optimaLosI18n';
+import LABELS, { VALUE_ES } from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+// Spanish users get their own locale; English keeps the browser default exactly as before.
+const DATE_LOCALE = isSpanish ? intlLocale() : undefined;
+const localValue = (v) => (isSpanish && VALUE_ES[v] != null ? VALUE_ES[v] : valueLabel(v));
+// A rejected document is "Rechazado" (masculine); the other document statuses come from the shared labels.
+const docStatusLabel = (v) => (v === 'Rejected' ? localValue(v) : valueLabel(v));
 
 // Path stages in order. The last stage shows Approved or Rejected once the application is closed.
 const STEPS = ['Registered', 'In Progress', 'Submitted', 'Under Review', 'Pending Manager Approval', 'Approved'];
-const LABELS = { 'Pending Manager Approval': 'Manager Approval' };
+const STEP_LABELS = { 'Pending Manager Approval': t('stepManagerApproval') };
 const CLOSED = ['Approved', 'Rejected'];
 // Stages the applicant drives from the website; reviewers don't set them.
 const APPLICANT_STAGES = ['Registered', 'In Progress'];
 const WAITING_STATUSES = ['Submitted', 'Under Review', 'Pending Manager Approval'];
 const WAITING_WARN_DAYS = 3;
+// Fetch Credit Grade is available only at this status.
+const CREDIT_GRADE_STATUS = 'Under Review';
+const GRADE_TONES = { A: 'success', B: 'info', C: 'warning', D: 'danger' };
 
 // The path button says what will actually happen next.
 const NEXT_LABELS = {
-    Submitted: 'Mark as Submitted',
-    'Under Review': 'Start Review',
-    'Pending Manager Approval': 'Approve for Manager Review',
-    Approved: 'Approve Loan'
+    Submitted: t('nextSubmitted'),
+    'Under Review': t('nextUnderReview'),
+    'Pending Manager Approval': t('nextManager'),
+    Approved: t('nextApproved')
 };
 
 // Slack button actions -> the status dialog they open.
@@ -33,36 +49,40 @@ const SLACK_ACTIONS = {
 
 const STATUS_DIALOG = {
     'Pending Manager Approval': {
-        title: 'Approve for Manager Review',
-        help: 'Loan Officer decision. The Loan Manager is notified in Slack.',
-        noteLabel: 'Loan Officer comments',
+        title: t('dlgManagerTitle'),
+        help: t('dlgManagerHelp'),
+        noteLabel: t('dlgManagerNote'),
         noteRequired: false,
-        confirmLabel: 'Approve for Review',
+        aiDraft: true,
+        confirmLabel: t('dlgManagerConfirm'),
         confirmClass: 'btn btn-primary'
     },
     Approved: {
-        title: 'Final Approval',
-        help: 'Records the approved amount and converts the Lead to a customer Account. No funds are transferred.',
-        noteLabel: 'Loan Manager comments',
+        title: t('dlgApproveTitle'),
+        help: t('dlgApproveHelp'),
+        noteLabel: t('dlgApproveNote'),
         noteRequired: false,
+        aiDraft: true,
         showAmount: true,
-        confirmLabel: 'Approve Loan',
+        confirmLabel: t('dlgApproveConfirm'),
         confirmClass: 'btn btn-success'
     },
     Rejected: {
-        title: 'Reject Application',
-        help: 'Closes the application and disqualifies the Lead.',
-        noteLabel: 'Rejection reason',
+        title: t('dlgRejectTitle'),
+        help: t('dlgRejectHelp'),
+        noteLabel: t('dlgRejectNote'),
         noteRequired: true,
-        confirmLabel: 'Reject',
+        aiDraft: true,
+        confirmLabel: t('dlgRejectConfirm'),
         confirmClass: 'btn btn-danger'
     },
     'More Information Required': {
-        title: 'Request More Information',
-        help: 'The application stays open while the applicant updates it.',
-        noteLabel: 'Documents or corrections needed',
+        title: t('dlgInfoTitle'),
+        help: t('dlgInfoHelp'),
+        noteLabel: t('dlgInfoNote'),
         noteRequired: true,
-        confirmLabel: 'Send Request',
+        aiDraft: true,
+        confirmLabel: t('dlgInfoConfirm'),
         confirmClass: 'btn btn-warning'
     }
 };
@@ -71,7 +91,8 @@ const HISTORY_ICONS = {
     'Approved for Manager Review': ['utility:forward', 'tl-icon tl-navy'],
     'Final Approval': ['utility:check', 'tl-icon tl-green'],
     Rejected: ['utility:close', 'tl-icon tl-red'],
-    'More Information Requested': ['utility:question_mark', 'tl-icon tl-amber']
+    'More Information Requested': ['utility:question_mark', 'tl-icon tl-amber'],
+    'Owner Changed': ['utility:change_owner', 'tl-icon tl-navy']
 };
 
 const EDIT_FIELDS = [
@@ -93,11 +114,21 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     targetStatus;
     statusNote = '';
     statusAmount;
+    // AI-drafted comment for Submit for Manager Review and Final Approval.
+    drafting = false;
+    draftInfo = '';
+    lastDraft = '';
+    draftSeq = 0;
     docModal;
     reviewOpen = false;
     docReason = '';
     saving = false;
     editFields = EDIT_FIELDS;
+
+    get L() {
+        return L;
+    }
+
 
     connectedCallback() {
         this.load();
@@ -146,8 +177,8 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         } else {
             this.dispatchEvent(new ShowToastEvent({
                 variant: 'info',
-                title: this.app.name + ' is ' + this.app.status,
-                message: 'That action from Slack no longer applies, so nothing was opened.'
+                title: t('slackNoLongerTitle', { name: this.app.name, status: valueLabel(this.app.status) }),
+                message: t('slackNoLonger')
             }));
         }
     }
@@ -166,7 +197,7 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     }
 
     get borrowerName() {
-        return this.primaryApplicant?.name || this.app.applicantName || 'No applicant linked';
+        return this.primaryApplicant?.name || this.app.applicantName || t('noApplicantLinked');
     }
 
     get borrowerContact() {
@@ -175,7 +206,8 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     }
 
     get borrowerType() {
-        return this.primaryApplicant?.applicantType || 'Primary';
+        const type = this.primaryApplicant?.applicantType;
+        return type ? localValue(type) : t('primary');
     }
 
     get productText() {
@@ -183,7 +215,11 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     }
 
     get termText() {
-        return this.app.termMonths ? this.app.termMonths + ' months' : 'Term not set';
+        return this.app.termMonths ? t('termMonths', { n: this.app.termMonths }) : t('termNotSet');
+    }
+
+    get statusLabel() {
+        return valueLabel(this.app.status);
     }
 
     get statusBadgeClass() {
@@ -200,29 +236,29 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     get waiting() {
         if (!this.app.submittedDate || !WAITING_STATUSES.includes(this.app.status)) return null;
         const days = Math.floor((Date.now() - new Date(this.app.submittedDate).getTime()) / 86400000);
-        const label = days <= 0 ? 'Submitted today' : 'Waiting ' + days + (days === 1 ? ' day' : ' days');
+        const label = days <= 0 ? t('submittedToday') : days === 1 ? t('waitingOneDay') : t('waitingDays', { n: days });
         return { label, cls: days >= WAITING_WARN_DAYS ? 'waiting waiting-late' : 'waiting' };
     }
 
     get banner() {
         const a = this.app;
         if (a.status === 'Rejected') {
-            return { cls: 'note note-danger', icon: 'utility:error', title: 'Rejected.', text: a.rejectionReason || 'No reason recorded.' };
+            return { cls: 'note note-danger', icon: 'utility:error', title: t('bannerRejected'), text: a.rejectionReason || t('bannerNoReason') };
         }
         if (a.status === 'More Information Required') {
-            return { cls: 'note note-warning', icon: 'utility:warning', title: 'Waiting for the applicant.', text: a.informationRequested || '' };
+            return { cls: 'note note-warning', icon: 'utility:warning', title: t('bannerWaitingApplicant'), text: a.informationRequested || '' };
         }
         if (a.status === 'Approved') {
-            return { cls: 'note note-success', icon: 'utility:success', title: 'Approved.', text: 'Recording the amount does not transfer funds.' };
+            return { cls: 'note note-success', icon: 'utility:success', title: t('bannerApproved'), text: t('bannerApprovedText') };
         }
         // The Loan Manager sees the Officer's decision without scrolling.
         if (a.status === 'Pending Manager Approval' && a.officer) {
-            const when = a.officer.reviewedDate ? new Date(a.officer.reviewedDate).toLocaleDateString() : '';
-            const comments = a.officer.comments ? '"' + a.officer.comments + '"' : 'No comments.';
+            const when = a.officer.reviewedDate ? new Date(a.officer.reviewedDate).toLocaleDateString(DATE_LOCALE) : '';
+            const comments = a.officer.comments ? '"' + a.officer.comments + '"' : t('noCommentsDot');
             return {
                 cls: 'note note-info',
                 icon: 'utility:forward',
-                title: 'Loan Officer ' + (a.officer.reviewer || '') + ' approved on ' + when + ':',
+                title: t('bannerOfficerApproved', { name: a.officer.reviewer || '', date: when }),
                 text: comments
             };
         }
@@ -260,15 +296,15 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
             const isCurrent = i === current;
             const complete = i < current || (isCurrent && status === 'Approved');
             const allowed = this.stageAllowed(value);
-            let label = LABELS[value] || value;
+            let label = STEP_LABELS[value] || valueLabel(value);
             let itemClass = 'ps-stage';
             if (isCurrent && status === 'Rejected') {
-                label = 'Rejected';
+                label = valueLabel('Rejected');
                 itemClass += ' ps-stage-lost';
             } else if (isCurrent && status === 'Approved') {
                 itemClass += ' ps-stage-won';
             } else if (isCurrent && status === 'More Information Required') {
-                label = 'More Info Required';
+                label = t('stepMoreInfo');
                 itemClass += ' ps-stage-warning';
             } else if (isCurrent) {
                 itemClass += ' ps-stage-current';
@@ -278,10 +314,10 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
                 itemClass += ' ps-stage-incomplete';
             }
             if (this.selectedStatus === value && !isCurrent) itemClass += ' ps-stage-selected';
-            let title = 'Select ' + (LABELS[value] || value);
-            if (isCurrent) title = 'Current status: ' + status;
-            else if (APPLICANT_STAGES.includes(value)) title = 'Set by the applicant on the website';
-            else if (!allowed) title = value === 'Approved' ? 'Loan Manager decision' : 'Loan Officer decision';
+            let title = t('stepSelect', { label: STEP_LABELS[value] || valueLabel(value) });
+            if (isCurrent) title = t('stepCurrent', { status: valueLabel(status) });
+            else if (APPLICANT_STAGES.includes(value)) title = t('stepApplicant');
+            else if (!allowed) title = value === 'Approved' ? t('stepManagerDecision') : t('stepOfficerDecision');
             return {
                 value,
                 label,
@@ -304,9 +340,9 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     }
 
     get pathActionLabel() {
-        if (this.closed) return 'Closed';
-        if (this.selectedStatus) return 'Mark as Current Status';
-        return NEXT_LABELS[this.nextStatus] || 'Mark Status as Complete';
+        if (this.closed) return t('pathClosed');
+        if (this.selectedStatus) return t('pathMarkCurrent');
+        return NEXT_LABELS[this.nextStatus] || t('pathMarkComplete');
     }
 
     get pathActionDisabled() {
@@ -316,8 +352,8 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     get pathActionTitle() {
         const target = this.pathTarget;
         if (target && !this.stageAllowed(target)) {
-            if (APPLICANT_STAGES.includes(target) || target === 'Submitted' && !this.canAct) return 'Waiting for the applicant';
-            return target === 'Approved' ? 'Needs a Loan Manager' : 'Needs a Loan Officer';
+            if (APPLICANT_STAGES.includes(target) || target === 'Submitted' && !this.canAct) return t('pathWaitingApplicant');
+            return target === 'Approved' ? t('pathNeedsManager') : t('pathNeedsOfficer');
         }
         return '';
     }
@@ -340,12 +376,12 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
 
     get roleHint() {
         if (this.closed) return null;
-        if (!this.canAct) return 'View only. Status changes need the Loan Officer or Loan Manager permission.';
-        if (this.app.status === 'Pending Manager Approval' && !this.app.canManager) return 'Waiting for a Loan Manager decision.';
+        if (!this.canAct) return t('hintViewOnly');
+        if (this.app.status === 'Pending Manager Approval' && !this.app.canManager) return t('hintWaitingManager');
         if ((this.app.status === 'Submitted' || this.app.status === 'Under Review') && !this.app.canOfficer) {
-            return 'Waiting for a Loan Officer decision.';
+            return t('hintWaitingOfficer');
         }
-        if (APPLICANT_STAGES.includes(this.app.status)) return 'The applicant is still completing this application.';
+        if (APPLICANT_STAGES.includes(this.app.status)) return t('hintApplicantCompleting');
         return null;
     }
 
@@ -370,9 +406,49 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         const dialog = STATUS_DIALOG[status];
         if (dialog) {
             this.statusModal = { ...dialog };
+            this.lastDraft = '';
+            this.draftInfo = '';
+            if (dialog.aiDraft) this.loadDraft();
         } else {
             this.applyStatus();
         }
+    }
+
+    /** Fills the comment with a draft, unless the reviewer has already typed their own text. */
+    async loadDraft() {
+        const seq = ++this.draftSeq;
+        this.drafting = true;
+        try {
+            const result = await draftComment({
+                applicationId: this.recordId,
+                status: this.targetStatus,
+                approvedAmount: this.statusAmount === '' || this.statusAmount === undefined ? null : Number(this.statusAmount)
+            });
+            if (seq !== this.draftSeq || !this.statusModal) return;
+            const untouched = !this.statusNote || this.statusNote === this.lastDraft;
+            if (untouched && result && result.text) {
+                this.statusNote = result.text;
+                this.lastDraft = result.text;
+            }
+            const toApplicant = this.targetStatus === 'More Information Required';
+            this.draftInfo = toApplicant && !(result && result.text)
+                ? t('draftNothingOutstanding')
+                : result && result.aiGenerated
+                ? (toApplicant ? t('draftAiApplicant') : t('draftAiInternal'))
+                : (toApplicant ? t('draftBuiltApplicant') : t('draftBuiltInternal'));
+        } catch (e) {
+            if (seq === this.draftSeq) this.draftInfo = t('draftUnavailable');
+        } finally {
+            if (seq === this.draftSeq) this.drafting = false;
+        }
+    }
+
+    regenerateDraft() {
+        // Regenerate replaces the text only while it is still the last draft.
+        if (this.statusNote && this.statusNote !== this.lastDraft) {
+            this.statusNote = '';
+        }
+        this.loadDraft();
     }
 
     handleNote(event) {
@@ -401,14 +477,14 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
                 note: this.statusNote,
                 amount: this.statusAmount === '' || this.statusAmount === undefined ? null : Number(this.statusAmount)
             });
-            this.toast(result.success ? 'success' : 'error', result.success ? 'Status updated' : 'Status not changed', result.message);
+            this.toast(result.success ? 'success' : 'error', result.success ? t('toastStatusUpdated') : t('toastStatusNotChanged'), result.message);
             if (result.success) {
                 this.statusModal = undefined;
                 this.selectedStatus = undefined;
                 await this.afterChange();
             }
         } catch (e) {
-            this.toast('error', 'Status not changed', this.reduceError(e));
+            this.toast('error', t('toastStatusNotChanged'), this.reduceError(e));
         } finally {
             this.saving = false;
         }
@@ -426,22 +502,22 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         const verified = req.filter((d) => d.status === 'Verified').length;
         const rejected = req.filter((d) => d.status === 'Rejected').length;
         const items = [
-            { key: 'uploaded', label: 'Required Documents Uploaded', value: uploaded + ' / ' + req.length, ok: req.length > 0 && uploaded === req.length },
+            { key: 'uploaded', label: t('readyUploaded'), value: uploaded + ' / ' + req.length, ok: req.length > 0 && uploaded === req.length },
             {
                 key: 'verified',
-                label: 'Documents Verified',
-                value: rejected ? verified + ' / ' + req.length + ' · ' + rejected + ' rejected' : verified + ' / ' + req.length,
+                label: t('readyVerified'),
+                value: rejected ? verified + ' / ' + req.length + ' · ' + t('readyRejected', { n: rejected }) : verified + ' / ' + req.length,
                 ok: req.length > 0 && verified === req.length,
                 bad: rejected > 0
             },
-            { key: 'email', label: 'Email Verified', value: this.app.emailVerified ? 'Yes' : 'No', ok: this.app.emailVerified },
+            { key: 'email', label: t('readyEmail'), value: this.app.emailVerified ? t('yes') : t('no'), ok: this.app.emailVerified },
             {
                 key: 'consent',
-                label: 'Privacy Consent & Declaration',
-                value: this.app.privacyConsent && this.app.declarationAccepted ? 'Given' : 'Missing',
+                label: t('readyConsent'),
+                value: this.app.privacyConsent && this.app.declarationAccepted ? t('given') : t('missing'),
                 ok: this.app.privacyConsent && this.app.declarationAccepted
             },
-            { key: 'profile', label: 'Applicant Profile Complete', value: this.app.borrowerProfileComplete ? 'Yes' : 'No', ok: this.app.borrowerProfileComplete }
+            { key: 'profile', label: t('readyProfile'), value: this.app.borrowerProfileComplete ? t('yes') : t('no'), ok: this.app.borrowerProfileComplete }
         ];
         return items.map((item) => {
             let icon = 'utility:warning';
@@ -460,8 +536,8 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     get readinessSummary() {
         const open = this.readinessItems.filter((i) => !i.ok).length;
         return open === 0
-            ? { label: 'Ready for Decision', cls: 'doc-chip chip-green' }
-            : { label: open + (open === 1 ? ' Item to Check' : ' Items to Check'), cls: 'doc-chip chip-amber' };
+            ? { label: t('readyForDecision'), cls: 'doc-chip chip-green' }
+            : { label: open === 1 ? t('oneItemToCheck') : t('itemsToCheck', { n: open }), cls: 'doc-chip chip-amber' };
     }
 
     // ---------- borrower snapshot ----------
@@ -475,11 +551,74 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     }
 
     get approvedHint() {
-        return this.hasApprovedAmount ? 'Final approval' : 'Not decided';
+        return this.hasApprovedAmount ? t('finalApproval') : t('notDecided');
+    }
+
+    // ---------- credit grade ----------
+
+    get hasCreditGrade() {
+        return !!this.app.creditGrade;
+    }
+
+    get creditGradeBadge() {
+        return t('gradeBadge', { grade: this.app.creditGrade });
+    }
+
+    get creditOutcomeLabel() {
+        return localValue(this.app.creditOutcome);
+    }
+
+    get creditGradeBadgeClass() {
+        return 'badge badge-' + (GRADE_TONES[this.app.creditGrade] || 'neutral');
+    }
+
+    get creditGradeTextClass() {
+        return 'grade grade-' + (GRADE_TONES[this.app.creditGrade] || 'neutral');
+    }
+
+    get creditGradeHint() {
+        if (!this.hasCreditGrade) return t('gradeNotFetched');
+        const capacity = this.app.repaymentCapacity;
+        return t('gradeCategory', { category: dash(this.app.creditCategory) })
+            + (capacity !== null && capacity !== undefined ? t('gradeCapacity', { n: capacity }) : '');
+    }
+
+    get creditGradeTitle() {
+        if (!this.hasCreditGrade) return '';
+        const when = this.app.creditFetchedDate ? new Date(this.app.creditFetchedDate).toLocaleString(DATE_LOCALE) : '';
+        return t('gradeFetched') + (this.app.creditFetchedBy ? t('gradeFetchedBy', { name: this.app.creditFetchedBy }) : '')
+            + (when ? t('gradeFetchedOn', { when }) : '');
+    }
+
+    get fetchGradeDisabled() {
+        return this.saving || this.app.status !== CREDIT_GRADE_STATUS;
+    }
+
+    get fetchGradeTitle() {
+        return this.app.status === CREDIT_GRADE_STATUS
+            ? t('fetchGradeTitle')
+            : t('fetchGradeOnlyWhen', { status: valueLabel(CREDIT_GRADE_STATUS) });
+    }
+
+    get fetchGradeLabel() {
+        return this.hasCreditGrade ? t('refetchGrade') : t('fetchGrade');
+    }
+
+    async handleFetchCreditGrade() {
+        this.saving = true;
+        try {
+            const result = await fetchCreditGrade({ recordId: this.recordId });
+            this.toast(result.success ? 'success' : 'error', result.success ? t('toastGradeFetched') : t('toastGradeNotFetched'), result.message);
+            if (result.success) await this.afterChange();
+        } catch (e) {
+            this.toast('error', t('toastGradeNotFetched'), this.reduceError(e));
+        } finally {
+            this.saving = false;
+        }
     }
 
     get employmentText() {
-        return dash(this.app.borrowerEmploymentType);
+        return dash(valueLabel(this.app.borrowerEmploymentType));
     }
 
     get employerText() {
@@ -492,7 +631,7 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
 
     get coApplicantText() {
         const count = Math.max(0, (this.app.applicants || []).length - 1);
-        return count === 0 ? 'None' : String(count);
+        return count === 0 ? t('none') : String(count);
     }
 
     // ---------- documents ----------
@@ -504,7 +643,7 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     get docProgressText() {
         const req = this.requiredDocs;
         const verified = req.filter((d) => d.status === 'Verified').length;
-        return verified + ' / ' + req.length + ' verified';
+        return t('docsVerified', { verified, total: req.length });
     }
 
     get verifiedPercent() {
@@ -544,15 +683,17 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
                 iconClass = 'doc-icon-tile tile-amber';
                 chipClass = 'doc-chip chip-amber';
             }
-            let detail = status;
-            if (d.fileName) detail = status + ' · ' + d.fileName;
-            if (status === 'Rejected' && d.reviewerComments) detail = 'Rejected · ' + d.reviewerComments;
+            const statusText = docStatusLabel(status);
+            let detail = statusText;
+            if (d.fileName) detail = statusText + ' · ' + d.fileName;
+            if (status === 'Rejected' && d.reviewerComments) detail = statusText + ' · ' + d.reviewerComments;
             const hasFile = !!d.contentDocumentId;
             const canVerify = this.canReviewDocs && hasFile && status !== 'Verified';
             const canReject = this.canReviewDocs && hasFile && status !== 'Rejected';
             return {
                 ...d,
                 status,
+                statusLabel: statusText,
                 icon,
                 iconClass,
                 chipClass,
@@ -618,11 +759,11 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         this.saving = true;
         try {
             const result = await reviewDocument({ documentId, decision, comment });
-            this.toast(result.success ? 'success' : 'error', result.success ? 'Document updated' : 'Document not updated', result.message);
+            this.toast(result.success ? 'success' : 'error', result.success ? t('toastDocUpdated') : t('toastDocNotUpdated'), result.message);
             if (result.success) await this.afterChange();
             return result.success;
         } catch (e) {
-            this.toast('error', 'Document not updated', this.reduceError(e));
+            this.toast('error', t('toastDocNotUpdated'), this.reduceError(e));
             return false;
         } finally {
             this.saving = false;
@@ -638,16 +779,16 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     get historyItems() {
         return (this.app.history || []).map((h) => {
             const [icon, iconClass] = HISTORY_ICONS[h.action] || ['utility:record', 'tl-icon tl-navy'];
-            return { ...h, icon, iconClass };
+            return { ...h, actionLabel: valueLabel(h.action), icon, iconClass };
         });
     }
 
     get officerComments() {
-        return this.app.officer?.comments || 'No comments';
+        return this.app.officer?.comments || t('noComments');
     }
 
     get managerComments() {
-        return this.app.manager?.comments || 'No comments';
+        return this.app.manager?.comments || t('noComments');
     }
 
     get hasApplicants() {
@@ -662,12 +803,38 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         return (this.app.applicants || []).map((a) => ({
             ...a,
             initials: (a.name || '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join(''),
-            typeLabel: a.applicantType || 'Applicant',
+            typeLabel: a.applicantType ? localValue(a.applicantType) : t('applicant'),
             contact: [a.email, a.mobile].filter(Boolean).join(' · ')
         }));
     }
 
     // Opens the applicant record in a new browser tab.
+    // ---------- opportunity ----------
+
+    get opportunityChip() {
+        return 'badge ' + (this.app.opportunityWon ? 'badge-success' : this.app.opportunityClosed ? 'badge-danger' : 'badge-info');
+    }
+
+    get opportunityStageLabel() {
+        return localValue(this.app.opportunityStage);
+    }
+
+    get opportunityDetail() {
+        const amount = this.app.opportunityAmount;
+        return [
+            amount == null ? null : new Intl.NumberFormat(intlLocale('en-US'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount),
+            this.app.opportunityClosed ? (this.app.opportunityWon ? t('oppWon') : t('oppLost')) : t('oppOpen')
+        ].filter(Boolean).join(' · ');
+    }
+
+    openRecord(event) {
+        const { id, object } = event.currentTarget.dataset;
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: { recordId: id, objectApiName: object, actionName: 'view' }
+        });
+    }
+
     openApplicant(event) {
         this[NavigationMixin.GenerateUrl]({
             type: 'standard__recordPage',
@@ -677,17 +844,59 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
 
     // ---------- edit ----------
 
+    // An approved application is read-only.
+    get docModalTitle() {
+        return t('rejectDocTitle', { name: this.docModal?.name || '' });
+    }
+
+    get editTitle() {
+        return t('editTitle', { name: this.app?.name || '' });
+    }
+
+    get canEdit() {
+        return this.app?.status !== 'Approved';
+    }
+
+    get showEditModal() {
+        return this.editOpen && this.canEdit;
+    }
+
     openEdit() {
-        this.editOpen = true;
+        if (this.canEdit) this.editOpen = true;
     }
 
     closeEdit() {
         this.editOpen = false;
     }
 
+    // ---------- change owner ----------
+
+    get canChangeOwner() {
+        return this.canAct && !this.closed;
+    }
+
+    get ownerLabel() {
+        return this.app.ownerName || '—';
+    }
+
+    /** Change owner pop-up (page-level LightningModal, so it always fits the screen). */
+    async openOwner() {
+        const result = await OptimaOwnerModal.open({
+            size: 'small',
+            label: t('changeOwnerOf', { name: this.app.name }),
+            recordId: this.recordId,
+            applicationName: this.app.name,
+            currentOwnerId: this.app.ownerId
+        });
+        if (result?.saved) {
+            this.toast('success', t('toastOwnerChanged'), result.message);
+            await this.afterChange();
+        }
+    }
+
     async handleEditSuccess() {
         this.editOpen = false;
-        this.toast('success', 'Saved', this.app.name + ' was updated.');
+        this.toast('success', t('toastSaved'), t('toastWasUpdated', { name: this.app.name }));
         await this.afterChange();
     }
 
@@ -713,6 +922,6 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
     reduceError(e) {
         if (e?.body?.message) return e.body.message;
         if (Array.isArray(e?.body)) return e.body.map((b) => b.message).join(', ');
-        return e?.message || 'Something went wrong.';
+        return e?.message || t('somethingWrong');
     }
 }

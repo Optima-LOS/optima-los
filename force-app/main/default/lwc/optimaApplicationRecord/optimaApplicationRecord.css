@@ -645,10 +645,17 @@
 
 .snapshot {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     border: 1px solid var(--o-line);
     border-radius: 10px;
 }
+.grade { font-size: 22px; font-weight: 800; }
+.grade-success { color: var(--o-green-dark); }
+.grade-info { color: #0f6f9a; }
+.grade-warning { color: var(--o-warning); }
+.grade-danger { color: var(--o-danger); }
+.grade-neutral { color: var(--o-ink); }
+.snap-sub { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--o-muted); }
 .snap { padding: 10px 14px; border-left: 1px solid var(--o-line); min-width: 0; }
 .snap:first-child { border-left: 0; }
 .snap-value {
@@ -666,6 +673,11 @@
 
 @media (max-width: 1100px) {
     .columns-ready { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1400px) {
+    .snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .snap:nth-child(3) { border-left: 0; }
+    .snap:nth-child(n + 3) { border-top: 1px solid var(--o-line); }
 }
 @media (max-width: 640px) {
     .snapshot { grid-template-columns: minmax(0, 1fr); }
@@ -707,3 +719,12 @@
 }
 
 .panel-actions { display: flex; align-items: center; gap: 10px; }
+/* Owner chip in the header */
+.owner-chip { display: inline-flex; align-items: center; gap: 4px; }
+.owner-chip-icon { --slds-c-icon-color-foreground-default: #6b6990; }
+
+/* Opportunity card */
+.opp-avatar { background: var(--o-green-soft, #eef7e1); color: #4a7d0f; }
+/* AI-drafted comment note under the reviewer's comment box */
+.ai-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -4px; font-size: 12px; color: var(--o-muted, #6b6990); }
+.ai-draft-icon { --slds-c-icon-color-foreground-default: #7b3f98; }

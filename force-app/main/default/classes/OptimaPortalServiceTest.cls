@@ -206,15 +206,31 @@ private class OptimaPortalServiceTest {
         Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizePhone('(503) 7012-3456'));
         Assert.areEqual('+503 2234-5678', OptimaPortalService.normalizePhone('00503 2234-5678'));
         Assert.areEqual('+503 6123-4567', OptimaPortalService.normalizePhone('6123.4567'));
-        // International numbers are accepted and kept as entered.
-        Assert.areEqual('+1 202 555 0100', OptimaPortalService.normalizePhone(' +1 202 555 0100 '));
-        Assert.areEqual('12345678', OptimaPortalService.normalizePhone('12345678'));
-        for (String invalid : new List<String>{ '123456', '+1 202 555 0100 99999', 'call me', null }) {
+        // El Salvador numbers only: 8 digits starting with 2, 6 or 7.
+        for (String invalid : new List<String>{
+            '123456', '12345678', '80123456', '7012345', '+1 202 555 0100', '+44 7012 3456 7', '9555333234', 'call me', null
+        }) {
             try {
                 OptimaPortalService.normalizePhone(invalid);
                 Assert.fail('Expected INVALID_PHONE for ' + invalid);
             } catch (Exception e) {
                 assertCode('INVALID_PHONE', e);
+            }
+        }
+    }
+
+    @IsTest
+    static void nitUsesTheDuiFormat() {
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit('012345678'));
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit(' 01234567-8 '));
+        Assert.isNull(OptimaPortalService.normalizeNit(''));
+        Assert.isNull(OptimaPortalService.normalizeNit(null));
+        for (String invalid : new List<String>{ '0614-150590-101-2', '1234567', 'ABCDEFGHI', '01234567-89' }) {
+            try {
+                OptimaPortalService.normalizeNit(invalid);
+                Assert.fail('Expected INVALID_NIT for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_NIT', e);
             }
         }
     }
@@ -263,6 +279,14 @@ private class OptimaPortalServiceTest {
 
         Assert.areEqual(25, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 14)));
         Assert.areEqual(26, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 15)));
+
+        // The upload setting is capped at 20 MB.
+        OptimaPortalService.settingsCache = (Optima_Portal_Setting__mdt) JSON.deserialize(
+            '{"Max_File_Size_MB__c": 50}',
+            Optima_Portal_Setting__mdt.class
+        );
+        Assert.areEqual(20L * 1024 * 1024, OptimaPortalService.maxFileBytes());
+        OptimaPortalService.settingsCache = null;
 
         String cleaned = OptimaPortalService.cleanText('  <script>Ana</script>   López ', 80);
         Assert.isFalse(cleaned.contains('<'));

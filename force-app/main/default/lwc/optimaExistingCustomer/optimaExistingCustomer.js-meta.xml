@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Existing Customer</masterLabel>
+    <description>Existing customers applying again: email + ID number + product, then an email code. Opens a new application prefilled with the customer's details.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="applicationPath" type="String" label="Application form page path (used in the emailed link)" default="/applicationform" />
+            <property name="visualImage" type="String" label="Side image (path inside OptimaAssets)" default="img/f_cre_persona.jpg" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

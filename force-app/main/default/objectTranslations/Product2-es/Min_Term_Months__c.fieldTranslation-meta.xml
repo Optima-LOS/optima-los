@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Solo préstamos.</help>
+    <label>Plazo mínimo (meses)</label>
+    <name>Min_Term_Months__c</name>
+</CustomFieldTranslation>

@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Returns the current status, submission date and document progress of a loan application.</description>
+    <developerName>Optima_GetApplicationStatus</developerName>
     <invocationTarget>GetApplicationStatusAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_GetApplicationStatus</localDeveloperName>
     <masterLabel>Get Loan Application Status</masterLabel>
 </GenAiFunction>

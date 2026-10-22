@@ -23,7 +23,7 @@ private class OptimaApplicationRecordControllerTest {
             };
         }
         ApplicationForm app = new ApplicationForm(Status__c = 'In Progress', Product_Name__c = 'Personal Loan',
-            Requested_Amount__c = 25000, Term_Months__c = 36, Channel__c = 'Digital Portal',
+            Requested_Amount__c = 25000, Term_Months__c = 36, Channel__c = 'Website',
             Preferred_Language__c = 'en');
         Database.insert(app, AccessLevel.SYSTEM_MODE);
         OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ app },
@@ -83,6 +83,13 @@ private class OptimaApplicationRecordControllerTest {
         DocumentChecklistItem payStubs = [SELECT Id FROM DocumentChecklistItem WHERE Name = 'Pay stubs' WITH SYSTEM_MODE];
         payStubs.Status = 'Accepted';
         Database.update(payStubs, AccessLevel.SYSTEM_MODE);
+        System.runAs(userFor('recofficer')) {
+            OptimaApplicationRecordController.Result noGrade = OptimaApplicationRecordController.changeStatus(
+                appId, 'Pending Manager Approval', 'Looks good', null);
+            Assert.isFalse(noGrade.success, 'Credit grade must be fetched first');
+            Assert.isTrue(noGrade.message.contains('credit grade'), noGrade.message);
+        }
+        Database.update(new ApplicationForm(Id = appId, Credit_Grade__c = 'B'), AccessLevel.SYSTEM_MODE);
         System.runAs(userFor('recofficer')) {
             OptimaApplicationRecordController.Result approved = OptimaApplicationRecordController.changeStatus(
                 appId, 'Pending Manager Approval', 'Looks good', null);
@@ -234,5 +241,42 @@ private class OptimaApplicationRecordControllerTest {
         String expected = OptimaDocumentChecklistService.expectedValue(a, 'FirstName, BirthDate, Monthly_Income__c, Nope__c',
             Schema.SObjectType.Applicant.fields.getMap());
         Assert.isTrue(expected.startsWith('Ana '), expected);
+    }
+
+    @IsTest
+    static void spanishMessagesForSpanishUsers() {
+        Id appId = app().Id;
+        OptimaLosI18n.languageOverride = 'es';
+        System.runAs(userFor('recviewer')) {
+            OptimaApplicationRecordController.Result r = OptimaApplicationRecordController.changeStatus(appId, 'Submitted', null, null);
+            Assert.isFalse(r.success);
+            Assert.isTrue(r.message.startsWith('No completado. Solo los oficiales de crédito'), r.message);
+            Assert.isTrue(OptimaApplicationRecordController.changeOwner(appId, null, null).message.startsWith('Solo los oficiales'));
+        }
+        System.runAs(userFor('recofficer')) {
+            OptimaApplicationRecordController.Result moved = OptimaApplicationRecordController.changeStatus(appId, 'Submitted', null, null);
+            Assert.isTrue(moved.success, moved.message);
+            Assert.isTrue(moved.message.endsWith(' pasó a Enviada.'), moved.message);
+
+            // Review decisions go through LoanReviewService, localized for the record page.
+            OptimaApplicationRecordController.Result noReason = OptimaApplicationRecordController.changeStatus(appId, 'Rejected', '', null);
+            Assert.isFalse(noReason.success);
+            Assert.isTrue(noReason.message.contains('Se requiere un motivo de rechazo.'), noReason.message);
+
+            OptimaApplicationRecordController.Result grade = OptimaApplicationRecordController.fetchCreditGrade(appId);
+            Assert.isFalse(grade.success);
+            Assert.isTrue(grade.message.contains('mientras la solicitud está En revisión'), grade.message);
+
+            Id docId = [SELECT Id FROM DocumentChecklistItem WHERE Name = 'Pay stubs' WITH SYSTEM_MODE].Id;
+            OptimaApplicationRecordController.Result noFile = OptimaApplicationRecordController.reviewDocument(docId, 'Verified', null);
+            Assert.isTrue(noFile.message.contains('No se ha cargado ningún archivo para Pay stubs'), noFile.message);
+
+            for (OptimaApplicationRecordController.OwnerOption o : OptimaApplicationRecordController.getOwnerOptions()) {
+                Assert.isFalse(o.detail.contains('Loan officer') || o.detail.contains('waiting for'), o.detail);
+            }
+        }
+        Assert.areEqual('Registro creado', OptimaApplicationRecordController.labelFor('created'));
+        Assert.areEqual('Elegible', OptimaApplicationRecordController.gradeOutcomeLabel('Eligible'));
+        Assert.areEqual('No elegible', OptimaApplicationRecordController.gradeOutcomeLabel('Decline'));
     }
 }

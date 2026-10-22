@@ -5,8 +5,9 @@
     <changePasswordTemplate>unfiled$public/CommunityChangePasswordEmailTemplate</changePasswordTemplate>
     <communityRoles/>
     <description>Site for Enhanced Web Chat deployment: MIAW_Channel.</description>
+    <disablePvtPagesForPwdResetInLWR>false</disablePvtPagesForPwdResetInLWR>
     <disableReputationRecordConversations>true</disableReputationRecordConversations>
-    <emailSenderAddress>khateeja.k@theksquaregroup.com.invalid</emailSenderAddress>
+    <emailSenderAddress>mahesh.cheegiti@theksquaregroup.com.invalid</emailSenderAddress>
     <emailSenderName>ESW_MIAW_Channel_1759656140823</emailSenderName>
     <embeddedLoginEnabled>false</embeddedLoginEnabled>
     <enableApexCDNCaching>true</enableApexCDNCaching>
@@ -47,6 +48,7 @@
     </networkPageOverrides>
     <newSenderAddress>khateeja.k@theksquaregroup.com</newSenderAddress>
     <picassoSite>ESW_MIAW_Channel_17596561408231</picassoSite>
+    <secondaryEmailSenderEnabled>false</secondaryEmailSenderEnabled>
     <selfRegistration>false</selfRegistration>
     <sendWelcomeEmail>false</sendWelcomeEmail>
     <site>ESW_MIAW_Channel_1759656140823</site>

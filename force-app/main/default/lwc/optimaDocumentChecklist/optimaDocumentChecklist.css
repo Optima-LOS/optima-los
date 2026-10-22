@@ -131,6 +131,18 @@
     color: var(--o-muted);
 }
 
+/* Accepted types and size, next to each Upload button. */
+.file-rules {
+    justify-self: start;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--o-bg);
+    color: var(--o-muted);
+}
+
 .file {
     display: inline-flex;
     align-items: center;

@@ -7,6 +7,7 @@ public class OptimaPortalException extends Exception {
     public static final String INVALID_EMAIL = 'INVALID_EMAIL';
     public static final String INVALID_DUI = 'INVALID_DUI';
     public static final String INVALID_PHONE = 'INVALID_PHONE';
+    public static final String INVALID_NIT = 'INVALID_NIT';
     public static final String UNDERAGE = 'UNDERAGE';
     public static final String INVALID_PRODUCT = 'INVALID_PRODUCT';
     public static final String AMOUNT_OUT_OF_RANGE = 'AMOUNT_OUT_OF_RANGE';
@@ -31,4 +32,8 @@ public class OptimaPortalException extends Exception {
     public static final String OTP_SEND_FAILED = 'OTP_SEND_FAILED';
     public static final String DOCUMENT_LOCKED = 'DOCUMENT_LOCKED';
     public static final String REQUEST_INCOMPLETE = 'REQUEST_INCOMPLETE';
+    // Existing customers: registration with a customer's email is redirected to the Existing customer screen.
+    public static final String EXISTING_CUSTOMER = 'EXISTING_CUSTOMER';
+    // Only when OTP is switched off: email + ID number did not match a customer.
+    public static final String CUSTOMER_NOT_FOUND = 'CUSTOMER_NOT_FOUND';
 }

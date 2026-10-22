@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSetTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <valueTranslation>
+        <masterLabel>Application Submitted</masterLabel>
+        <translation>Solicitud enviada</translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Under Review</masterLabel>
+        <translation>En revisión</translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Awaiting Approval</masterLabel>
+        <translation>En espera de aprobación</translation>
+    </valueTranslation>
+</StandardValueSetTranslation>

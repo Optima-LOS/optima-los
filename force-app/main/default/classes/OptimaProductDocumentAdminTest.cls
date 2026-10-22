@@ -138,4 +138,18 @@ private class OptimaProductDocumentAdminTest {
         Assert.areEqual(0, v.documents[0].usedCount);
         Assert.areEqual('Tax_Return_2025', OptimaProductDocumentAdmin.codeFrom('  Tax Return 2025! '));
     }
+
+    @IsTest
+    static void spanishUserGetsSpanishValidation() {
+        OptimaLosI18n.languageOverride = 'es';
+        OptimaProductDocumentAdmin.DocumentInput input = new OptimaProductDocumentAdmin.DocumentInput();
+        input.productId = loan().Id;
+        input.name = ' ';
+        try {
+            OptimaProductDocumentAdmin.saveDocument(JSON.serialize(input));
+            Assert.fail('Missing name');
+        } catch (AuraHandledException e) {
+            Assert.areEqual('Ingrese el nombre del documento.', e.getMessage());
+        }
+    }
 }

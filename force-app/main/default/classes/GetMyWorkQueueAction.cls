@@ -27,13 +27,7 @@ public with sharing class GetMyWorkQueueAction {
             try {
                 OptimaHomeController.Summary s = OptimaHomeController.getSummary();
                 if (request != null && request.focus != null && request.focus.trim().toLowerCase() == 'overdue') {
-                    List<OptimaHomeController.WorkItem> overdue = new List<OptimaHomeController.WorkItem>();
-                    for (OptimaHomeController.WorkItem w : s.mine) {
-                        if (w.hoursWaiting != null && w.hoursWaiting > s.waitingHours) {
-                            overdue.add(w);
-                        }
-                    }
-                    s.mine = overdue;
+                    onlyOverdue(s);
                 }
                 r.myWork = describe(s);
             } catch (Exception e) {
@@ -44,8 +38,18 @@ public with sharing class GetMyWorkQueueAction {
         return responses;
     }
 
-    @TestVisible
-    private static String describe(OptimaHomeController.Summary s) {
+    public static void onlyOverdue(OptimaHomeController.Summary s) {
+        List<OptimaHomeController.WorkItem> overdue = new List<OptimaHomeController.WorkItem>();
+        for (OptimaHomeController.WorkItem w : s.mine) {
+            if (w.hoursWaiting != null && w.hoursWaiting > s.waitingHours) {
+                overdue.add(w);
+            }
+        }
+        s.mine = overdue;
+    }
+
+    /** Plain-text work queue; also used by Optima Copilot in Slack. */
+    public static String describe(OptimaHomeController.Summary s) {
         List<String> lines = new List<String>();
         lines.add('Your queue: ' + s.myQueue + (s.myQueue == 1 ? ' application' : ' applications')
             + ' · ' + s.myOverdue + ' overdue (over ' + s.waitingHours + 'h) · ' + s.docsToVerify + ' documents to verify.');

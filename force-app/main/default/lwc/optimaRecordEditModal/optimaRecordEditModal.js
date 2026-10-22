@@ -2,6 +2,11 @@ import { api, wire } from 'lwc';
 import LightningModal from 'lightning/modal';
 import { getObjectInfo, getPicklistValuesByRecordType } from 'lightning/uiObjectInfoApi';
 import { getRecord, updateRecord } from 'lightning/uiRecordApi';
+import { makeT, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
 
 const NUMBER_TYPES = new Set(['Double', 'Currency', 'Int', 'Percent']);
 const TEXT_INPUT_TYPES = { Email: 'email', Phone: 'tel', Url: 'url', String: 'text' };
@@ -30,6 +35,10 @@ export default class OptimaRecordEditModal extends LightningModal {
     saving = false;
     errorMessage;
 
+    get L() {
+        return L;
+    }
+
     get fieldNames() {
         return (this.sections || []).flatMap((s) => (s.fields || []).map((f) => (typeof f === 'string' ? f : f.name)));
     }
@@ -47,7 +56,7 @@ export default class OptimaRecordEditModal extends LightningModal {
         if (data) {
             this.info = data;
         } else if (error) {
-            this.errorMessage = 'The form could not be loaded.';
+            this.errorMessage = t('formLoadError');
         }
     }
 
@@ -70,7 +79,7 @@ export default class OptimaRecordEditModal extends LightningModal {
             this.values = { ...values };
             this.loaded = true;
         } else if (error) {
-            this.errorMessage = 'The record could not be loaded.';
+            this.errorMessage = t('recordLoadError');
         }
     }
 
@@ -111,17 +120,22 @@ export default class OptimaRecordEditModal extends LightningModal {
             isDate: false,
             isTextarea: false,
             isPicklist: false,
+            isLookup: false,
             isToggle: false
         };
         if (type === 'Boolean') {
             view.isToggle = true;
             view.checked = value ? 'true' : 'false';
-            view.stateLabel = value ? 'Yes' : 'No';
+            view.stateLabel = value ? t('yes') : t('no');
         } else if (type === 'Picklist') {
             view.isPicklist = true;
             const options = (this.picklists[name]?.values || []).map((o) => ({ label: o.label, value: o.value }));
-            view.options = view.required ? options : [{ label: '--None--', value: '' }, ...options];
+            view.options = view.required ? options : [{ label: t('none'), value: '' }, ...options];
             view.value = value === null ? '' : value;
+        } else if (type === 'Reference' && meta.referenceToInfos?.length) {
+            view.isLookup = true;
+            view.lookupObject = meta.referenceToInfos[0].apiName;
+            view.value = value || null;
         } else if (type === 'TextArea') {
             view.isTextarea = true;
             view.value = value || '';
@@ -145,13 +159,18 @@ export default class OptimaRecordEditModal extends LightningModal {
         this.values = { ...this.values, [field]: event.detail.value };
     }
 
+    handleLookup(event) {
+        const field = event.target.dataset.field;
+        this.values = { ...this.values, [field]: event.detail.recordId || null };
+    }
+
     toggle(event) {
         const field = event.currentTarget.dataset.field;
         this.values = { ...this.values, [field]: !this.values[field] };
     }
 
     get saveLabel() {
-        return this.saving ? 'Saving…' : 'Save changes';
+        return this.saving ? t('saving') : t('saveChanges');
     }
 
     get saveDisabled() {
@@ -174,7 +193,7 @@ export default class OptimaRecordEditModal extends LightningModal {
         const inputs = [...this.template.querySelectorAll('[data-validate]')];
         const valid = inputs.reduce((ok, input) => input.reportValidity() && ok, true);
         if (!valid) {
-            this.errorMessage = 'Check the highlighted fields.';
+            this.errorMessage = t('checkFields');
             return;
         }
         const changed = {};
@@ -199,7 +218,7 @@ export default class OptimaRecordEditModal extends LightningModal {
                 ...(output.errors || []).map((x) => x.message),
                 ...Object.values(output.fieldErrors || {}).flat().map((x) => x.message)
             ];
-            this.errorMessage = messages.join(' ') || e?.body?.message || 'The changes could not be saved.';
+            this.errorMessage = messages.join(' ') || e?.body?.message || t('saveError');
         } finally {
             this.saving = false;
         }

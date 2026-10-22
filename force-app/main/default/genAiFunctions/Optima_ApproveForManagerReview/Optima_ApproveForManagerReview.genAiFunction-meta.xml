@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Loan Officer decision: moves a Submitted or Under Review application to Pending Manager Approval and notifies the Loan Manager.</description>
+    <developerName>Optima_ApproveForManagerReview</developerName>
     <invocationTarget>ApproveForManagerReviewAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_ApproveForManagerReview</localDeveloperName>
     <masterLabel>Approve for Manager Review</masterLabel>
 </GenAiFunction>

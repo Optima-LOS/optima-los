@@ -46,14 +46,14 @@ public with sharing class OptimaApplicantRecordController {
         List<Applicant> rows = [
             SELECT Id, Name, FirstName, LastName, Role, Email, Phone,
                 BirthDate, Gender__c, Marital_Status__c, Nationality__c, Preferred_Language__c,
-                Address_Line__c, Municipality__c, Department__c, Employment_Type__c, Employer_Business_Name__c,
+                Address_Line__c, Municipality__c, Department__c, toLabel(Employment_Type__c), Employer_Business_Name__c,
                 Occupation__c, Monthly_Income__c, Years_In_Business__c, Personal_Info_Completed__c,
                 DUI_Number__c, NIT_Number__c, ApplicationFormId, ApplicationForm.Name,
                 ApplicationForm.Status__c, ApplicationForm.Product_Name__c
             FROM Applicant WHERE Id = :recordId WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
-            throw new AuraHandledException('This applicant is not available.');
+            throw new AuraHandledException(OptimaLosI18n.t('This applicant is not available.', 'Este solicitante no está disponible.'));
         }
         Applicant a = rows[0];
 
@@ -77,7 +77,8 @@ public with sharing class OptimaApplicantRecordController {
         v.gender = a.Gender__c;
         v.maritalStatus = a.Marital_Status__c;
         v.nationality = a.Nationality__c;
-        v.language = a.Preferred_Language__c == 'es' ? 'Spanish' : a.Preferred_Language__c == 'en' ? 'English' : a.Preferred_Language__c;
+        v.language = a.Preferred_Language__c == 'es' ? OptimaLosI18n.t('Spanish', 'Español')
+            : a.Preferred_Language__c == 'en' ? OptimaLosI18n.t('English', 'Inglés') : a.Preferred_Language__c;
         v.addressLine = a.Address_Line__c;
         v.municipality = a.Municipality__c;
         v.department = a.Department__c == null ? null : a.Department__c.replace('_', ' ');
@@ -112,7 +113,8 @@ public with sharing class OptimaApplicantRecordController {
             i.nit = a.NIT_Number__c;
             return i;
         } catch (Exception e) {
-            throw new AuraHandledException('You do not have access to identity numbers.');
+            throw new AuraHandledException(OptimaLosI18n.t('You do not have access to identity numbers.',
+                'No tiene acceso a los números de identidad.'));
         }
     }
 

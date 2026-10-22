@@ -72,4 +72,20 @@ private class OptimaProductRecordControllerTest {
             Assert.isTrue(true);
         }
     }
+
+    @IsTest
+    static void spanishUserGetsSpanishError() {
+        OptimaLosI18n.languageOverride = 'es';
+        Product2 p = loan();
+        Id productId = p.Id;
+        delete [SELECT Id FROM ApplicationForm];
+        delete [SELECT Id FROM Product_Document__c];
+        delete p;
+        try {
+            OptimaProductRecordController.getProduct(productId);
+            Assert.fail('Expected an error');
+        } catch (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+    }
 }

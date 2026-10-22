@@ -96,6 +96,22 @@ public with sharing class SlackNotificationService {
             return this;
         }
 
+        /** An interactive button: Slack sends the click (actionId, value) to the Optima interactivity endpoint.
+         *  style: null, 'primary' or 'danger'. */
+        public Notification addAction(String label, String actionId, String value, String style) {
+            if (String.isBlank(label) || String.isBlank(actionId)) {
+                throw new SlackNotificationException('Slack action label and id are required.');
+            }
+            if (buttons.size() >= MAX_BUTTONS) {
+                throw new SlackNotificationException('A Slack notification supports at most ' + MAX_BUTTONS + ' buttons.');
+            }
+            Button b = new Button(label.trim(), null, style);
+            b.actionId = actionId;
+            b.value = value;
+            buttons.add(b);
+            return this;
+        }
+
         /** Sends this notification as a direct message to the Slack member with this email. */
         public Notification toUser(String email) {
             if (String.isBlank(email)) {
@@ -139,6 +155,8 @@ public with sharing class SlackNotificationService {
         public String label { get; private set; }
         public String url { get; private set; }
         public String style { get; private set; }
+        public String actionId { get; private set; }
+        public String value { get; private set; }
 
         public Button(String label, String url, String style) {
             this.label = label;
@@ -198,7 +216,7 @@ public with sharing class SlackNotificationService {
             }
             List<Object> buttons = new List<Object>();
             for (Button b : n.buttons) {
-                buttons.add(new Map<String, Object>{ 'label' => b.label, 'url' => b.url, 'style' => b.style });
+                buttons.add(new Map<String, Object>{ 'label' => b.label, 'url' => b.url, 'style' => b.style, 'actionId' => b.actionId, 'value' => b.value });
             }
             out.add(new Map<String, Object>{
                 'channelKey' => n.channelKey, 'status' => n.status.name(), 'title' => n.title, 'message' => n.message,
@@ -227,7 +245,11 @@ public with sharing class SlackNotificationService {
             }
             for (Object bo : (List<Object>) m.get('buttons')) {
                 Map<String, Object> b = (Map<String, Object>) bo;
-                n.addButton((String) b.get('label'), (String) b.get('url'), (String) b.get('style'));
+                if (b.get('actionId') != null) {
+                    n.addAction((String) b.get('label'), (String) b.get('actionId'), (String) b.get('value'), (String) b.get('style'));
+                } else {
+                    n.addButton((String) b.get('label'), (String) b.get('url'), (String) b.get('style'));
+                }
             }
             result.add(n);
         }
@@ -260,23 +282,7 @@ public with sharing class SlackNotificationService {
             }
         }
 
-        HttpRequest req = new HttpRequest();
-        req.setEndpoint(ENDPOINT);
-        req.setMethod('POST');
-        req.setHeader('Content-Type', 'application/json; charset=utf-8');
-        req.setTimeout(TIMEOUT_MS);
-        req.setBody(JSON.serialize(buildPayload(notification, channelId)));
-
-        Result result;
-        try {
-            result = parseResponse(channelId, new Http().send(req));
-        } catch (CalloutException e) {
-            result = new Result();
-            result.success = false;
-            result.channelId = channelId;
-            result.error = e.getMessage();
-        }
-
+        Result result = post(channelId, buildPayload(notification, channelId));
         if (!result.success) {
             System.debug(LoggingLevel.ERROR,
                 'Slack notification failed. Channel: ' + channelId
@@ -286,9 +292,44 @@ public with sharing class SlackNotificationService {
         return result;
     }
 
+    /** Sync DM with ready-made Block Kit blocks (e.g. cards); text is the push-notification fallback. */
+    public static Result sendBlocks(String email, String text, List<Object> blocks) {
+        String channelId = String.isBlank(email) ? null : slackUserId(email.trim().toLowerCase());
+        if (channelId == null) {
+            Result skipped = new Result();
+            skipped.success = false;
+            skipped.error = 'no_slack_user';
+            return skipped;
+        }
+        Result result = post(channelId, new Map<String, Object>{
+            'channel' => channelId, 'text' => text.abbreviate(MAX_MESSAGE_LENGTH), 'blocks' => blocks
+        });
+        if (!result.success) {
+            System.debug(LoggingLevel.ERROR, 'Slack blocks message failed. Channel: ' + channelId + ', Error: ' + result.error);
+        }
+        return result;
+    }
+
+    private static Result post(String channelId, Map<String, Object> payload) {
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint(ENDPOINT);
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json; charset=utf-8');
+        req.setTimeout(TIMEOUT_MS);
+        req.setBody(JSON.serialize(payload));
+        try {
+            return parseResponse(channelId, new Http().send(req));
+        } catch (CalloutException e) {
+            Result result = new Result();
+            result.success = false;
+            result.channelId = channelId;
+            result.error = e.getMessage();
+            return result;
+        }
+    }
+
     /** Slack member id for an email (users.lookupByEmail), or null when there is no exact match or no scope. */
-    @TestVisible
-    private static String slackUserId(String email) {
+    public static String slackUserId(String email) {
         if (SLACK_IDS.containsKey(email)) {
             return SLACK_IDS.get(email);
         }
@@ -444,10 +485,15 @@ public with sharing class SlackNotificationService {
             for (Button b : n.buttons) {
                 Map<String, Object> el = new Map<String, Object>{
                     'type' => 'button',
-                    'action_id' => 'optima_link_' + (i++),
-                    'text' => new Map<String, Object>{ 'type' => 'plain_text', 'text' => b.label.abbreviate(75), 'emoji' => true },
-                    'url' => b.url
+                    'text' => new Map<String, Object>{ 'type' => 'plain_text', 'text' => b.label.abbreviate(75), 'emoji' => true }
                 };
+                if (b.actionId != null) {
+                    el.put('action_id', b.actionId);
+                    el.put('value', b.value);
+                } else {
+                    el.put('action_id', 'optima_link_' + (i++));
+                    el.put('url', b.url);
+                }
                 if (b.style != null) {
                     el.put('style', b.style);
                 }

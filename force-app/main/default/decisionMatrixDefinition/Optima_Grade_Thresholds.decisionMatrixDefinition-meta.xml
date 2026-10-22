@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DecisionMatrixDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Optima Grade Thresholds</label>
+    <processType>Bre</processType>
+    <type>Standard</type>
+    <versions>
+        <fullName>Optima_Grade_Thresholds_V1</fullName>
+        <columns>
+            <columnType>Input</columnType>
+            <dataType>Text</dataType>
+            <displaySequence>1</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>Category</name>
+        </columns>
+        <columns>
+            <columnType>Output</columnType>
+            <dataType>Number</dataType>
+            <displaySequence>2</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>MaxForA</name>
+        </columns>
+        <columns>
+            <columnType>Output</columnType>
+            <dataType>Number</dataType>
+            <displaySequence>3</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>MaxForB</name>
+        </columns>
+        <columns>
+            <columnType>Output</columnType>
+            <dataType>Number</dataType>
+            <displaySequence>4</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>MaxForC</name>
+        </columns>
+        <decisionMatrixDefinition>Optima_Grade_Thresholds</decisionMatrixDefinition>
+        <label>Optima Grade Thresholds V1</label>
+        <rank>1</rank>
+        <startDate>2026-10-22T00:00:00.000Z</startDate>
+        <status>Active</status>
+        <versionNumber>1</versionNumber>
+    </versions>
+</DecisionMatrixDefinition>

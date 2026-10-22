@@ -6,7 +6,7 @@ private class OptimaLendingRecordsTest {
         ApplicationForm form = new ApplicationForm(Status__c = 'Submitted', Product_Type__c = 'Loan');
         Database.insert(form, AccessLevel.SYSTEM_MODE);
         Applicant a = new Applicant(ApplicationFormId = form.Id, FirstName = 'Ana', LastName = 'Perez',
-            Role = 'Primary Applicant', Monthly_Income__c = 1800, Employment_Type__c = 'Self-employed',
+            Role = 'Primary Applicant', Monthly_Income__c = 1800, Employment_Type__c = 'Micro-business',
             DUI_Number__c = '01234567-8', NIT_Number__c = '0614-150390-102-3');
         Database.insert(a, AccessLevel.SYSTEM_MODE);
 

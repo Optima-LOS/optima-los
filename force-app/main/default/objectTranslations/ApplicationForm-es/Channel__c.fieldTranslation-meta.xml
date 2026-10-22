@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Canal</label>
+    <name>Channel__c</name>
+    <picklistValues>
+        <masterLabel>Website</masterLabel>
+        <translation>Sitio web</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Email</masterLabel>
+        <translation>Correo electrónico</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Phone</masterLabel>
+        <translation>Teléfono</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>WalkIn</masterLabel>
+        <translation>Visita en agencia</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Campaign</masterLabel>
+        <translation>Campaña</translation>
+    </picklistValues>
+</CustomFieldTranslation>

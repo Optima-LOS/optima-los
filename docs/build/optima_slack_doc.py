@@ -19,17 +19,20 @@ WIDTH = 17.6
 STATUS_FILL = {"Done": "E6F3D6", "In progress": "E3F2FB", "Planned": "F1F0F6", "Blocked": "FBE4E4"}
 
 # ------------------------------------------------------------------ content
-VERSION = "1.0"
-UPDATED = "20 October 2026"
+VERSION = "1.2"
+UPDATED = "21 October 2026"
 
 PHASES = [
     ("Phase 1", "Notifications: channel buttons, personal DMs, morning digest, applicant information flow", "Done", "20 Oct 2026"),
-    ("Phase 2", "Interactive Slack: /optima lookups, approve / reject and assign inside Slack", "Planned", "After Customer 360"),
-    ("Phase 3", "Slack App Home: 'My customers' dashboard inside Slack", "Planned", "Optional, if time allows"),
+    ("Phase 2", "Interactive Slack: Optima Copilot chat bot (EN/ES), Approve / Reject pop-ups and Assign to me on posts", "Done", "21 Oct 2026"),
+    ("Phase 2b", "/optima slash commands and /optima customer (needs Customer 360)", "Planned", "After Customer 360"),
+    ("Phase 3", "Slack App Home: personal dashboard in Optima Copilot (queue, approvals, buttons)", "Done", "21 Oct 2026"),
 ]
 
 CHANGELOG = [
     ("20 Oct 2026", "1.0", "Phase 1 delivered and tested end to end."),
+    ("21 Oct 2026", "1.1", "Phase 2 delivered: Optima Copilot (chat, EN/ES, confirmed decisions) and Slack buttons (Assign to me, Approve / Reject pop-ups). App renamed Optima Copilot. Companion documents: Optima Copilot BRD and Setup Guide."),
+    ("21 Oct 2026", "1.2", "Phase 3 delivered: Optima Copilot Home tab for officers (my work, unassigned with Assign to me, tasks) and managers (approvals with Approve / Reject, team pipeline); refreshes on every status or owner change."),
 ]
 
 # ------------------------------------------------------------------ document setup
@@ -158,12 +161,11 @@ bullets([
 
 doc.add_heading("4.3 Channel posts (#optima-loan-review)", level=2)
 table(["Message", "Buttons"], [
-    ("New / resubmitted application", "Open application"),
-    ("Ready for manager approval", "Open application · Approve · Reject"),
+    ("New / resubmitted application", "Assign to me · Open application"),
+    ("Ready for manager approval", "Approve · Reject · Open application"),
     ("Approved · Rejected · More information required", "Open application"),
 ], [8.4, WIDTH - 8.4])
-para("Buttons open the application in Salesforce and, for Approve / Reject, the matching dialog. If the "
-     "application has already moved on, nothing opens and the user is told why.", after=4)
+para("Since v1.1, Assign to me, Approve and Reject work inside Slack (section 5.2). Open application opens the record in Salesforce.", after=4)
 
 doc.add_heading("4.4 Personal DMs", level=2)
 table(["Event", "Who is messaged", "Notes"], [
@@ -196,8 +198,8 @@ table(["Component", "Role"], [
 
 doc.add_heading("4.7 Setup", level=2)
 table(["Item", "Value"], [
-    ("Slack app", "Optima Loan Notifications (workspace: Optima LOS)"),
-    ("Bot scopes", "chat:write, users:read, users:read.email, im:write"),
+    ("Slack app", "Optima Copilot, formerly Optima Loan Notifications (workspace: Optima LOS)"),
+    ("Bot scopes", "chat:write, users:read, users:read.email, im:write, app_mentions:read, im:history"),
     ("Salesforce connection", "Named Credential Slack_API · External Credential Slack_Bot_Credential"),
     ("Channel", "#optima-loan-review (C0CADS14Y3W)"),
     ("Scheduled jobs", "Optima Slack morning digest (08:00 IST) · Optima Omni router every 10 minutes"),
@@ -227,21 +229,62 @@ table(["Issue", "Fix"], [
 ], [6.6, WIDTH - 6.6], size=8.5)
 
 # ================================================================== phase 2 / 3
-doc.add_heading("5. Phase 2 · Interactive Slack (Planned)", level=1)
-table(["Feature", "What the user gets"], [
-    ("/optima customer <name>", "Mini customer profile: business, loans, deposits, non-financial services, open applications (no documents in Slack)"),
-    ("/optima pipeline", "The officer's own applications by stage"),
-    ("Approve / Reject in Slack", "Manager decides in a Slack pop-up (amount or reason); the message updates itself"),
-    ("Assign to me", "Take a queued application from the channel post"),
-], [4.6, WIDTH - 4.6], size=9)
+doc.add_heading("5. Phase 2 · Interactive Slack (Done)", level=1)
+para("Full detail: Optima Copilot BRD (flows, events, security) and the Setup Guide (every step and permission).", color=GREY, size=9, after=4)
+
+doc.add_heading("5.1 Optima Copilot (chat)", level=2)
 bullets([
-    ("Needs in Slack: ", "Interactivity on, /optima slash command, commands scope, signing secret."),
-    ("Needs in Salesforce: ", "public Apex REST endpoint on the Optima site that verifies Slack's signature and maps Slack user → Salesforce user by email; the same approval rules as in Salesforce."),
-    ("Depends on: ", "Customer 360 and Financial Accounts (for /optima customer)."),
+    ("Where: ", "DM Optima Copilot, or @Optima Copilot in a channel (answer in a thread)."),
+    ("Languages: ", "English and Spanish; the reply follows the language of the question."),
+    ("Ask: ", "my queue / overdue, waiting for review, search by name, status, details, missing documents, next steps."),
+    ("Do: ", "assign to me; send to manager; final approval (with amount); reject (reason); request information. Decisions need a “yes” within 10 minutes."),
+    ("Who: ", "Slack email matched to the Salesforce user; officer / manager permissions checked; decisions recorded as that person."),
+    ("AI: ", "Einstein Models API (sfdc_ai__DefaultGPT4OmniMini) reads the question; built custom because the Agentforce Employee Agent licence isn't available on the trial."),
 ])
 
-doc.add_heading("6. Phase 3 · Slack App Home (Optional)", level=1)
-para("A “My customers” tab inside Slack (Events API app_home_opened). Only if time allows before the demo.", after=4)
+doc.add_heading("5.2 Buttons on channel posts", level=2)
+table(["Button", "Who", "Result"], [
+    ("Assign to me", "Officers, managers", "Owner set to the clicker; post shows “Taken by <name>”"),
+    ("Approve", "Managers", "Pop-up with amount (pre-filled) and comment → approved, Lead converted, post shows “Approved by <name> · $amount”"),
+    ("Reject", "Managers", "Pop-up with required reason → rejected, post shows “Rejected by <name>”"),
+], [3.0, 3.4, WIDTH - 6.4], size=9)
+para("If the decision isn't possible (already decided, not a manager, documents not verified) the pop-up explains why; failures after submit are shown only to the clicker.", after=4)
+
+doc.add_heading("5.3 Setup added in Phase 2", level=2)
+table(["Item", "Value"], [
+    ("Events Request URL", "https://ksquaresolutions.my.site.com/OptimaPoCvforcesite/services/apexrest/slack/events (app_mention, message.im)"),
+    ("Interactivity Request URL", "https://ksquaresolutions.my.site.com/OptimaPoCvforcesite/services/apexrest/slack/interact"),
+    ("Socket Mode", "Off (must be off, or events never reach Salesforce)"),
+    ("Signing Secret", "Setup → Custom Settings → Optima Copilot Setting (organisation default)"),
+    ("Relay", "Optima_Copilot_Request__e, subscriber runs as mahesh.cheegiti@optima.poc"),
+], [4.4, WIDTH - 4.4], size=8.5)
+
+doc.add_heading("5.4 Issues found and fixed in Phase 2", level=2)
+table(["Issue", "Fix"], [
+    ("Agentforce Employee Agent not licensed on the trial", "Custom bot on the Einstein Models API"),
+    ("Apex REST 501 on the site address", "Use the /OptimaPoCvforcesite/ path"),
+    ("Messages never arrived though the URL was Verified", "Socket Mode switched off"),
+    ("Buttons: “app responded with 401”", "Signature check rebuilt for Slack's form encoding"),
+    ("Protected custom setting not allowed on trial", "Setting made Public (admins only in Setup)"),
+], [6.6, WIDTH - 6.6], size=8.5)
+
+doc.add_heading("5.5 Still open in Phase 2", level=2)
+bullets([
+    ("/optima slash commands: ", "optional; chat already answers pipeline and status."),
+    ("/optima customer: ", "after Customer 360 (loans, deposits, non-financial services)."),
+])
+
+doc.add_heading("6. Phase 3 · Slack App Home (Done)", level=1)
+para("Slack \u2192 Apps \u2192 Optima Copilot \u2192 Home tab. A personal dashboard built from the same data as the Optima home page in Salesforce.", after=4)
+table(["Who", "What they see", "Buttons"], [
+    ("Loan officers", "Greeting \u00b7 my queue, overdue (48h+), documents to verify, decisions this week \u00b7 my applications with document progress, waiting time and next step \u00b7 waiting on applicants \u00b7 unassigned in Loan Review \u00b7 tasks due this week", "Open \u00b7 Assign to me \u00b7 Refresh"),
+    ("Loan managers", "Approvals waiting and amount, approved this month \u00b7 each approval with who sent it, how long it has waited and the officer's comment \u00b7 team pipeline by stage", "Approve \u00b7 Reject \u00b7 Open \u00b7 Refresh"),
+], [2.8, 10.4, WIDTH - 13.2], size=8.5)
+bullets([
+    ("Refresh: ", "on opening the tab, on the Refresh button, and for every officer and manager whenever an application changes status or owner (website, Salesforce or Slack)."),
+    ("Decisions: ", "same pop-ups and rules as channel posts; problems arrive as a DM from Optima Copilot."),
+    ("Setup: ", "App Home \u2192 Home Tab on; bot event app_home_opened; Optima_Copilot_Request__e create access for officers and managers (Optima Loan Agent Access)."),
+])
 
 doc.add_heading("7. Open Decisions", level=1)
 table(["Decision", "Status"], [

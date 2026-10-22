@@ -1,5 +1,5 @@
 /**
- * Email one-time passcodes for registration and resume. Each challenge is an
+ * Email one-time passcodes for registration, resume and existing customers. Each challenge is an
  * Optima_Email_Verification__c row found by the SHA-256 hash of a random key that only the
  * browser holds; the code itself is stored as SHA-256(key + ':' + code).
  *
@@ -12,6 +12,7 @@ public without sharing class OptimaOtpService {
 
     public static final String CONTEXT_REGISTRATION = 'Registration';
     public static final String CONTEXT_RESUME = 'Resume';
+    public static final String CONTEXT_EXISTING = 'Existing Customer';
     private static final String STATUS_PENDING = 'Pending';
     private static final String STATUS_VERIFIED = 'Verified';
     private static final String STATUS_EXPIRED = 'Expired';
@@ -25,9 +26,16 @@ public without sharing class OptimaOtpService {
 
     // ------------------------------------------------------------------ registration
 
-    /** Validates the registration and emails a code; nothing but the verification row is written. */
+    /**
+     * Validates the registration and emails a code; nothing but the verification row is written.
+     * An email that already belongs to a customer is stopped before any code is sent (EXISTING_CUSTOMER):
+     * the site then sends the customer to the Existing customer screen.
+     */
     public static OptimaPortalModels.OtpChallenge startRegistration(String payloadJson) {
         OptimaPortalService.RegistrationRequest request = OptimaPortalService.validateRegistration(payloadJson);
+        if (OptimaPortalService.isExistingCustomer(request.email)) {
+            throw new OptimaPortalException(OptimaPortalException.EXISTING_CUSTOMER);
+        }
         if (!isEnabled()) {
             OptimaPortalModels.OtpChallenge direct = new OptimaPortalModels.OtpChallenge();
             direct.otpRequired = false;
@@ -171,6 +179,111 @@ public without sharing class OptimaOtpService {
         return result;
     }
 
+    // ------------------------------------------------------------------ existing customer
+
+    /**
+     * Existing customer applying again: email + ID number. Like resume, a challenge is always created so the
+     * response never reveals a match; the code is only emailed (and the new application prepared) when both
+     * belong to the same customer.
+     */
+    public static OptimaPortalModels.OtpChallenge startExistingCustomer(
+        String email,
+        String idNumber,
+        String productCode,
+        String language,
+        String siteUrl,
+        String applicationPath
+    ) {
+        if (String.isBlank(email) || String.isBlank(idNumber) || String.isBlank(productCode)) {
+            throw new OptimaPortalException(OptimaPortalException.REQUIRED_FIELDS);
+        }
+        String normalizedEmail = OptimaPortalService.normalizeEmail(email);
+        String normalizedDui = OptimaPortalService.normalizeDui(idNumber);
+        // The product list is public, so checking it first reveals nothing about the customer.
+        OptimaPortalService.getProduct(productCode);
+        String lang = OptimaPortalService.normalizeLanguage(language);
+        Account customer = OptimaPortalService.findCustomerByIdentity(normalizedEmail, normalizedDui);
+
+        if (!isEnabled()) {
+            if (customer == null) {
+                throw new OptimaPortalException(OptimaPortalException.CUSTOMER_NOT_FOUND);
+            }
+            OptimaPortalModels.OtpChallenge direct = new OptimaPortalModels.OtpChallenge();
+            direct.otpRequired = false;
+            direct.registration = OptimaPortalService.registerExistingCustomer(
+                customer.Id, productCode, lang, siteUrl, applicationPath
+            ).result;
+            direct.maskedEmail = direct.registration.maskedEmail;
+            direct.linkEmailed = direct.registration.emailSent;
+            return direct;
+        }
+
+        String key = generateKey();
+        Optima_Email_Verification__c verification = new Optima_Email_Verification__c(
+            Email__c = normalizedEmail,
+            Context__c = CONTEXT_EXISTING,
+            Language__c = lang,
+            Verification_Key_Hash__c = OptimaTokenService.hashToken(key),
+            Resend_Count__c = 0
+        );
+        String code = applyNewCode(verification, key);
+        if (customer != null) {
+            verification.Payload_JSON__c = JSON.serialize(
+                new Map<String, Object>{
+                    'accountId' => customer.Id,
+                    'productCode' => productCode.trim(),
+                    'firstName' => customer.FirstName,
+                    'language' => lang,
+                    'siteUrl' => siteUrl,
+                    'applicationPath' => applicationPath
+                }
+            );
+            OptimaEmailService.prepareOtpEmail(verification, customer.FirstName, code, validityMinutes(), lang, CONTEXT_EXISTING);
+        }
+        insert verification;
+
+        if (customer != null) {
+            // Send failures are deliberately not surfaced: an error here would reveal a match.
+            OptimaEmailService.sendPreparedOtp(verification);
+        }
+        return buildChallenge(key, normalizedEmail, verification);
+    }
+
+    public static OptimaPortalModels.OtpVerifyResult verifyExistingCustomer(String verificationKey, String code) {
+        Optima_Email_Verification__c verification = findVerification(verificationKey, CONTEXT_EXISTING);
+        Boolean noCustomer = verification != null && String.isBlank(verification.Payload_JSON__c);
+        OptimaPortalModels.OtpVerifyResult failure = checkCode(verification, verificationKey, code, noCustomer);
+        if (failure != null) {
+            return failure;
+        }
+
+        Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(verification.Payload_JSON__c);
+        OptimaPortalService.RegistrationOutcome outcome = OptimaPortalService.registerExistingCustomer(
+            (Id) String.valueOf(payload.get('accountId')),
+            (String) payload.get('productCode'),
+            (String) payload.get('language'),
+            (String) payload.get('siteUrl'),
+            (String) payload.get('applicationPath')
+        );
+        update new Optima_Email_Verification__c(
+            Id = verification.Id,
+            Status__c = STATUS_VERIFIED,
+            Verified_At__c = Datetime.now(),
+            Application__c = outcome.formId,
+            Payload_JSON__c = null,
+            Email_Subject__c = null,
+            Email_Html_Body__c = null,
+            Email_Text_Body__c = null
+        );
+
+        OptimaPortalModels.OtpVerifyResult result = success();
+        result.registration = outcome.result;
+        result.accessToken = outcome.result.accessToken;
+        result.applicationNumber = outcome.result.applicationNumber;
+        result.language = outcome.result.language;
+        return result;
+    }
+
     // ------------------------------------------------------------------ resend
 
     public static OptimaPortalModels.OtpChallenge resendOtp(String verificationKey) {
@@ -191,10 +304,15 @@ public without sharing class OptimaOtpService {
         verification.Resend_Count__c = resendCount + 1;
 
         Boolean registration = verification.Context__c == CONTEXT_REGISTRATION;
-        Boolean resumeMatch = !registration && verification.Application__c != null;
+        Boolean resumeMatch = verification.Context__c == CONTEXT_RESUME && verification.Application__c != null;
+        // Existing customer: the payload is only stored when email + ID number matched a customer.
+        Boolean existingMatch = verification.Context__c == CONTEXT_EXISTING && String.isNotBlank(verification.Payload_JSON__c);
         if (registration) {
             OptimaEmailService.prepareOtpEmail(verification, firstNameFromPayload(verification.Payload_JSON__c), code,
                 validityMinutes(), verification.Language__c, CONTEXT_REGISTRATION);
+        } else if (existingMatch) {
+            OptimaEmailService.prepareOtpEmail(verification, firstNameFromPayload(verification.Payload_JSON__c), code,
+                validityMinutes(), verification.Language__c, CONTEXT_EXISTING);
         } else if (resumeMatch) {
             ApplicationForm form = [
                 SELECT Primary_Applicant__r.FirstName
@@ -209,7 +327,7 @@ public without sharing class OptimaOtpService {
         if (registration && !OptimaEmailService.sendPreparedOtp(verification)) {
             Database.rollback(sp);
             throw new OptimaPortalException(OptimaPortalException.OTP_SEND_FAILED);
-        } else if (resumeMatch) {
+        } else if (resumeMatch || existingMatch) {
             OptimaEmailService.sendPreparedOtp(verification);
         }
         return buildChallenge(key, verification.Email__c, verification);

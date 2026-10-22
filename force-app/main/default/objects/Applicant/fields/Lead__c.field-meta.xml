@@ -3,7 +3,6 @@
     <fullName>Lead__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Lead the applicant registered as.</description>
-    <externalId>false</externalId>
     <label>Lead</label>
     <referenceTo>Lead</referenceTo>
     <relationshipLabel>Applicants</relationshipLabel>

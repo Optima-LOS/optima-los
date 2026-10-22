@@ -3,12 +3,11 @@
     <fullName>Latest_Application__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Most recent Optima application of this lead.</description>
-    <externalId>false</externalId>
     <label>Latest Application</label>
     <referenceTo>ApplicationForm</referenceTo>
     <relationshipLabel>Leads (Latest Application)</relationshipLabel>
     <relationshipName>Optima_Latest_Applications</relationshipName>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackFeedHistory>false</trackFeedHistory>
     <type>Lookup</type>
 </CustomField>

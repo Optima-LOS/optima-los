@@ -48,10 +48,12 @@
                             </div>
                         </template>
                     </div>
-                    <a class="o-btn o-btn-primary cta" href={applyUrl}>
-                        {L.applyForProduct}
-                        <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-                    </a>
+                    <template lwc:if={showApply}>
+                        <a class="o-btn o-btn-primary cta" href={applyUrl}>
+                            {L.applyForProduct}
+                            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                        </a>
+                    </template>
                 </div>
                 <div class="hero-media o-fade-up">
                     <img src={view.image} alt={view.name} />
@@ -90,19 +92,21 @@
         <template lwc:if={view.isLoan}>
             <section class="o-section calc-section">
                 <div class="o-container">
-                    <c-optima-emi-calculator product-code={code} register-path={registerPath} default-rate={effectiveRate}></c-optima-emi-calculator>
+                    <c-optima-emi-calculator product-code={code} register-path={registerPath} default-rate={effectiveRate} hide-apply={hideApply}></c-optima-emi-calculator>
                 </div>
             </section>
         </template>
 
-        <section class="ready">
-            <div class="o-container ready-inner">
-                <div>
-                    <h2 class="o-h2 ready-title">{L.readyTitle}</h2>
-                    <p class="ready-text">{L.readyText}</p>
+        <template lwc:if={showApply}>
+            <section class="ready">
+                <div class="o-container ready-inner">
+                    <div>
+                        <h2 class="o-h2 ready-title">{L.readyTitle}</h2>
+                        <p class="ready-text">{L.readyText}</p>
+                    </div>
+                    <a class="o-btn o-btn-primary" href={applyUrl}>{L.applyForProduct}</a>
                 </div>
-                <a class="o-btn o-btn-primary" href={applyUrl}>{L.applyForProduct}</a>
-            </div>
-        </section>
+            </section>
+        </template>
     </template>
 </template>

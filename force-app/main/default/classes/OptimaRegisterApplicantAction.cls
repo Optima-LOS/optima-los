@@ -8,6 +8,7 @@ public with sharing class OptimaRegisterApplicantAction {
 
     public static final String SITE_URL = 'https://ksquaresolutions.my.site.com/OptimaPoC';
     public static final String APPLICATION_PATH = '/applicationform';
+    public static final String EXISTING_CUSTOMER_PATH = '/existingcustomer';
 
     // Failures the chat cannot recover from: the message also offers the website registration.
     private static final Set<String> DEAD_ENDS = new Set<String>{
@@ -24,7 +25,7 @@ public with sharing class OptimaRegisterApplicantAction {
         public String lastName;
         @InvocableVariable(label='Email' required=true)
         public String email;
-        @InvocableVariable(label='Mobile Phone' description='Phone number with 7 to 15 digits, country code optional.' required=true)
+        @InvocableVariable(label='Mobile Phone' description='Salvadoran phone number: 8 digits starting with 2, 6 or 7, with or without +503.' required=true)
         public String mobilePhone;
         @InvocableVariable(label='Privacy Consent' description='True only if the customer explicitly agreed to the data processing consent.' required=true)
         public Boolean privacyConsent;
@@ -117,7 +118,7 @@ public with sharing class OptimaRegisterApplicantAction {
     public static String errorText(String code, String l) {
         Map<String, List<String>> text = new Map<String, List<String>>{
             OptimaPortalException.INVALID_EMAIL => new List<String>{ 'That email address is not valid. Ask for it again.', 'Ese correo no es válido. Pídelo de nuevo.' },
-            OptimaPortalException.INVALID_PHONE => new List<String>{ 'That phone number is not valid (7 to 15 digits). Ask for it again.', 'Ese teléfono no es válido (de 7 a 15 dígitos). Pídelo de nuevo.' },
+            OptimaPortalException.INVALID_PHONE => new List<String>{ 'That phone number is not valid: it must be a Salvadoran number with 8 digits starting with 2, 6 or 7. Ask for it again.', 'Ese teléfono no es válido: debe ser un número de El Salvador de 8 dígitos que empiece con 2, 6 o 7. Pídelo de nuevo.' },
             OptimaPortalException.CONSENT_REQUIRED => new List<String>{ 'The customer must agree to the data processing consent before registering.', 'El cliente debe aceptar el consentimiento de tratamiento de datos antes de registrarse.' },
             OptimaPortalException.REQUIRED_FIELDS => new List<String>{ 'Some details are missing: product, first name, last name, email and phone are all required.', 'Faltan datos: producto, nombre, apellido, correo y teléfono son obligatorios.' },
             OptimaPortalException.INVALID_PRODUCT => new List<String>{ 'That product is not available for online applications.', 'Ese producto no está disponible para solicitud en línea.' },
@@ -127,7 +128,11 @@ public with sharing class OptimaRegisterApplicantAction {
             OptimaPortalException.TOO_MANY_ATTEMPTS => new List<String>{ 'Too many wrong codes. Start the registration again.', 'Demasiados intentos. Inicia el registro de nuevo.' },
             OptimaPortalException.RESEND_LIMIT => new List<String>{ 'No more codes can be sent. Start the registration again.', 'Ya no se pueden enviar más códigos. Inicia el registro de nuevo.' },
             OptimaPortalException.RESEND_TOO_SOON => new List<String>{ 'Please wait a moment before asking for a new code.', 'Espera un momento antes de pedir un nuevo código.' },
-            OptimaPortalException.INVALID_LINK => new List<String>{ 'This verification is no longer valid. Start the registration again.', 'Esta verificación ya no es válida. Inicia el registro de nuevo.' }
+            OptimaPortalException.INVALID_LINK => new List<String>{ 'This verification is no longer valid. Start the registration again.', 'Esta verificación ya no es válida. Inicia el registro de nuevo.' },
+            OptimaPortalException.EXISTING_CUSTOMER => new List<String>{
+                'This email already belongs to an Optima customer. They can apply as an existing customer with their email and ID number here: ' + SITE_URL + EXISTING_CUSTOMER_PATH,
+                'Este correo ya pertenece a un cliente de Optima. Puede solicitar como cliente existente con su correo y número de documento aquí: ' + SITE_URL + EXISTING_CUSTOMER_PATH
+            }
         };
         List<String> pair = code == null ? null : text.get(code);
         if (pair == null) {

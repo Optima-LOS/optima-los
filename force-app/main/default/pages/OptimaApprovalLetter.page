@@ -1,0 +1,79 @@
+<apex:page controller="OptimaApprovalLetterController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false"
+    showHeader="false" sidebar="false" standardStylesheets="false" cache="false">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<style type="text/css">
+    @page {
+        size: letter;
+        margin: 0 0 26mm 0;
+        @bottom-left { content: element(footer); }
+    }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #1a1a2e; line-height: 1.5; margin: 0; }
+    .footer { position: running(footer); margin: 0 20mm; border-top: 1px solid #dcdde6; padding-top: 6pt; font-size: 8pt; color: #7a7a8c; }
+    .band { background-color: #0A0045; color: #ffffff; padding: 14pt 20mm 12pt 20mm; }
+    .band td { color: #ffffff; vertical-align: middle; }
+    .tagline { font-size: 8.5pt; color: #c9c6ec; }
+    .meta { text-align: right; font-size: 9pt; color: #ffffff; }
+    .accent { height: 4pt; background-color: #8DC63F; }
+    .content { padding: 22pt 20mm 0 20mm; }
+    h1 { font-size: 15pt; color: #0A0045; margin: 0 0 14pt 0; font-weight: bold; }
+    p { margin: 0 0 10pt 0; }
+    table.details { width: 100%; border-collapse: collapse; margin: 6pt 0 16pt 0; }
+    table.details td { padding: 7pt 10pt; border-bottom: 1px solid #e6e7ee; font-size: 10.5pt; }
+    table.details td.label { width: 42%; background-color: #f3f4f8; color: #4a4a5c; }
+    table.details td.amount { font-weight: bold; color: #0A0045; font-size: 12pt; }
+    .signature { margin-top: 34pt; }
+    .line { width: 240pt; border-top: 1px solid #1a1a2e; padding-top: 4pt; }
+    .muted { color: #6a6a7c; }
+</style>
+</head>
+<body>
+    <div class="footer">{!L['footer']}</div>
+
+    <div class="band">
+        <table width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+                <td>
+                    <apex:image url="{!URLFOR($Resource.OptimaAssets, 'img/optima-sac.png')}" height="40" />
+                    <div class="tagline">{!L['tagline']}</div>
+                </td>
+                <td class="meta">
+                    {!letterDate}<br />
+                    {!L['reference']}: {!applicationNumber}
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div class="accent"></div>
+
+    <div class="content">
+        <apex:outputPanel layout="none" rendered="{!found}">
+            <h1>{!L['title']}</h1>
+            <p>{!L['dear']} {!customerName}:</p>
+            <p>{!L['intro1']} <b>{!applicationNumber}</b> {!L['intro2']}</p>
+
+            <table class="details">
+                <tr><td class="label">{!L['customer']}</td><td>{!customerName}</td></tr>
+                <tr><td class="label">{!L['number']}</td><td>{!applicationNumber}</td></tr>
+                <tr><td class="label">{!L['product']}</td><td>{!productName}</td></tr>
+                <tr><td class="label">{!L['amount']}</td><td class="amount">{!approvedAmount}</td></tr>
+            </table>
+
+            <p>{!L['next']}</p>
+
+            <div class="signature">
+                <p class="muted">{!L['regards']}</p>
+                <div class="line">
+                    <b>{!L['signature']}</b><br />
+                    <span class="muted">Optima, {!L['tagline']}</span>
+                </div>
+            </div>
+        </apex:outputPanel>
+        <apex:outputPanel layout="none" rendered="{!NOT(found)}">
+            <p>{!L['missing']}</p>
+        </apex:outputPanel>
+    </div>
+</body>
+</html>
+</apex:page>

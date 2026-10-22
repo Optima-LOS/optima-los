@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Nombre del producto que se muestra cuando el portal está en español. El nombre estándar del producto se usa para inglés.</help>
+    <label>Nombre (español)</label>
+    <name>Name_ES__c</name>
+</CustomFieldTranslation>

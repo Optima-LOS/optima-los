@@ -28,6 +28,13 @@ public with sharing class LoanReviewService {
 
     public class ReviewException extends Exception {}
 
+    /**
+     * Set to true by OptimaApplicationRecordController, so outcome messages shown on the internal record page follow
+     * the user's Salesforce language (OptimaLosI18n). The agent, Slack and Copilot callers leave it false and always
+     * get the English text below, unchanged.
+     */
+    public static Boolean localizeMessages = false;
+
     public class Outcome {
         public Boolean success;
         public String message;
@@ -46,19 +53,24 @@ public with sharing class LoanReviewService {
         try {
             ApplicationForm app = load(applicationKey);
             if (!OFFICER_STATUSES.contains(app.Status__c)) {
-                throw new ReviewException(app.Name + ' is ' + app.Status__c
-                    + '. Only Submitted or Under Review applications can be approved for manager review.');
+                throw new ReviewException(msg(app.Name + ' is ' + app.Status__c
+                    + '. Only Submitted or Under Review applications can be approved for manager review.',
+                    '{0} está {1}. Solo las solicitudes Enviadas o En revisión se pueden enviar al gerente.',
+                    new List<Object>{ app.Name, OptimaLosI18n.valueLabel(app.Status__c) }));
             }
             requirePermission(OFFICER_STAGE);
             requireVerifiedDocuments(app);
+            requireCreditGrade(app);
 
             String previous = app.Status__c;
             app.Status__c = PENDING_MANAGER;
             stampReviewer(app, OFFICER_STAGE, comments);
             WRITER.logReview(app, OFFICER_STAGE, 'Approved for Manager Review', previous, comments);
             WRITER.save(app);
-            return new Outcome(true, app.Name + ' approved for manager review. Status is now '
-                + PENDING_MANAGER + ' and the Loan Manager has been notified.');
+            return new Outcome(true, msg(app.Name + ' approved for manager review. Status is now '
+                + PENDING_MANAGER + ' and the Loan Manager has been notified.',
+                '{0} se envió al gerente para su revisión. El estado ahora es Pendiente de aprobación del gerente '
+                + 'y se notificó al gerente de crédito.', new List<Object>{ app.Name }));
         } catch (Exception e) {
             return fail(sp, e);
         }
@@ -69,7 +81,7 @@ public with sharing class LoanReviewService {
         Savepoint sp = Database.setSavepoint();
         try {
             if (String.isBlank(rejectionReason)) {
-                throw new ReviewException('A rejection reason is required.');
+                throw new ReviewException(msg('A rejection reason is required.', 'Se requiere un motivo de rechazo.', null));
             }
             ApplicationForm app = load(applicationKey);
             String stage = currentStage(app);
@@ -82,8 +94,11 @@ public with sharing class LoanReviewService {
             WRITER.logReview(app, stage, 'Rejected', previous, rejectionReason);
             Boolean leadDisqualified = WRITER.disqualifyLead(app);
             WRITER.save(app);
-            return new Outcome(true, app.Name + ' rejected at the ' + stage + ' stage and closed.'
-                + (leadDisqualified ? ' The Lead is now ' + LEAD_DISQUALIFIED_STATUS + '.' : ''));
+            return new Outcome(true, msg(app.Name + ' rejected at the ' + stage + ' stage and closed.'
+                + (leadDisqualified ? ' The Lead is now ' + LEAD_DISQUALIFIED_STATUS + '.' : ''),
+                '{0} fue rechazada en la etapa de {1} y se cerró.'
+                + (leadDisqualified ? ' El prospecto ahora está {2}.' : ''),
+                new List<Object>{ app.Name, OptimaLosI18n.valueLabel(stage), leadStatusLabel(LEAD_DISQUALIFIED_STATUS) }));
         } catch (Exception e) {
             return fail(sp, e);
         }
@@ -94,7 +109,8 @@ public with sharing class LoanReviewService {
         Savepoint sp = Database.setSavepoint();
         try {
             if (String.isBlank(requestedItems)) {
-                throw new ReviewException('List the documents or corrections needed from the applicant.');
+                throw new ReviewException(msg('List the documents or corrections needed from the applicant.',
+                    'Indique los documentos o correcciones que necesita del solicitante.', null));
             }
             ApplicationForm app = load(applicationKey);
             String stage = currentStage(app);
@@ -106,8 +122,10 @@ public with sharing class LoanReviewService {
             stampReviewer(app, stage, requestedItems);
             WRITER.logReview(app, stage, 'More Information Requested', previous, requestedItems);
             WRITER.save(app);
-            return new Outcome(true, 'More information requested for ' + app.Name
-                + '. Status is now ' + MORE_INFO + ' and the application stays open.');
+            return new Outcome(true, msg('More information requested for ' + app.Name
+                + '. Status is now ' + MORE_INFO + ' and the application stays open.',
+                'Se solicitó más información para {0}. El estado ahora es Se requiere más información '
+                + 'y la solicitud permanece abierta.', new List<Object>{ app.Name }));
         } catch (Exception e) {
             return fail(sp, e);
         }
@@ -119,32 +137,37 @@ public with sharing class LoanReviewService {
         try {
             ApplicationForm app = load(applicationKey);
             if (app.Status__c != PENDING_MANAGER) {
-                throw new ReviewException(app.Name + ' is ' + app.Status__c
-                    + '. Only applications Pending Manager Approval can be given final approval.');
+                throw new ReviewException(msg(app.Name + ' is ' + app.Status__c
+                    + '. Only applications Pending Manager Approval can be given final approval.',
+                    '{0} está {1}. Solo las solicitudes Pendientes de aprobación del gerente pueden recibir la aprobación final.',
+                    new List<Object>{ app.Name, OptimaLosI18n.valueLabel(app.Status__c) }));
             }
             requirePermission(MANAGER_STAGE);
             requireVerifiedDocuments(app);
 
             Decimal amount = approvedAmount != null ? approvedAmount : app.Requested_Amount__c;
             if (amount == null || amount <= 0) {
-                throw new ReviewException('Provide the approved loan amount.');
+                throw new ReviewException(msg('Provide the approved loan amount.', 'Indique el monto aprobado del préstamo.', null));
             }
 
             String previous = app.Status__c;
             app.Status__c = APPROVED;
             app.Approved_Amount__c = amount;
-            app.AccountId = WRITER.convertLead(app);
-            OptimaLendingRecords.linkCustomer(app.Primary_Applicant__c, app.AccountId);
+            // Normally created at submission; older applications get their customer and Opportunity now.
+            app.AccountId = OptimaCustomerService.ensureCustomerOrRequest(app.Id);
+            if (app.AccountId != null) {
+                OptimaLendingRecords.linkCustomer(app.Primary_Applicant__c, app.AccountId);
+            }
             stampReviewer(app, MANAGER_STAGE, comments);
             WRITER.logReview(app, MANAGER_STAGE, 'Final Approval', previous,
                 'Approved amount ' + LoanAgentService.amount(amount)
                 + (String.isBlank(comments) ? '' : '. ' + comments));
             // Saved last: the status change fires the Slack trigger, so nothing may fail after it.
             WRITER.save(app);
-            return new Outcome(true, app.Name + ' approved for ' + LoanAgentService.amount(amount) + '.'
-                + (app.AccountId == null
-                    ? ' No Lead was linked, so no customer Account was created.'
-                    : ' The Lead was converted and the customer Account is linked to the application.'));
+            return new Outcome(true, msg(app.Name + ' approved for ' + LoanAgentService.amount(amount) + '.'
+                + ' The opportunity is won and the customer record is up to date.',
+                '{0} fue aprobada por {1}. La oportunidad está ganada y el registro del cliente está actualizado.',
+                new List<Object>{ app.Name, LoanAgentService.amount(amount) }));
         } catch (Exception e) {
             return fail(sp, e);
         }
@@ -158,7 +181,7 @@ public with sharing class LoanReviewService {
         return [
             SELECT Id, Name, Status__c, Requested_Amount__c, Lead__c, Lead__r.IsConverted,
                 Lead__r.ConvertedAccountId, Primary_Applicant__c, Primary_Applicant__r.FirstName,
-                Primary_Applicant__r.LastName
+                Primary_Applicant__r.LastName, Credit_Grade__c
             FROM ApplicationForm
             WHERE Id = :visibleId
             WITH SYSTEM_MODE
@@ -173,24 +196,40 @@ public with sharing class LoanReviewService {
         if (app.Status__c == PENDING_MANAGER) {
             return MANAGER_STAGE;
         }
-        throw new ReviewException(app.Name + ' is ' + app.Status__c
+        throw new ReviewException(msg(app.Name + ' is ' + app.Status__c
             + '. Review decisions are only possible when it is Submitted, Under Review or '
-            + PENDING_MANAGER + '.');
+            + PENDING_MANAGER + '.',
+            '{0} está {1}. Las decisiones de revisión solo son posibles cuando está Enviada, En revisión '
+            + 'o Pendiente de aprobación del gerente.',
+            new List<Object>{ app.Name, OptimaLosI18n.valueLabel(app.Status__c) }));
     }
 
     // Approvals need every required document verified; reject and request-information do not.
     private static void requireVerifiedDocuments(ApplicationForm app) {
         List<String> open = OptimaDocumentChecklistService.unverifiedRequired(app.Id);
         if (!open.isEmpty()) {
-            throw new ReviewException(app.Name + ' cannot be approved until every required document is verified. '
-                + 'Not verified: ' + String.join(open, ', ') + '.');
+            throw new ReviewException(msg(app.Name + ' cannot be approved until every required document is verified. '
+                + 'Not verified: ' + String.join(open, ', ') + '.',
+                '{0} no se puede aprobar hasta que todos los documentos obligatorios estén verificados. Sin verificar: {1}.',
+                new List<Object>{ app.Name, String.join(open, ', ') }));
+        }
+    }
+
+    // The officer must fetch a credit grade (Fetch Credit Grade button) before sending to the manager.
+    private static void requireCreditGrade(ApplicationForm app) {
+        if (String.isBlank(app.Credit_Grade__c)) {
+            throw new ReviewException(msg(app.Name + ' cannot be sent for manager review until the credit grade is fetched.',
+                '{0} no se puede enviar al gerente hasta que se consulte la calificación crediticia.',
+                new List<Object>{ app.Name }));
         }
     }
 
     private static void requirePermission(String stage) {
         String permission = stage == OFFICER_STAGE ? OFFICER_PERMISSION : MANAGER_PERMISSION;
-        if (!FeatureManagement.checkPermission(permission)) {
-            throw new ReviewException('You are not authorized to make ' + stage + ' decisions.');
+        if (!OptimaActor.hasPermission(permission)) {
+            throw new ReviewException(msg('You are not authorized to make ' + stage + ' decisions.',
+                'No está autorizado para tomar decisiones de {0}.',
+                new List<Object>{ OptimaLosI18n.valueLabel(stage) }));
         }
     }
 
@@ -198,11 +237,11 @@ public with sharing class LoanReviewService {
         String text = String.isBlank(comments) ? null : comments.trim();
         if (stage == OFFICER_STAGE) {
             app.Officer_Comments__c = text;
-            app.Officer_Reviewed_By__c = UserInfo.getUserId();
+            app.Officer_Reviewed_By__c = OptimaActor.id();
             app.Officer_Reviewed_Date__c = Datetime.now();
         } else {
             app.Manager_Comments__c = text;
-            app.Manager_Reviewed_By__c = UserInfo.getUserId();
+            app.Manager_Reviewed_By__c = OptimaActor.id();
             app.Manager_Reviewed_Date__c = Datetime.now();
         }
     }
@@ -226,7 +265,7 @@ public with sharing class LoanReviewService {
                 Previous_Status__c = previousStatus,
                 New_Status__c = app.Status__c,
                 Comments__c = String.isBlank(comments) ? null : comments.trim(),
-                Reviewed_By__c = UserInfo.getUserId(),
+                Reviewed_By__c = OptimaActor.id(),
                 Reviewed_Date__c = Datetime.now()
             ), AccessLevel.SYSTEM_MODE);
         }
@@ -239,31 +278,31 @@ public with sharing class LoanReviewService {
             return true;
         }
 
-        public Id convertLead(ApplicationForm app) {
-            if (app.Lead__c == null) {
-                return null;
-            }
-            if (app.Lead__r.IsConverted) {
-                return app.Lead__r.ConvertedAccountId;
-            }
-            Database.LeadConvert convert = new Database.LeadConvert();
-            convert.setLeadId(app.Lead__c);
-            convert.setConvertedStatus([SELECT ApiName FROM LeadStatus WHERE IsConverted = true LIMIT 1].ApiName);
-            convert.setDoNotCreateOpportunity(true);
-
-            Database.LeadConvertResult result = Database.convertLead(convert);
-            if (!result.isSuccess()) {
-                throw new ReviewException('Lead conversion failed: ' + result.getErrors()[0].getMessage());
-            }
-            return result.getAccountId();
-        }
     }
 
     private static Outcome fail(Savepoint sp, Exception e) {
         Database.rollback(sp);
         String reason = (e instanceof ReviewException || e instanceof LoanAgentService.LoanAgentException)
             ? e.getMessage()
-            : 'Salesforce could not save the decision: ' + e.getMessage();
-        return new Outcome(false, 'Not completed. ' + reason + ' No changes were made.');
+            : msg('Salesforce could not save the decision: ' + e.getMessage(),
+                'Salesforce no pudo guardar la decisión: {0}', new List<Object>{ e.getMessage() });
+        return new Outcome(false, msg('Not completed. ' + reason + ' No changes were made.',
+            'No completado. {0} No se realizó ningún cambio.', new List<Object>{ reason }));
+    }
+
+    /**
+     * The English text exactly as before, or the Spanish template ({0} placeholders) when the record page asked for
+     * localized messages and the user's language is Spanish.
+     */
+    @TestVisible
+    private static String msg(String english, String spanish, List<Object> args) {
+        if (localizeMessages != true || !OptimaLosI18n.isSpanish()) {
+            return english;
+        }
+        return OptimaLosI18n.t(english, spanish, args);
+    }
+
+    private static String leadStatusLabel(String status) {
+        return status == 'Unqualified' ? 'No calificado' : status;
     }
 }

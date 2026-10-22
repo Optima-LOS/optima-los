@@ -11,19 +11,29 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Digital Portal</fullName>
+                <fullName>Website</fullName>
                 <default>true</default>
-                <label>Digital Portal</label>
+                <label>Website</label>
             </value>
             <value>
-                <fullName>Branch</fullName>
+                <fullName>Email</fullName>
                 <default>false</default>
-                <label>Branch</label>
+                <label>Email</label>
             </value>
             <value>
-                <fullName>Call Center</fullName>
+                <fullName>Phone</fullName>
                 <default>false</default>
-                <label>Call Center</label>
+                <label>Phone</label>
+            </value>
+            <value>
+                <fullName>WalkIn</fullName>
+                <default>false</default>
+                <label>WalkIn</label>
+            </value>
+            <value>
+                <fullName>Campaign</fullName>
+                <default>false</default>
+                <label>Campaign</label>
             </value>
         </valueSetDefinition>
     </valueSet>

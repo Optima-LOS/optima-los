@@ -1,7 +1,7 @@
 <template>
     <div class="dash">
         <template lwc:if={loading}>
-            <div class="surface loading"><lightning-spinner alternative-text="Loading dashboard" size="small"></lightning-spinner></div>
+            <div class="surface loading"><lightning-spinner alternative-text={L.loadingDashboard} size="small"></lightning-spinner></div>
         </template>
         <template lwc:if={errorMessage}>
             <div class="surface note">{errorMessage}</div>
@@ -19,12 +19,12 @@
                 <div class="hero-tools">
                     <div class="search" role="search">
                         <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
-                        <input class="search-input" type="search" placeholder="Find application, applicant or email…"
+                        <input class="search-input" type="search" placeholder={L.searchPlaceholder}
                             value={searchTerm} oninput={handleSearch} onkeydown={handleSearchKey}
-                            aria-label="Search applications" autocomplete="off" />
+                            aria-label={L.searchAria} autocomplete="off" />
                         <template lwc:if={showResults}>
                             <div class="results" role="listbox">
-                                <template lwc:if={searching}><p class="result-note">Searching…</p></template>
+                                <template lwc:if={searching}><p class="result-note">{L.searching}</p></template>
                                 <template lwc:elseif={hasResults}>
                                     <template for:each={searchResults} for:item="r">
                                         <button key={r.id} type="button" class="result" role="option" data-id={r.id} onclick={openRecord}>
@@ -32,25 +32,25 @@
                                                 <span class="result-title">{r.applicantName}</span>
                                                 <span class="result-sub">{r.detail}</span>
                                             </span>
-                                            <span class={r.chipClass}>{r.status}</span>
+                                            <span class={r.chipClass}>{r.statusLabel}</span>
                                         </button>
                                     </template>
                                 </template>
-                                <template lwc:else><p class="result-note">No applications match "{searchTerm}".</p></template>
+                                <template lwc:else><p class="result-note">{noMatchText}</p></template>
                             </div>
                         </template>
                     </div>
                     <div class="hero-actions">
                         <button type="button" class="btn btn-light btn-with-icon" data-object="ApplicationForm" onclick={openList}>
                             <lightning-icon icon-name="utility:description" size="xx-small" class="icon-navy"></lightning-icon>
-                            <span>Applications</span>
+                            <span>{L.applications}</span>
                         </button>
                         <button type="button" class="btn btn-light btn-with-icon" data-object="Lead" onclick={openList}>
                             <lightning-icon icon-name="utility:lead" size="xx-small" class="icon-navy"></lightning-icon>
-                            <span>Leads</span>
+                            <span>{L.leads}</span>
                         </button>
-                        <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text="Refresh"
-                            title="Refresh" onclick={load}></lightning-button-icon>
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text={L.refresh}
+                            title={L.refresh} onclick={load}></lightning-button-icon>
                     </div>
                 </div>
             </section>
@@ -78,9 +78,9 @@
                     <div class="panel-head">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:work_order_type" size="x-small" class="title-icon"></lightning-icon>
-                            <span>My work</span>
+                            <span>{L.myWork}</span>
                         </h2>
-                        <div class="tabs" role="tablist" aria-label="Work lists">
+                        <div class="tabs" role="tablist" aria-label={L.workLists}>
                             <template for:each={tabs} for:item="t">
                                 <button key={t.key} type="button" role="tab" class={t.cls} aria-selected={t.selected}
                                     data-key={t.key} onclick={selectTab}>
@@ -92,7 +92,7 @@
 
                     <template lwc:if={hasWork}>
                         <div class="work-head" aria-hidden="true">
-                            <span>Applicant</span><span>Documents</span><span>Waiting</span><span>Next step</span>
+                            <span>{L.colApplicant}</span><span>{L.colDocuments}</span><span>{L.colWaiting}</span><span>{L.colNext}</span>
                         </div>
                         <ul class="work-list">
                             <template for:each={workRows} for:item="w">
@@ -115,11 +115,11 @@
                                     <div class="next">
                                         <template lwc:if={isTeamTab}>
                                             <span class="owner">{w.owner}</span>
-                                            <button type="button" class="btn btn-ghost btn-sm" data-id={w.id} onclick={takeOver} disabled={w.busy}>Assign to me</button>
+                                            <button type="button" class="btn btn-ghost btn-sm" data-id={w.id} onclick={takeOver} disabled={w.busy}>{L.assignToMe}</button>
                                         </template>
                                         <template lwc:else>
                                             <button type="button" class={w.actionClass} data-id={w.id} onclick={openRecord}>
-                                                <span>{w.nextAction}</span>
+                                                <span>{w.nextActionLabel}</span>
                                                 <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
                                             </button>
                                         </template>
@@ -144,16 +144,16 @@
                         <div class="panel-head">
                             <h2 class="panel-title">
                                 <lightning-icon icon-name="utility:task" size="x-small" class="title-icon"></lightning-icon>
-                                <span>My tasks</span>
+                                <span>{L.myTasks}</span>
                             </h2>
-                            <span class="panel-meta">Next 7 days</span>
+                            <span class="panel-meta">{L.next7}</span>
                         </div>
                         <template lwc:if={hasTasks}>
                             <ul class="task-list">
                                 <template for:each={taskRows} for:item="t">
                                     <li key={t.id} class="task">
                                         <button type="button" class="check" data-id={t.id} onclick={finishTask} disabled={t.busy}
-                                            title="Mark as completed" aria-label="Mark as completed">
+                                            title={L.markCompleted} aria-label={L.markCompleted}>
                                             <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
                                         </button>
                                         <div class="task-main">
@@ -169,7 +169,7 @@
                                 </template>
                             </ul>
                         </template>
-                        <template lwc:else><p class="hint">No open tasks this week.</p></template>
+                        <template lwc:else><p class="hint">{L.noTasks}</p></template>
                     </div>
 
                     <!-- Team pipeline -->
@@ -177,12 +177,12 @@
                         <div class="panel-head">
                             <h2 class="panel-title">
                                 <lightning-icon icon-name="utility:trail" size="x-small" class="title-icon"></lightning-icon>
-                                <span>Team pipeline</span>
+                                <span>{L.pipelineTitle}</span>
                             </h2>
-                            <span class="panel-meta">{stageTotal} total</span>
+                            <span class="panel-meta">{totalText}</span>
                         </div>
                         <template lwc:if={hasPipeline}>
-                            <div class="pipe-bar" role="img" aria-label="Applications by stage">
+                            <div class="pipe-bar" role="img" aria-label={L.byStage}>
                                 <template for:each={pipeline} for:item="p">
                                     <template lwc:if={p.hasCount}>
                                         <span key={p.key} class={p.segClass} style={p.segStyle} title={p.title}></span>
@@ -193,7 +193,7 @@
                                 <template for:each={pipeline} for:item="p">
                                     <li key={p.key}>
                                         <span class={p.dotClass}></span>
-                                        <span class="pipe-stage">{p.stage}</span>
+                                        <span class="pipe-stage">{p.stageLabel}</span>
                                         <span class="pipe-count">{p.count}</span>
                                     </li>
                                 </template>

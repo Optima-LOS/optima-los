@@ -25,7 +25,7 @@ private class OptimaLeadSyncTest {
         a.Department__c = 'Cabanas';
         a.Employer_Business_Name__c = 'Panadería Ana';
         a.Occupation__c = 'Bakery owner';
-        a.Employment_Type__c = 'Self-employed';
+        a.Employment_Type__c = 'Micro-business';
         a.Monthly_Income__c = 2100;
         Test.startTest();
         Database.update(a, AccessLevel.SYSTEM_MODE);
@@ -39,7 +39,7 @@ private class OptimaLeadSyncTest {
         Assert.areEqual('+503 7000 1111', l.Phone);
         Assert.areEqual('Panadería Ana', l.Company);
         Assert.areEqual('Bakery owner', l.Title);
-        Assert.areEqual('Self-employed · Monthly income $2,100 · Working Capital Loan: $8,000 over 36 months', l.Description);
+        Assert.areEqual('Negocios – Micro-business · Monthly income $2,100 · Working Capital Loan: $8,000 over 36 months', l.Description);
     }
 
     @IsTest

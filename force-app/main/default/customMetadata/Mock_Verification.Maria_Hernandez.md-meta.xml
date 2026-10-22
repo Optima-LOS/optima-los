@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>María Elena Hernández</label>
+    <protected>false</protected>
+    <values>
+        <field>DUI__c</field>
+        <value xsi:type="xsd:string">00000001-1</value>
+    </values>
+    <values>
+        <field>Full_Name__c</field>
+        <value xsi:type="xsd:string">María Elena Hernández</value>
+    </values>
+    <values>
+        <field>RNPN_Result__c</field>
+        <value xsi:type="xsd:string">Válido, nombre coincide</value>
+    </values>
+    <values>
+        <field>SSF_Category__c</field>
+        <value xsi:type="xsd:string">A1</value>
+    </values>
+    <values>
+        <field>Bureau_Debt_Payment__c</field>
+        <value xsi:type="xsd:double">120.0</value>
+    </values>
+    <values>
+        <field>Active_Credits__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Arrears_60_Plus__c</field>
+        <value xsi:type="xsd:double">0.0</value>
+    </values>
+    <values>
+        <field>AML_Result__c</field>
+        <value xsi:type="xsd:string">Sin coincidencias</value>
+    </values>
+</CustomMetadata>

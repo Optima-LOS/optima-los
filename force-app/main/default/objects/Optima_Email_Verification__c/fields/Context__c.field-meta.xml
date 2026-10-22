@@ -20,6 +20,11 @@
                 <default>false</default>
                 <label>Resume</label>
             </value>
+            <value>
+                <fullName>Existing Customer</fullName>
+                <default>false</default>
+                <label>Existing Customer</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PlatformEventSubscriberConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <batchSize>5</batchSize>
+    <masterLabel>Optima Copilot Request Trigger Config</masterLabel>
+    <numPartitions>1</numPartitions>
+    <partitionKey>EventUuid</partitionKey>
+    <platformEventConsumer>OptimaCopilotRequestTrigger</platformEventConsumer>
+    <user>mahesh.cheegiti@optima.poc</user>
+</PlatformEventSubscriberConfig>

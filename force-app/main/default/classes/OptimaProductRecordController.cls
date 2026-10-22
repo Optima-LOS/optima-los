@@ -99,7 +99,7 @@ public with sharing class OptimaProductRecordController {
             FROM Product2 WHERE Id = :recordId WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
-            throw new AuraHandledException('This product is not available.');
+            throw new AuraHandledException(OptimaLosI18n.t('This product is not available.', 'Este producto no está disponible.'));
         }
         Product2 p = rows[0];
 

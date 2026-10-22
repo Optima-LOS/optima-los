@@ -34,15 +34,16 @@ public with sharing class OptimaProductDocumentAdmin {
         try {
             input = (DocumentInput) JSON.deserialize(payload, DocumentInput.class);
         } catch (Exception e) {
-            throw error('The document could not be read. Refresh the page and try again.');
+            throw error(OptimaLosI18n.t('The document could not be read. Refresh the page and try again.',
+                'No se pudo leer el documento. Actualice la página e intente de nuevo.'));
         }
         if (input == null || String.isBlank(input.name)) {
-            throw error('Enter the document name.');
+            throw error(OptimaLosI18n.t('Enter the document name.', 'Ingrese el nombre del documento.'));
         }
         List<RuleInput> rules = input.rules == null ? new List<RuleInput>() : input.rules;
         for (RuleInput r : rules) {
             if (String.isBlank(r.name)) {
-                throw error('Every check needs a name.');
+                throw error(OptimaLosI18n.t('Every check needs a name.', 'Cada validación necesita un nombre.'));
             }
         }
 
@@ -51,7 +52,7 @@ public with sharing class OptimaProductDocumentAdmin {
             doc = [SELECT Id, Product__c FROM Product_Document__c WHERE Id = :input.id WITH USER_MODE];
         } else {
             if (input.productId == null) {
-                throw error('Choose the product for this document.');
+                throw error(OptimaLosI18n.t('Choose the product for this document.', 'Elija el producto para este documento.'));
             }
             doc = new Product_Document__c(Product__c = input.productId, Sort_Order__c = nextSortOrder(input.productId));
         }
@@ -62,7 +63,8 @@ public with sharing class OptimaProductDocumentAdmin {
             WHERE Product__c = :doc.Product__c AND Document_Code__c = :code AND Id != :input.id
             WITH USER_MODE LIMIT 1
         ]) {
-            throw error('Another document of this product already uses the code ' + code + '.');
+            throw error(OptimaLosI18n.t('Another document of this product already uses the code {0}.',
+                'Otro documento de este producto ya usa el código {0}.', new List<Object>{ code }));
         }
 
         doc.Name = input.name.trim().left(80);
@@ -161,7 +163,9 @@ public with sharing class OptimaProductDocumentAdmin {
     public static void deleteDocument(Id documentId) {
         Integer used = [SELECT COUNT() FROM DocumentChecklistItem WHERE Product_Document__c = :documentId WITH SYSTEM_MODE];
         if (used > 0) {
-            throw error('Applications already use this document (' + used + '). Deactivate it instead so new applications no longer ask for it.');
+            throw error(OptimaLosI18n.t('Applications already use this document ({0}). Deactivate it instead so new applications no longer ask for it.',
+                'Ya hay solicitudes que usan este documento ({0}). Desactívelo para que las nuevas solicitudes ya no lo pidan.',
+                new List<Object>{ String.valueOf(used) }));
         }
         try {
             Database.delete([SELECT Id FROM Document_Verification_Rule__c WHERE Product_Document__c = :documentId WITH USER_MODE], AccessLevel.USER_MODE);
@@ -202,7 +206,8 @@ public with sharing class OptimaProductDocumentAdmin {
             return ((DmlException) e).getDmlMessage(0);
         }
         if (e instanceof System.NoAccessException || e.getMessage().contains('access')) {
-            return 'You do not have permission to change product documents.';
+            return OptimaLosI18n.t('You do not have permission to change product documents.',
+                'No tiene permiso para modificar los documentos del producto.');
         }
         return e.getMessage();
     }

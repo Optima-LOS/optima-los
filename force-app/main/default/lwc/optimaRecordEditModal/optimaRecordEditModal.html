@@ -33,7 +33,7 @@
                             <div class="m-grid">
                                 <template for:each={s.fields} for:item="f">
                                     <div key={f.name} class={f.cls}>
-                                        <p class="m-label">{f.label}<template lwc:if={f.required}><abbr class="m-req" title="required">*</abbr></template></p>
+                                        <p class="m-label">{f.label}<template lwc:if={f.required}><abbr class="m-req" title={L.required}>*</abbr></template></p>
 
                                         <template lwc:if={f.isToggle}>
                                             <button type="button" class="switch-row" role="switch" aria-checked={f.checked}
@@ -46,6 +46,11 @@
                                             <lightning-combobox label={f.label} variant="label-hidden" options={f.options}
                                                 value={f.value} required={f.required} disabled={f.readOnly}
                                                 data-field={f.name} data-validate onchange={handleInput}></lightning-combobox>
+                                        </template>
+                                        <template lwc:elseif={f.isLookup}>
+                                            <lightning-record-picker label={f.label} variant="label-hidden" object-api-name={f.lookupObject}
+                                                value={f.value} required={f.required} disabled={f.readOnly} placeholder={L.search}
+                                                data-field={f.name} data-validate onchange={handleLookup}></lightning-record-picker>
                                         </template>
                                         <template lwc:elseif={f.isTextarea}>
                                             <lightning-textarea label={f.label} variant="label-hidden" value={f.value}
@@ -76,14 +81,14 @@
                     </template>
                 </template>
                 <template lwc:else>
-                    <div class="m-loading"><lightning-spinner alternative-text="Loading" size="small"></lightning-spinner></div>
+                    <div class="m-loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
                 </template>
             </div>
 
             <footer class="m-foot">
-                <p class="m-foot-note">Fields marked <span class="m-req">*</span> are required</p>
+                <p class="m-foot-note">{L.requiredNoteBefore} <span class="m-req">*</span> {L.requiredNoteAfter}</p>
                 <div class="m-actions">
-                    <button type="button" class="btn btn-ghost" onclick={cancel} disabled={saving}>Cancel</button>
+                    <button type="button" class="btn btn-ghost" onclick={cancel} disabled={saving}>{L.cancel}</button>
                     <button type="button" class="btn btn-primary" onclick={save} disabled={saveDisabled}>
                         <template lwc:if={saving}><span class="spinner" aria-hidden="true"></span></template>{saveLabel}
                     </button>

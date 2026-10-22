@@ -2,15 +2,6 @@
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionOverrides>
         <actionName>View</actionName>
-        <comment>Optima application page for everyone in the Optima LOS app.</comment>
-        <content>Optima_Application_Form_Page</content>
-        <formFactor>Large</formFactor>
-        <skipRecordTypeSelect>false</skipRecordTypeSelect>
-        <type>Flexipage</type>
-        <pageOrSobjectType>ApplicationForm</pageOrSobjectType>
-    </actionOverrides>
-    <actionOverrides>
-        <actionName>View</actionName>
         <comment>Optima applicant page for everyone in the Optima LOS app.</comment>
         <content>Optima_Applicant_Page</content>
         <formFactor>Large</formFactor>
@@ -20,12 +11,12 @@
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
-        <comment>Optima product page for everyone in the Optima LOS app.</comment>
-        <content>Optima_Product_Page</content>
+        <comment>Optima application page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Application_Form_Page</content>
         <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
         <type>Flexipage</type>
-        <pageOrSobjectType>Product2</pageOrSobjectType>
+        <pageOrSobjectType>ApplicationForm</pageOrSobjectType>
     </actionOverrides>
     <actionOverrides>
         <actionName>View</actionName>
@@ -37,8 +28,17 @@
         <pageOrSobjectType>Lead</pageOrSobjectType>
     </actionOverrides>
     <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima product page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Product_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Product2</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
         <actionName>Tab</actionName>
-        <comment>Optima LOS home: loan calculator, today's tasks, events and recent records.</comment>
+        <comment>Optima LOS home: loan calculator, today&apos;s tasks, events and recent records.</comment>
         <content>Optima_LOS_Home</content>
         <formFactor>Large</formFactor>
         <skipRecordTypeSelect>false</skipRecordTypeSelect>
@@ -72,9 +72,6 @@
     <utilityBar>Optima_LOS_Console_UtilityBar</utilityBar>
     <workspaceConfig>
         <mappings>
-            <tab>standard-home</tab>
-        </mappings>
-        <mappings>
             <tab>Optima_Email_Verification__c</tab>
         </mappings>
         <mappings>
@@ -94,6 +91,9 @@
         </mappings>
         <mappings>
             <tab>standard-Product2</tab>
+        </mappings>
+        <mappings>
+            <tab>standard-home</tab>
         </mappings>
         <mappings>
             <tab>standard-report</tab>

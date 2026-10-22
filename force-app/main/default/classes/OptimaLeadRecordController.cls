@@ -5,6 +5,25 @@
  */
 public with sharing class OptimaLeadRecordController {
 
+    /** Optima "Convert": the Lead becomes a customer (Person Account), with an Opportunity for its latest application. */
+    @AuraEnabled
+    public static Id convertToCustomer(Id leadId) {
+        if (!Schema.sObjectType.Lead.isUpdateable()) {
+            throw new AuraHandledException(OptimaLosI18n.t('You do not have permission to convert leads.',
+                'No tiene permiso para convertir prospectos.'));
+        }
+        // User mode read: the person must be able to see the lead.
+        if ([SELECT COUNT() FROM Lead WHERE Id = :leadId WITH USER_MODE] == 0) {
+            throw new AuraHandledException(OptimaLosI18n.t('Lead not found, or you do not have access to it.',
+                'No se encontró el prospecto o no tiene acceso a él.'));
+        }
+        try {
+            return OptimaCustomerService.convertLead(leadId);
+        } catch (Exception e) {
+            throw new AuraHandledException(e.getMessage());
+        }
+    }
+
     public class LeadView {
         @AuraEnabled public Id id;
         @AuraEnabled public String name;
@@ -19,6 +38,8 @@ public with sharing class OptimaLeadRecordController {
         @AuraEnabled public String status;
         @AuraEnabled public String source;
         @AuraEnabled public String language;
+        @AuraEnabled public Id campaignId;
+        @AuraEnabled public String campaignName;
         @AuraEnabled public String productInterest;
         @AuraEnabled public String duiMasked;
         @AuraEnabled public Boolean isConverted;
@@ -67,14 +88,14 @@ public with sharing class OptimaLeadRecordController {
     public static LeadView getLead(Id recordId) {
         List<Lead> rows = [
             SELECT Id, Name, FirstName, LastName, Email, MobilePhone, Phone, Company, Title, Description, Status, LeadSource,
-                Street, City, State, PostalCode, Country,
+                Campaign__c, Campaign__r.Name, Street, City, State, PostalCode, Country,
                 Preferred_Language__c, Product_Interest__c, DUI_Number__c, Latest_Application__c,
                 IsConverted, ConvertedAccountId, ConvertedAccount.Name, ConvertedDate,
                 OwnerId, Owner.Name, CreatedDate, LastModifiedDate
             FROM Lead WHERE Id = :recordId WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
-            throw new AuraHandledException('This lead is not available.');
+            throw new AuraHandledException(OptimaLosI18n.t('This lead is not available.', 'Este prospecto no está disponible.'));
         }
         Lead l = rows[0];
 
@@ -97,7 +118,10 @@ public with sharing class OptimaLeadRecordController {
         v.address = address.isEmpty() ? null : String.join(address, ', ');
         v.status = l.Status;
         v.source = l.LeadSource;
-        v.language = l.Preferred_Language__c == 'es' ? 'Spanish' : l.Preferred_Language__c == 'en' ? 'English' : l.Preferred_Language__c;
+        v.campaignId = l.Campaign__c;
+        v.campaignName = l.Campaign__r?.Name;
+        v.language = l.Preferred_Language__c == 'es' ? OptimaLosI18n.t('Spanish', 'Español')
+            : l.Preferred_Language__c == 'en' ? OptimaLosI18n.t('English', 'Inglés') : l.Preferred_Language__c;
         v.productInterest = l.Product_Interest__c;
         v.duiMasked = mask(l.DUI_Number__c);
         v.isConverted = l.IsConverted;
@@ -145,7 +169,7 @@ public with sharing class OptimaLeadRecordController {
         return v;
     }
 
-    /** Registration → email verified → application started → submitted → decision → customer. */
+    /** Registration → email verified → application started → submitted → customer + opportunity → decision. */
     private static List<JourneyStep> journey(Lead l, List<ApplicationRow> applications) {
         ApplicationRow latest = applications.isEmpty() ? null : applications[0];
         for (ApplicationRow a : applications) {
@@ -168,28 +192,43 @@ public with sharing class OptimaLeadRecordController {
         }
 
         List<JourneyStep> steps = new List<JourneyStep>();
-        steps.add(step('registered', 'Registered', l.LeadSource == null ? 'Lead created' : 'From ' + l.LeadSource,
+        steps.add(step('registered', OptimaLosI18n.t('Registered', 'Registrado'),
+            l.LeadSource == null ? OptimaLosI18n.t('Lead created', 'Prospecto creado')
+                : OptimaLosI18n.t('From {0}', 'Desde {0}', new List<Object>{ OptimaLosI18n.valueLabel(l.LeadSource) }),
             l.CreatedDate, true, 'navy'));
-        steps.add(step('verified', 'Email verified', verifiedAt == null ? 'Not verified yet' : l.Email,
+        steps.add(step('verified', OptimaLosI18n.t('Email verified', 'Correo verificado'),
+            verifiedAt == null ? OptimaLosI18n.t('Not verified yet', 'Aún no verificado') : l.Email,
             verifiedAt, verifiedAt != null, 'navy'));
-        steps.add(step('started', 'Application started',
-            latest == null ? 'No application yet' : latest.name + (latest.product == null ? '' : ' · ' + latest.product),
+        steps.add(step('started', OptimaLosI18n.t('Application started', 'Solicitud iniciada'),
+            latest == null ? OptimaLosI18n.t('No application yet', 'Aún no hay solicitud')
+                : latest.name + (latest.product == null ? '' : ' · ' + latest.product),
             latest?.createdDate, latest != null, 'navy'));
 
         Boolean submitted = latest != null && latest.submittedDate != null;
-        steps.add(step('submitted', 'Submitted for review',
-            submitted ? 'Waiting for a loan officer' : 'Not submitted yet', latest?.submittedDate, submitted, 'navy'));
+        steps.add(step('submitted', OptimaLosI18n.t('Submitted for review', 'Enviada a revisión'),
+            submitted ? OptimaLosI18n.t('Waiting for a loan officer', 'En espera de un oficial de crédito')
+                : OptimaLosI18n.t('Not submitted yet', 'Aún no enviada'),
+            latest?.submittedDate, submitted, 'navy'));
+
+        // The Lead becomes a customer (Person Account) with an Opportunity as soon as the application is submitted.
+        steps.add(step('customer', OptimaLosI18n.t('Customer and opportunity', 'Cliente y oportunidad'),
+            l.IsConverted
+                ? (l.ConvertedAccount?.Name == null ? OptimaLosI18n.t('Converted to a customer', 'Convertido en cliente')
+                    : OptimaLosI18n.t('Converted to {0}', 'Convertido en {0}', new List<Object>{ l.ConvertedAccount.Name }))
+                : OptimaLosI18n.t('Created when the application is submitted', 'Se crea cuando se envía la solicitud'),
+            l.ConvertedDate == null ? null : Datetime.newInstance(l.ConvertedDate, Time.newInstance(12, 0, 0, 0)),
+            l.IsConverted, 'green'));
 
         String status = latest?.status;
         Boolean decided = status == 'Approved' || status == 'Rejected';
-        steps.add(step('decision', decided ? status : 'Decision',
-            decided ? 'Final decision on ' + latest.name : (status == null ? 'Pending' : 'Now: ' + status),
-            null, decided, status == 'Rejected' ? 'red' : 'green'));
-
-        steps.add(step('customer', 'Customer',
-            l.IsConverted ? 'Converted to ' + (l.ConvertedAccount?.Name == null ? 'an account' : l.ConvertedAccount.Name) : 'Becomes a customer on approval',
-            l.ConvertedDate == null ? null : Datetime.newInstance(l.ConvertedDate, Time.newInstance(12, 0, 0, 0)),
-            l.IsConverted, 'green'));
+        String decisionTitle = !decided ? OptimaLosI18n.t('Decision', 'Decisión')
+            : status == 'Approved' ? OptimaLosI18n.t('Approved · opportunity won', 'Aprobada · oportunidad ganada')
+            : OptimaLosI18n.t('Rejected · opportunity lost', 'Rechazada · oportunidad perdida');
+        String decisionDetail = decided
+            ? OptimaLosI18n.t('Final decision on {0}', 'Decisión final sobre {0}', new List<Object>{ latest.name })
+            : (status == null ? OptimaLosI18n.t('Pending', 'Pendiente')
+                : OptimaLosI18n.t('Now: {0}', 'Ahora: {0}', new List<Object>{ OptimaLosI18n.valueLabel(status) }));
+        steps.add(step('decision', decisionTitle, decisionDetail, null, decided, status == 'Rejected' ? 'red' : 'green'));
         return steps;
     }
 

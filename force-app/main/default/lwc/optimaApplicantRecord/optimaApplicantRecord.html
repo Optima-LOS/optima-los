@@ -1,7 +1,7 @@
 <template>
     <div class="rec">
         <template lwc:if={loading}>
-            <div class="surface loading"><lightning-spinner alternative-text="Loading applicant" size="small"></lightning-spinner></div>
+            <div class="surface loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
         </template>
         <template lwc:if={errorMessage}>
             <div class="surface note note-danger">{errorMessage}</div>
@@ -14,31 +14,31 @@
                     <div class="identity">
                         <div class="avatar" aria-hidden="true">{initials}</div>
                         <div class="titles">
-                            <p class="kicker">Applicant</p>
+                            <p class="kicker">{L.kicker}</p>
                             <div class="title-line">
                                 <h1 class="title">{a.name}</h1>
                                 <span class="badge badge-navy">{typeLabel}</span>
                                 <template lwc:if={a.personalInfoComplete}>
-                                    <span class="badge badge-success">Profile complete</span>
+                                    <span class="badge badge-success">{L.profileComplete}</span>
                                 </template>
                                 <template lwc:else>
-                                    <span class="badge badge-warning">Profile incomplete</span>
+                                    <span class="badge badge-warning">{L.profileIncomplete}</span>
                                 </template>
                             </div>
                             <template lwc:if={a.applicationId}>
                                 <p class="subtitle">
                                     <button type="button" class="text-link" onclick={openApplication}>{a.applicationName}</button>
-                                    <span> · {a.productName} · {a.applicationStatus}</span>
+                                    <span> · {a.productName} · {applicationStatusLabel}</span>
                                 </p>
                             </template>
                         </div>
                     </div>
                     <div class="head-actions">
                         <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
-                            alternative-text="Refresh" title="Refresh" onclick={load}></lightning-button-icon>
+                            alternative-text={L.refresh} title={L.refresh} onclick={load}></lightning-button-icon>
                         <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
                             <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
-                            <span>Edit</span>
+                            <span>{L.edit}</span>
                         </button>
                     </div>
                 </div>
@@ -49,7 +49,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Email</p>
+                        <p class="label">{L.email}</p>
                         <template lwc:if={a.email}>
                             <a class="value value-link" href={mailtoHref} title={a.email}>{a.email}</a>
                         </template>
@@ -59,7 +59,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:call" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Mobile</p>
+                        <p class="label">{L.mobile}</p>
                         <template lwc:if={a.mobile}>
                             <a class="value value-link mono" href={telHref}>{a.mobile}</a>
                         </template>
@@ -69,7 +69,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-green"><lightning-icon icon-name="utility:moneybag" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Monthly income</p>
+                        <p class="label">{L.monthlyIncome}</p>
                         <p class="value mono">
                             <template lwc:if={hasIncome}>
                                 <lightning-formatted-number value={a.monthlyIncome} format-style="currency"
@@ -83,7 +83,7 @@
                     <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:identity" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
                         <div class="label-row">
-                            <p class="label">Identity</p>
+                            <p class="label">{L.identity}</p>
                             <template lwc:if={canReveal}>
                                 <button type="button" class="reveal" onclick={reveal} aria-pressed={revealed}>
                                     <lightning-icon icon-name={revealIcon} size="xx-small"></lightning-icon>
@@ -104,45 +104,45 @@
                 <div class="surface panel">
                     <h2 class="panel-title">
                         <lightning-icon icon-name="utility:user" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Personal</span>
+                        <span>{L.personal}</span>
                     </h2>
                     <dl class="facts">
-                        <div><dt>Date of birth</dt><dd>
+                        <div><dt>{L.dateOfBirth}</dt><dd>
                             <template lwc:if={a.dateOfBirth}>
                                 <lightning-formatted-date-time value={a.dateOfBirth} year="numeric" month="short" day="numeric" time-zone="UTC"></lightning-formatted-date-time>
-                                <span class="muted">&nbsp;· {a.age} years</span>
+                                <span class="muted">&nbsp;· {ageText}</span>
                             </template>
                             <template lwc:else>—</template>
                         </dd></div>
-                        <div><dt>Gender</dt><dd>{gender}</dd></div>
-                        <div><dt>Marital status</dt><dd>{maritalStatus}</dd></div>
-                        <div><dt>Nationality</dt><dd>{nationality}</dd></div>
-                        <div><dt>Language</dt><dd>{language}</dd></div>
+                        <div><dt>{L.gender}</dt><dd>{gender}</dd></div>
+                        <div><dt>{L.maritalStatus}</dt><dd>{maritalStatus}</dd></div>
+                        <div><dt>{L.nationality}</dt><dd>{nationality}</dd></div>
+                        <div><dt>{L.language}</dt><dd>{language}</dd></div>
                     </dl>
                 </div>
 
                 <div class="surface panel">
                     <h2 class="panel-title">
                         <lightning-icon icon-name="utility:location" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Address</span>
+                        <span>{L.address}</span>
                     </h2>
                     <dl class="facts">
-                        <div><dt>Address</dt><dd>{addressLine}</dd></div>
-                        <div><dt>Municipality</dt><dd>{municipality}</dd></div>
-                        <div><dt>Department</dt><dd>{department}</dd></div>
+                        <div><dt>{L.address}</dt><dd>{addressLine}</dd></div>
+                        <div><dt>{L.municipality}</dt><dd>{municipality}</dd></div>
+                        <div><dt>{L.department}</dt><dd>{department}</dd></div>
                     </dl>
                 </div>
 
                 <div class="surface panel">
                     <h2 class="panel-title">
                         <lightning-icon icon-name="utility:company" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Employment</span>
+                        <span>{L.businessIncome}</span>
                     </h2>
                     <dl class="facts">
-                        <div><dt>Type</dt><dd>{employmentType}</dd></div>
-                        <div><dt>Employer / business</dt><dd>{employer}</dd></div>
-                        <div><dt>Occupation</dt><dd>{occupation}</dd></div>
-                        <div><dt>Years in business</dt><dd>{yearsInBusiness}</dd></div>
+                        <div><dt>{L.customerSegment}</dt><dd>{employmentType}</dd></div>
+                        <div><dt>{L.business}</dt><dd>{employer}</dd></div>
+                        <div><dt>{L.economicActivity}</dt><dd>{occupation}</dd></div>
+                        <div><dt>{L.yearsInBusiness}</dt><dd>{yearsInBusiness}</dd></div>
                     </dl>
                 </div>
             </section>
@@ -152,9 +152,9 @@
                 <div class="panel-head">
                     <h2 class="panel-title">
                         <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Documents</span>
+                        <span>{L.documents}</span>
                     </h2>
-                    <span class="panel-meta">{uploadedCount} / {documentCount} uploaded</span>
+                    <span class="panel-meta">{uploadedText}</span>
                 </div>
                 <template lwc:if={hasDocuments}>
                     <ul class="doc-list">
@@ -162,21 +162,21 @@
                             <li key={doc.id} class="doc-row">
                                 <span class={doc.iconClass}><lightning-icon icon-name={doc.icon} size="xx-small"></lightning-icon></span>
                                 <div class="doc-body">
-                                    <p class="doc-name">{doc.name}<template lwc:if={doc.optional}><span class="doc-optional"> · optional</span></template></p>
+                                    <p class="doc-name">{doc.name}<template lwc:if={doc.optional}><span class="doc-optional"> · {L.optional}</span></template></p>
                                     <p class="hint">{doc.detail}</p>
                                 </div>
                                 <template lwc:if={doc.contentDocumentId}>
                                     <button type="button" class="btn btn-ghost btn-sm btn-with-icon" data-id={doc.contentDocumentId} onclick={previewFile}>
                                         <lightning-icon icon-name="utility:preview" size="xx-small" class="icon-navy"></lightning-icon>
-                                        <span>View</span>
+                                        <span>{L.view}</span>
                                     </button>
                                 </template>
-                                <template lwc:else><span class={doc.chipClass}>{doc.status}</span></template>
+                                <template lwc:else><span class={doc.chipClass}>{doc.statusLabel}</span></template>
                             </li>
                         </template>
                     </ul>
                 </template>
-                <template lwc:else><p class="hint">No documents linked to this applicant.</p></template>
+                <template lwc:else><p class="hint">{L.noDocuments}</p></template>
             </section>
         </template>
     </div>

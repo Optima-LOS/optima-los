@@ -42,6 +42,32 @@ private class OptimaLeadRecordControllerTest {
     }
 
     @IsTest
+    static void spanishUserSeesSpanishJourney() {
+        OptimaLosI18n.languageOverride = 'es';
+        Lead l = [SELECT Id FROM Lead LIMIT 1];
+        OptimaLeadRecordController.LeadView v = OptimaLeadRecordController.getLead(l.Id);
+        Assert.areEqual('Español', v.language);
+        Map<String, OptimaLeadRecordController.JourneyStep> steps = new Map<String, OptimaLeadRecordController.JourneyStep>();
+        for (OptimaLeadRecordController.JourneyStep s : v.journey) {
+            steps.put(s.key, s);
+        }
+        Assert.areEqual('Registrado', steps.get('registered').title);
+        Assert.areEqual('Desde Web', steps.get('registered').detail);
+        Assert.areEqual('Enviada a revisión', steps.get('submitted').title);
+        Assert.areEqual('Ahora: Enviada', steps.get('decision').detail);
+        Assert.areEqual('Se crea cuando se envía la solicitud', steps.get('customer').detail);
+
+        Database.delete([SELECT Id FROM ApplicationForm], AccessLevel.SYSTEM_MODE);
+        Database.delete(l, AccessLevel.SYSTEM_MODE);
+        try {
+            OptimaLeadRecordController.getLead(l.Id);
+            Assert.fail('Expected an error');
+        } catch (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+    }
+
+    @IsTest
     static void missingLeadIsReported() {
         Lead l = [SELECT Id FROM Lead LIMIT 1];
         Id leadId = l.Id;

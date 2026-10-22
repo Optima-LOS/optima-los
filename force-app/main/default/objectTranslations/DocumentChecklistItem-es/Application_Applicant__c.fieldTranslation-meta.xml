@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Solicitante</label>
+    <name>Application_Applicant__c</name>
+    <relationshipLabel>Documentos de la lista de verificación</relationshipLabel>
+</CustomFieldTranslation>

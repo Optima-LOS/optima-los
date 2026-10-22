@@ -1,6 +1,11 @@
 import { api } from 'lwc';
 import LightningModal from 'lightning/modal';
 import saveDocument from '@salesforce/apex/OptimaProductDocumentAdmin.saveDocument';
+import { makeT, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
 
 let nextKey = 0;
 const key = () => 'rule-' + nextKey++;
@@ -17,6 +22,10 @@ export default class OptimaProductDocumentModal extends LightningModal {
     saving = false;
     errorMessage;
     codeTouched = false;
+
+    get L() {
+        return L;
+    }
 
     @api
     get document() {
@@ -49,25 +58,25 @@ export default class OptimaProductDocumentModal extends LightningModal {
     }
 
     get heading() {
-        return this.docId ? this.form.name || 'Edit document' : 'Add a document';
+        return this.docId ? this.form.name || t('editDocument') : t('addADocument');
     }
 
     get kicker() {
-        return this.docId ? 'Edit document' : 'New document';
+        return this.docId ? t('editDocument') : t('newDocument');
     }
 
     get subheading() {
-        return this.productName ? 'Applicants of ' + this.productName + ' upload this document' : 'Product document';
+        return this.productName ? t('uploadedBy', { product: this.productName }) : t('productDocument');
     }
 
     get footNote() {
         const n = this.rules.filter((r) => r.active).length;
-        return n === 0 ? 'No checks · reviewed visually' : n + (n === 1 ? ' active check' : ' active checks');
+        return n === 0 ? t('footNone') : t(n === 1 ? 'footOne' : 'footMany', { n });
     }
 
     get saveLabel() {
-        if (this.saving) return 'Saving…';
-        return this.docId ? 'Save changes' : 'Add document';
+        if (this.saving) return t('saving');
+        return this.docId ? t('saveChanges') : t('addDocument');
     }
 
     get requiredChecked() {
@@ -79,11 +88,11 @@ export default class OptimaProductDocumentModal extends LightningModal {
     }
 
     get requiredHint() {
-        return this.form.required ? 'Applicants must upload it to submit' : 'Applicants may skip it';
+        return this.form.required ? t('requiredOn') : t('requiredOff');
     }
 
     get activeHint() {
-        return this.form.active ? 'Asked for on new applications' : 'Not asked for on new applications';
+        return this.form.active ? t('activeOn') : t('activeOff');
     }
 
     toggleField(event) {
@@ -131,8 +140,8 @@ export default class OptimaProductDocumentModal extends LightningModal {
                 mustPassChecked: r.mustPass ? 'true' : 'false',
                 activeChecked: r.active ? 'true' : 'false',
                 kind: selected.size
-                    ? 'Compares ' + selected.size + (selected.size === 1 ? ' field' : ' fields') + ' with the applicant’s data'
-                    : 'Visual check · pick fields below to compare data',
+                    ? t(selected.size === 1 ? 'comparesOne' : 'comparesMany', { n: selected.size })
+                    : t('visualCheck'),
                 kindClass: selected.size ? 'kind kind-data' : 'kind kind-visual',
                 kindIcon: selected.size ? 'utility:link' : 'utility:preview',
                 options: (this.compareOptions || []).map((o) => ({
@@ -181,11 +190,11 @@ export default class OptimaProductDocumentModal extends LightningModal {
     async save() {
         this.errorMessage = undefined;
         if (!this.form.name.trim()) {
-            this.errorMessage = 'Enter the document name.';
+            this.errorMessage = t('enterName');
             return;
         }
         if (this.rules.some((r) => !r.name.trim())) {
-            this.errorMessage = 'Every check needs a name.';
+            this.errorMessage = t('checkNeedsName');
             return;
         }
         this.saving = true;
@@ -206,7 +215,7 @@ export default class OptimaProductDocumentModal extends LightningModal {
             await saveDocument({ payload: JSON.stringify(payload) });
             this.close('saved');
         } catch (e) {
-            this.errorMessage = e?.body?.message || e?.message || 'The document could not be saved.';
+            this.errorMessage = e?.body?.message || e?.message || t('saveError');
         } finally {
             this.saving = false;
         }

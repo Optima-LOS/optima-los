@@ -1,7 +1,7 @@
 <template>
     <div class="rec">
         <template lwc:if={loading}>
-            <div class="surface loading"><lightning-spinner alternative-text="Loading lead" size="small"></lightning-spinner></div>
+            <div class="surface loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
         </template>
         <template lwc:if={errorMessage}>
             <div class="surface note note-danger">{errorMessage}</div>
@@ -14,27 +14,27 @@
                     <div class="identity">
                         <div class="avatar" aria-hidden="true">{initials}</div>
                         <div class="titles">
-                            <p class="kicker">Lead</p>
+                            <p class="kicker">{L.kicker}</p>
                             <div class="title-line">
                                 <h1 class="title">{l.name}</h1>
                                 <span class={statusBadge.cls}>{statusBadge.label}</span>
-                                <template lwc:if={l.source}><span class="badge badge-neutral">{l.source}</span></template>
+                                <template lwc:if={l.source}><span class="badge badge-neutral">{sourceLabel}</span></template>
                             </div>
                             <p class="subtitle">{subtitle}</p>
                         </div>
                     </div>
                     <div class="head-actions">
                         <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
-                            alternative-text="Refresh" title="Refresh" onclick={load}></lightning-button-icon>
+                            alternative-text={L.refresh} title={L.refresh} onclick={load}></lightning-button-icon>
                         <template lwc:if={l.canEdit}>
                             <button type="button" class="btn btn-ghost btn-with-icon" onclick={convertLead}
-                                title="Convert this lead to an account and contact">
+                                title={L.convertTitle}>
                                 <lightning-icon icon-name="utility:change_record_type" size="xx-small" class="icon-navy"></lightning-icon>
-                                <span>Convert</span>
+                                <span>{L.convert}</span>
                             </button>
                             <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
                                 <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
-                                <span>Edit</span>
+                                <span>{L.edit}</span>
                             </button>
                         </template>
                     </div>
@@ -43,7 +43,7 @@
                 <template lwc:if={l.isConverted}>
                     <div class="note note-success">
                         <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
-                        <span>Converted to a customer
+                        <span>{L.convertedNote}
                             <template lwc:if={l.accountId}>
                                 · <button type="button" class="text-link" data-id={l.accountId} data-object="Account" onclick={openRecord}>{l.accountName}</button>
                             </template>
@@ -53,7 +53,7 @@
 
                 <template lwc:if={showPath}>
                     <div class="ps-path-row">
-                        <ol class="ps-path" aria-label="Lead status">
+                        <ol class="ps-path" aria-label={L.statusPathAria}>
                             <template for:each={pathStages} for:item="s">
                                 <li key={s.key} class={s.cls}>
                                     <button type="button" class="ps-stage-btn" data-value={s.value} onclick={selectStatus}
@@ -78,7 +78,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Email</p>
+                        <p class="label">{L.email}</p>
                         <template lwc:if={l.email}>
                             <a class="value value-link" href={mailtoHref} title={l.email}>{l.email}</a>
                         </template>
@@ -88,7 +88,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:call" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Mobile</p>
+                        <p class="label">{L.mobile}</p>
                         <template lwc:if={mobile}>
                             <a class="value value-link mono" href={telHref}>{mobile}</a>
                         </template>
@@ -98,14 +98,14 @@
                 <div class="figure">
                     <span class="fig-icon fig-green"><lightning-icon icon-name="utility:product" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Product interest</p>
+                        <p class="label">{L.productInterest}</p>
                         <p class="value" title={productInterest}>{productInterest}</p>
                     </div>
                 </div>
                 <div class="figure">
                     <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:identity" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">DUI</p>
+                        <p class="label">{L.dui}</p>
                         <p class="value mono">{duiText}</p>
                     </div>
                 </div>
@@ -118,9 +118,9 @@
                         <div class="panel-head">
                             <h2 class="panel-title">
                                 <lightning-icon icon-name="utility:description" size="x-small" class="title-icon"></lightning-icon>
-                                <span>Applications</span>
+                                <span>{L.applications}</span>
                             </h2>
-                            <span class="panel-meta">{applicationCount} total</span>
+                            <span class="panel-meta">{applicationTotal}</span>
                         </div>
                         <template lwc:if={hasLatestApplication}>
                             <ul class="app-list">
@@ -130,23 +130,23 @@
                                             <span class="app-icon"><lightning-icon icon-name="utility:description" size="x-small"></lightning-icon></span>
                                             <span class="app-main">
                                                 <span class="app-name">{a.name} · {a.productName}
-                                                    <template lwc:if={a.latest}><span class="latest">Latest</span></template>
+                                                    <template lwc:if={a.latest}><span class="latest">{L.latest}</span></template>
                                                 </span>
                                                 <span class="hint">{a.detail}</span>
                                             </span>
-                                            <span class={a.chipClass}>{a.status}</span>
+                                            <span class={a.chipClass}>{a.statusLabel}</span>
                                         </button>
                                     </li>
                                 </template>
                             </ul>
                         </template>
-                        <template lwc:else><p class="hint">No applications yet. The lead registered but has not started one.</p></template>
+                        <template lwc:else><p class="hint">{L.noApplications}</p></template>
                     </div>
 
                     <div class="surface panel">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:user" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Profile</span>
+                            <span>{L.profile}</span>
                         </h2>
                         <dl class="facts facts-2col">
                             <template for:each={facts} for:item="f">
@@ -162,7 +162,7 @@
                             </template>
                         </dl>
                         <template lwc:if={l.description}>
-                            <p class="summary"><span class="label">Summary</span>{l.description}</p>
+                            <p class="summary"><span class="label">{L.summary}</span>{l.description}</p>
                         </template>
                     </div>
                 </div>
@@ -170,7 +170,7 @@
                 <div class="surface panel">
                     <h2 class="panel-title">
                         <lightning-icon icon-name="utility:trail" size="x-small" class="title-icon"></lightning-icon>
-                        <span>Journey</span>
+                        <span>{L.journey}</span>
                     </h2>
                     <ol class="journey">
                         <template for:each={journeySteps} for:item="s">

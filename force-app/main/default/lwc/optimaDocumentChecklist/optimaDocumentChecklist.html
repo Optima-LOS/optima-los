@@ -28,6 +28,7 @@
                             <template lwc:else><span class="tag">{L.optional}</span></template>
                         </div>
                         <span class="doc-help">{doc.help}</span>
+                        <template lwc:if={doc.canUpload}><span class="file-rules">{fileRules}</span></template>
                         <template lwc:if={doc.reviewNote}>
                             <span class="doc-reason">{L.docReason}: {doc.reviewNote}</span>
                         </template>
@@ -37,7 +38,7 @@
                                 {doc.fileName}
                             </span>
                         </template>
-                        <template lwc:if={doc.error}><span class="o-error-text">{doc.error}</span></template>
+                        <template lwc:if={doc.error}><span class="o-error-text" role="alert">{doc.error}</span></template>
                     </div>
                     <div class="doc-actions">
                         <span class={doc.statusClass}>{doc.statusLabel}</span>

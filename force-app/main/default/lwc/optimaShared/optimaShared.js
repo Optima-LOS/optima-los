@@ -172,6 +172,32 @@ export function isValidPhone(value) {
     return digits >= 7 && digits <= 15;
 }
 
+/** El Salvador number as it is typed after the +503 prefix: XXXX-XXXX (a leading 503 or 00503 is dropped). */
+export function formatSvPhone(value) {
+    let digits = (value || '').replace(/\D/g, '');
+    if (digits.length > 8 && digits.startsWith('00503')) {
+        digits = digits.slice(5);
+    } else if (digits.length > 8 && digits.startsWith('503')) {
+        digits = digits.slice(3);
+    }
+    digits = digits.slice(0, 8);
+    return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+}
+
+/** El Salvador number: 8 digits starting with 2 (landline), 6 or 7 (mobile). */
+export function isValidSvPhone(value) {
+    return /^[267]\d{7}$/.test(formatSvPhone(value).replace('-', ''));
+}
+
+/** DUI format (also used for the NIT): 00000000-0. */
+export const DUI_NUMBER_PATTERN = /^\d{8}-\d$/;
+
+/** While typing a DUI-format number: digits only, the hyphen added before the last digit. */
+export function formatDuiNumber(value) {
+    const digits = (value || '').replace(/\D/g, '').slice(0, 9);
+    return digits.length > 8 ? `${digits.slice(0, 8)}-${digits.slice(8)}` : digits;
+}
+
 export function ageFrom(isoDate) {
     if (!isoDate) {
         return null;

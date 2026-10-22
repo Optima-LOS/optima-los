@@ -86,4 +86,39 @@ private class OptimaHomeControllerTest {
         OptimaHomeController.completeTask(t.Id);
         Assert.isTrue([SELECT IsClosed FROM Task WHERE Id = :t.Id].IsClosed);
     }
+
+    @IsTest
+    static void spanishErrorsForTheDashboard() {
+        OptimaLosI18n.languageOverride = 'es';
+        ApplicationForm app = [SELECT Id FROM ApplicationForm WHERE Product_Name__c = 'Seasonal Loan'];
+        Task t = [SELECT Id FROM Task LIMIT 1];
+        try {
+            OptimaHomeController.assignToMe(t.Id);
+            Assert.fail('A task id is not an application');
+        } catch (AuraHandledException e) {
+            Assert.areEqual('No puede asumir esta solicitud.', e.getMessage());
+        }
+        try {
+            OptimaHomeController.completeTask(app.Id);
+            Assert.fail('An application id is not a task');
+        } catch (AuraHandledException e) {
+            Assert.areEqual('No se pudo completar esta tarea.', e.getMessage());
+        }
+        // Next action stays English: Slack digest and the Agentforce work-queue action reuse it; the LWC translates it.
+        OptimaHomeController.WorkItem w = new OptimaHomeController.WorkItem();
+        w.status = 'Submitted';
+        Assert.areEqual('Start review', OptimaHomeController.nextAction(w));
+    }
+
+    @IsTest
+    static void englishErrorsUnchanged() {
+        OptimaLosI18n.languageOverride = 'en';
+        Task t = [SELECT Id FROM Task LIMIT 1];
+        try {
+            OptimaHomeController.assignToMe(t.Id);
+            Assert.fail('A task id is not an application');
+        } catch (AuraHandledException e) {
+            Assert.areEqual('You cannot take over this application.', e.getMessage());
+        }
+    }
 }

@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Omni-Channel for the Optima loan team: the "Available for Applications" and "Busy" presence statuses.</description>
+    <description>Omni-Channel for the Optima loan team: the &quot;Available for Applications&quot; and &quot;Busy&quot; presence statuses.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Optima Omni-Channel</label>
+    <servicePresenceStatusAccesses>
+        <enabled>true</enabled>
+        <servicePresenceStatus>Optima_Available_Applications</servicePresenceStatus>
+    </servicePresenceStatusAccesses>
+    <servicePresenceStatusAccesses>
+        <enabled>true</enabled>
+        <servicePresenceStatus>Optima_Busy</servicePresenceStatus>
+    </servicePresenceStatusAccesses>
 </PermissionSet>

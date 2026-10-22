@@ -4,16 +4,39 @@ import removeDocument from '@salesforce/apex/OptimaPortalController.removeDocume
 import { LABELS, format, getLang, subscribe } from 'c/optimaI18n';
 import { MAX_FILE_MB, errorMessage } from 'c/optimaShared';
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
-const ALLOWED_EXT = /\.(jpe?g|png|pdf)$/i;
 const DONE = ['Uploaded', 'Verified'];
-// Photos are re-encoded in the browser so phone pictures stay under the Apex payload limit.
-const MAX_RAW_IMAGE_MB = 20;
+// Largest file the applicant may pick (any accepted type). Photos are re-encoded in the browser so
+// phone pictures stay under the Apex payload limit; PDFs are sent as-is, so they also have MAX_FILE_MB.
+const MAX_PICK_MB = 20;
 const MAX_IMAGE_EDGE = 1800;
 const JPEG_QUALITY = 0.82;
 
 function isImage(file) {
     return /^image\/(jpeg|png)$/.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
+}
+
+// The server matches the extension to the type, so a PDF must be named .pdf (photos are renamed .jpg).
+function isPdf(file) {
+    return /\.pdf$/i.test(file.name);
+}
+
+/**
+ * Why a picked file cannot be uploaded, as { key, values } for the i18n dictionary, or null when it is fine.
+ * Only PDF, JPG and PNG are accepted; anything over MAX_PICK_MB is refused, and PDFs over MAX_FILE_MB.
+ */
+export function fileProblem(file) {
+    const name = file.name;
+    const image = isImage(file);
+    if (!image && !isPdf(file)) {
+        return { key: 'errFileType', values: { name } };
+    }
+    if (file.size > MAX_PICK_MB * 1024 * 1024) {
+        return { key: 'errFileSize', values: { name, size: MAX_PICK_MB } };
+    }
+    if (!image && file.size > MAX_FILE_MB * 1024 * 1024) {
+        return { key: 'errPdfSize', values: { name, size: MAX_FILE_MB } };
+    }
+    return null;
 }
 
 function readAsDataUrl(blob) {
@@ -80,6 +103,11 @@ export default class OptimaDocumentChecklist extends LightningElement {
         return format(this.L.docsSubtitle, { size: MAX_FILE_MB });
     }
 
+    /** Tag shown next to each Upload button. */
+    get fileRules() {
+        return format(this.L.fileRules, { size: MAX_PICK_MB, pdfSize: MAX_FILE_MB });
+    }
+
     get requiredDocs() {
         return (this.documents || []).filter((doc) => doc.required);
     }
@@ -121,7 +149,7 @@ export default class OptimaDocumentChecklist extends LightningElement {
                 isDone,
                 uploading,
                 removing: this.removingId === doc.id,
-                error: this.errorsById[doc.id],
+                error: this.errorText(this.errorsById[doc.id]),
                 // An uploaded file is taken back with Remove; Upload then appears again.
                 canUpload: editable && !hasFile,
                 canRemove: editable && hasFile,
@@ -133,8 +161,13 @@ export default class OptimaDocumentChecklist extends LightningElement {
         });
     }
 
+    /** A message, or { key, values } resolved in the current language (so it follows a language switch). */
     setError(id, message) {
         this.errorsById = { ...this.errorsById, [id]: message };
+    }
+
+    errorText(error) {
+        return error && error.key ? format(this.L[error.key], error.values) : error;
     }
 
     async handleFile(event) {
@@ -146,16 +179,13 @@ export default class OptimaDocumentChecklist extends LightningElement {
             return;
         }
         this.setError(documentId, null);
-        if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXT.test(file.name)) {
-            this.setError(documentId, this.L.errFileType);
+        const problem = fileProblem(file);
+        if (problem) {
+            this.setError(documentId, problem);
             return;
         }
         const limitBytes = MAX_FILE_MB * 1024 * 1024;
         const image = isImage(file);
-        if (file.size > (image ? MAX_RAW_IMAGE_MB * 1024 * 1024 : limitBytes)) {
-            this.setError(documentId, format(this.L.errFileSize, { size: image ? MAX_RAW_IMAGE_MB : MAX_FILE_MB }));
-            return;
-        }
         this.uploadingId = documentId;
         try {
             let dataUrl;
@@ -170,7 +200,7 @@ export default class OptimaDocumentChecklist extends LightningElement {
             }
             const base64Data = dataUrl.split(',')[1];
             if (base64Data.length * 0.75 > limitBytes) {
-                this.setError(documentId, format(this.L.errFileSize, { size: MAX_FILE_MB }));
+                this.setError(documentId, { key: 'errFileSize', values: { name: file.name, size: MAX_FILE_MB } });
                 this.uploadingId = null;
                 return;
             }

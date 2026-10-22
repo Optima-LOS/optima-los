@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>An application was submitted: turn its Lead into a customer (Person Account) and Opportunity. Published by the ApplicationForm trigger (often the website guest user); the subscriber runs as an internal user who may convert leads.</description>
+    <eventType>HighVolume</eventType>
+    <label>Optima Customer Request</label>
+    <pluralLabel>Optima Customer Requests</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

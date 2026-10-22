@@ -39,6 +39,10 @@ public without sharing class OptimaPortalService {
     private static final String LANG_ES = 'es';
     private static final Decimal MAX_CURRENCY = 99999999999999.99;
     private static final Integer DEFAULT_MAX_FILE_MB = 3;
+    // Hard ceiling for one uploaded file, whatever Max_File_Size_MB__c says (the website shows "max 20 MB").
+    private static final Integer MAX_UPLOAD_MB = 20;
+    // Nobody under 18 can apply on the website; a product's Min_Age__c can only raise this.
+    private static final Integer LEGAL_MIN_AGE = 18;
 
     private static final String EMAIL_REGEX = '[A-Za-z0-9._%+\'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}';
     // Any ID number (DUI, national ID, social security, passport): 4-20 letters, digits, spaces or hyphens.
@@ -137,7 +141,11 @@ public without sharing class OptimaPortalService {
         if (OptimaOtpService.isEnabled()) {
             throw new OptimaPortalException(OptimaPortalException.OTP_REQUIRED);
         }
-        return register(validateRegistration(payloadJson)).result;
+        RegistrationRequest request = validateRegistration(payloadJson);
+        if (isExistingCustomer(request.email)) {
+            throw new OptimaPortalException(OptimaPortalException.EXISTING_CUSTOMER);
+        }
+        return register(request).result;
     }
 
     /** Runs every registration rule without writing anything. */
@@ -184,6 +192,109 @@ public without sharing class OptimaPortalService {
 
     /** Creates or updates the Lead, then the form, primary applicant and checklist, and emails the link. */
     public static RegistrationOutcome register(RegistrationRequest request) {
+        return createApplication(request, null, null);
+    }
+
+    // ------------------------------------------------------------------ existing customers
+
+    /** True when the email already belongs to a customer (Person Account, created when an application is submitted). */
+    public static Boolean isExistingCustomer(String normalizedEmail) {
+        return String.isNotBlank(normalizedEmail) &&
+            [SELECT COUNT() FROM Account WHERE IsPersonAccount = TRUE AND PersonEmail = :normalizedEmail] > 0;
+    }
+
+    /**
+     * The customer with this email and ID number, or null. The ID number is compared on letters and digits only,
+     * against the customer's ID number or, when the customer has none yet, against their earlier applications.
+     */
+    public static Account findCustomerByIdentity(String normalizedEmail, String normalizedDui) {
+        String wanted = duiKey(normalizedDui);
+        if (String.isBlank(normalizedEmail) || String.isBlank(wanted)) {
+            return null;
+        }
+        Map<Id, Account> customers = new Map<Id, Account>([
+            SELECT Id, FirstName, LastName, PersonEmail, PersonMobilePhone, Phone, PersonBirthdate, DUI_Number__c
+            FROM Account
+            WHERE IsPersonAccount = TRUE AND PersonEmail = :normalizedEmail
+            ORDER BY CreatedDate ASC
+            LIMIT 5
+        ]);
+        Set<Id> withoutDui = new Set<Id>();
+        for (Account customer : customers.values()) {
+            if (String.isBlank(customer.DUI_Number__c)) {
+                withoutDui.add(customer.Id);
+            } else if (duiKey(customer.DUI_Number__c) == wanted) {
+                return customer;
+            }
+        }
+        if (!withoutDui.isEmpty()) {
+            for (Applicant earlier : [
+                SELECT AccountId, DUI_Number__c
+                FROM Applicant
+                WHERE AccountId IN :withoutDui AND DUI_Number__c != NULL
+                ORDER BY CreatedDate DESC
+                LIMIT 50
+            ]) {
+                if (duiKey(earlier.DUI_Number__c) == wanted) {
+                    return customers.get(earlier.AccountId);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * New application for a verified existing customer: linked to their customer record (no Lead), personal
+     * details prefilled from their latest application and still editable, documents uploaded again.
+     */
+    public static RegistrationOutcome registerExistingCustomer(
+        Id accountId,
+        String productCode,
+        String language,
+        String siteUrl,
+        String applicationPath
+    ) {
+        Account customer = [
+            SELECT Id, FirstName, LastName, PersonEmail, PersonMobilePhone, Phone, PersonBirthdate, DUI_Number__c
+            FROM Account
+            WHERE Id = :accountId AND IsPersonAccount = TRUE
+        ];
+        List<Applicant> earlier = [
+            SELECT Id
+            FROM Applicant
+            WHERE AccountId = :accountId AND Role = 'Primary Applicant'
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        Applicant previous = earlier.isEmpty() ? null : loadApplicant(earlier[0].Id);
+
+        RegistrationRequest request = new RegistrationRequest();
+        request.product = findProduct(productCode, true);
+        if (request.product == null) {
+            throw new OptimaPortalException(OptimaPortalException.INVALID_PRODUCT);
+        }
+        request.firstName = firstNonBlank(customer.FirstName, previous?.FirstName);
+        request.lastName = firstNonBlank(customer.LastName, previous?.LastName);
+        request.email = normalizeEmail(customer.PersonEmail);
+        request.mobile = firstNonBlank(customer.PersonMobilePhone, firstNonBlank(customer.Phone, previous?.Phone));
+        request.dui = firstNonBlank(customer.DUI_Number__c, previous?.DUI_Number__c);
+        request.dateOfBirth = customer.PersonBirthdate != null ? customer.PersonBirthdate : previous?.BirthDate;
+        request.language = normalizeLanguage(language);
+        request.siteUrl = cleanText(siteUrl, 255);
+        request.applicationPath = cleanText(applicationPath, 100);
+        return createApplication(request, customer.Id, previous);
+    }
+
+    /** Letters and digits only, upper case: '01234567-8' and '012345678' are the same ID number. */
+    private static String duiKey(String value) {
+        return value == null ? null : value.toUpperCase().replaceAll('[^A-Z0-9]', '');
+    }
+
+    /**
+     * New customers (customerId null) get a Lead; existing customers are linked to their customer record instead,
+     * and their personal details are copied from their previous application when there is one.
+     */
+    private static RegistrationOutcome createApplication(RegistrationRequest request, Id customerId, Applicant previous) {
         Optima_Product__mdt product = request.product;
         ApplicationForm form = new ApplicationForm(
             Product_Code__c = product.DeveloperName,
@@ -194,7 +305,7 @@ public without sharing class OptimaPortalService {
             Loan_Purpose__c = request.loanPurpose,
             Initial_Deposit__c = request.initialDeposit,
             Status__c = STATUS_REGISTERED,
-            Channel__c = 'Digital Portal',
+            Channel__c = 'Website',
             Privacy_Consent__c = true,
             Preferred_Language__c = request.language,
             Registration_Date__c = Datetime.now(),
@@ -204,13 +315,15 @@ public without sharing class OptimaPortalService {
 
         form.Product__c = productRecord(product.DeveloperName)?.Id;
 
-        Lead lead = saveLead(request);
-        form.Lead__c = lead.Id;
+        Lead lead = customerId == null ? saveLead(request) : null;
+        form.Lead__c = lead?.Id;
+        form.AccountId = customerId;
         insert form;
 
         Applicant applicant = new Applicant(
             Role = 'Primary Applicant',
-            Lead__c = lead.Id,
+            Lead__c = lead?.Id,
+            AccountId = customerId,
             ApplicationFormId = form.Id,
             FirstName = request.firstName,
             LastName = request.lastName,
@@ -221,13 +334,30 @@ public without sharing class OptimaPortalService {
             Preferred_Language__c = request.language,
             Personal_Info_Completed__c = false
         );
+        if (previous != null) {
+            // Prefilled only: the customer still reviews and saves the personal details step.
+            applicant.NIT_Number__c = previous.NIT_Number__c;
+            applicant.Gender__c = previous.Gender__c;
+            applicant.Marital_Status__c = previous.Marital_Status__c;
+            applicant.Nationality__c = previous.Nationality__c;
+            applicant.Address_Line__c = previous.Address_Line__c;
+            applicant.Department__c = previous.Department__c;
+            applicant.Municipality__c = previous.Municipality__c;
+            applicant.Occupation__c = previous.Occupation__c;
+            applicant.Employment_Type__c = previous.Employment_Type__c;
+            applicant.Employer_Business_Name__c = previous.Employer_Business_Name__c;
+            applicant.Monthly_Income__c = previous.Monthly_Income__c;
+            applicant.Years_In_Business__c = previous.Years_In_Business__c;
+        }
         insert applicant;
 
         form.Primary_Applicant__c = applicant.Id;
         String token = OptimaTokenService.applyNewToken(form);
         update form;
 
-        Database.update(new Lead(Id = lead.Id, Latest_Application__c = form.Id), leadDmlOptions());
+        if (lead != null) {
+            Database.update(new Lead(Id = lead.Id, Latest_Application__c = form.Id), leadDmlOptions());
+        }
 
         List<DocumentChecklistItem> checklist = buildDocumentChecklist(form.Id, applicant.Id, product);
         if (!checklist.isEmpty()) {
@@ -572,29 +702,39 @@ public without sharing class OptimaPortalService {
     }
 
     /**
-     * Any phone number with 7-15 digits and an optional leading +. Salvadoran numbers (8 digits starting 2, 6 or 7,
-     * with or without 503) are stored as +503 XXXX-XXXX; others are kept as entered.
+     * Salvadoran phone numbers only: 8 digits starting with 2 (landline), 6 or 7 (mobile), with or without
+     * the 503 country code. Stored as +503 XXXX-XXXX.
      */
     public static String normalizePhone(String value) {
-        String text = value == null ? '' : value.trim().replaceAll('\\s+', ' ');
+        String text = value == null ? '' : value.trim();
         if (!Pattern.matches('\\+?[\\d\\s\\-.()]+', text)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_PHONE);
         }
         String digits = text.replaceAll('\\D', '');
-        if (digits.length() < 7 || digits.length() > 15) {
+        if (digits.length() == 11 && digits.startsWith('503')) {
+            digits = digits.substring(3);
+        } else if (digits.length() == 13 && digits.startsWith('00503')) {
+            digits = digits.substring(5);
+        }
+        if (!Pattern.matches(PHONE_REGEX, digits)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_PHONE);
         }
-        String local = digits;
-        if (digits.length() == 11 && digits.startsWith('503')) {
-            local = digits.substring(3);
-        } else if (digits.length() == 13 && digits.startsWith('00503')) {
-            local = digits.substring(5);
+        return '+503 ' + digits.left(4) + '-' + digits.right(4);
+    }
+
+    /**
+     * NIT in DUI format: since 2022 a Salvadoran's NIT is their DUI number. 9 digits, stored as 00000000-0;
+     * blank means no NIT.
+     */
+    public static String normalizeNit(String value) {
+        if (String.isBlank(value)) {
+            return null;
         }
-        Boolean salvadoran = Pattern.matches(PHONE_REGEX, local) && (local == digits || !text.startsWith('+') || text.startsWith('+503'));
-        if (salvadoran) {
-            return '+503 ' + local.left(4) + '-' + local.right(4);
+        String digits = value.replaceAll('[\\s\\-]', '');
+        if (!Pattern.matches('\\d{9}', digits)) {
+            throw new OptimaPortalException(OptimaPortalException.INVALID_NIT);
         }
-        return text.left(25);
+        return digits.left(8) + '-' + digits.right(1);
     }
 
     /** Accepts AF-00001001, af-1001, APP-1001 or 1001 and returns the stored Name format (AF-00001001). */
@@ -857,8 +997,13 @@ public without sharing class OptimaPortalService {
         return byCode;
     }
 
+    /** Applicants must be adults: at least LEGAL_MIN_AGE, or the product's minimum age when it is higher. */
     private static void checkAge(Date birthDate, Optima_Product__mdt product) {
-        if (product != null && product.Min_Age__c != null && ageInYears(birthDate, Date.today()) < product.Min_Age__c) {
+        Decimal minAge = LEGAL_MIN_AGE;
+        if (product != null && product.Min_Age__c != null && product.Min_Age__c > minAge) {
+            minAge = product.Min_Age__c;
+        }
+        if (ageInYears(birthDate, Date.today()) < minAge) {
             throw new OptimaPortalException(OptimaPortalException.UNDERAGE);
         }
     }
@@ -903,7 +1048,11 @@ public without sharing class OptimaPortalService {
             normalizeEmail(email);
         }
         String mobile = str(data, 'mobilePhone');
-        if (String.isNotBlank(mobile)) {
+        // The mobile comes from registration and is read-only on the form: a number saved before the
+        // Salvadoran-only rule is kept as it is; only a changed number is checked.
+        Boolean mobileChanged = String.isNotBlank(mobile)
+            && mobile.replaceAll('\\D', '') != (applicant.Phone == null ? '' : applicant.Phone.replaceAll('\\D', ''));
+        if (mobileChanged) {
             applicant.Phone = normalizePhone(mobile);
         }
         String dui = str(data, 'dui');
@@ -917,7 +1066,7 @@ public without sharing class OptimaPortalService {
         }
 
         if (data.containsKey('nit')) {
-            applicant.NIT_Number__c = cleanText(str(data, 'nit'), 17);
+            applicant.NIT_Number__c = normalizeNit(str(data, 'nit'));
         }
         if (data.containsKey('gender')) {
             applicant.Gender__c = picklistValue(Schema.Applicant.Gender__c, str(data, 'gender'));
@@ -1067,11 +1216,13 @@ public without sharing class OptimaPortalService {
         }
     }
 
+    @TestVisible
     private static Long maxFileBytes() {
         Decimal megabytes = getSettings().Max_File_Size_MB__c;
         if (megabytes == null || megabytes <= 0) {
             megabytes = DEFAULT_MAX_FILE_MB;
         }
+        megabytes = Math.min(megabytes, Decimal.valueOf(MAX_UPLOAD_MB));
         return (megabytes * 1024 * 1024).longValue();
     }
 

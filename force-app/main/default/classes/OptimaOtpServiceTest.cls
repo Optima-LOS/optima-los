@@ -1,6 +1,7 @@
 /**
- * Email OTP flows through OptimaPortalController: registration and resume challenges, wrong-code
- * locking, expiry, resend limits, no-enumeration on resume, and the OTP-disabled fallbacks.
+ * Email OTP flows through OptimaPortalController: registration, resume and existing-customer challenges,
+ * wrong-code locking, expiry, resend limits, no-enumeration on resume and existing customers, and the
+ * OTP-disabled fallbacks.
  * OTP settings are pinned per test; emails are stubbed through OptimaEmailService.sendResultOverride.
  */
 @IsTest
@@ -520,6 +521,230 @@ private class OptimaOtpServiceTest {
         Assert.areEqual(2, resumedForm.Link_Sent_Count__c.intValue());
         Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c]);
         Assert.areEqual(2, [SELECT COUNT() FROM ApplicationForm]);
+    }
+
+    // ------------------------------------------------------------------ existing customers
+
+    private static Account customer(String email, String dui) {
+        Account c = new Account(
+            RecordTypeId = [SELECT Id FROM RecordType WHERE SobjectType = 'Account' AND IsPersonType = TRUE AND IsActive = TRUE LIMIT 1].Id,
+            FirstName = 'Rosa',
+            LastName = 'Lopez',
+            PersonEmail = email,
+            PersonMobilePhone = '+503 7012-3456',
+            DUI_Number__c = dui
+        );
+        insert c;
+        return c;
+    }
+
+    /**
+     * An earlier application of the customer, with the details a new application is prefilled from
+     * (left Registered so that no customer or opportunity processing starts).
+     */
+    private static void previousApplication(Id accountId, String dui) {
+        ApplicationForm form = new ApplicationForm(Status__c = 'Registered', Product_Name__c = 'Earlier loan', AccountId = accountId);
+        insert form;
+        OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ form }, new Applicant(
+            AccountId = accountId, FirstName = 'Rosa', LastName = 'Lopez', Email = EMAIL, Phone = '+503 7012-3456',
+            DUI_Number__c = dui, NIT_Number__c = '0614-150590-101-1', BirthDate = Date.newInstance(1990, 5, 15),
+            Address_Line__c = 'Calle 1', Municipality__c = 'Santa Tecla', Occupation__c = 'Cook',
+            Employer_Business_Name__c = 'Pupuseria Rosa', Monthly_Income__c = 900, Years_In_Business__c = 4,
+            Personal_Info_Completed__c = true));
+    }
+
+    @IsTest
+    static void registrationWithACustomersEmailIsRedirected() {
+        customer(EMAIL, '01234567-8');
+        useSettings(OTP_SETTINGS);
+
+        Test.startTest();
+        Exception withOtp;
+        try {
+            OptimaPortalController.startRegistration(payload(EMAIL.toUpperCase()));
+        } catch (Exception e) {
+            withOtp = e;
+        }
+        useSettings('{"OTP_Enabled__c": false}');
+        Exception withoutOtp;
+        try {
+            OptimaPortalController.registerApplicant(payload(EMAIL));
+        } catch (Exception e) {
+            withoutOtp = e;
+        }
+        Test.stopTest();
+
+        assertCode('EXISTING_CUSTOMER', withOtp);
+        assertCode('EXISTING_CUSTOMER', withoutOtp);
+        Assert.areEqual(0, OptimaEmailService.sendAttempts, 'No code is sent to an existing customer');
+        Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c]);
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm]);
+    }
+
+    @IsTest
+    static void existingCustomerGetsANewPrefilledApplication() {
+        // No ID number on the customer yet: it is matched against their earlier application.
+        Account c = customer(EMAIL, null);
+        previousApplication(c.Id, '01234567-8');
+        useSettings(OTP_SETTINGS);
+
+        Test.startTest();
+        OptimaPortalModels.OtpChallenge challenge = OptimaPortalController.startExistingCustomer(
+            EMAIL, '012345678', 'Savings_Electronic', 'es', 'https://optima.my.site.com/portal', '/applicationform'
+        );
+        Integer sentAfterStart = OptimaEmailService.sendAttempts;
+        Optima_Email_Verification__c pending = verificationFor(challenge.verificationKey);
+        OptimaPortalModels.OtpVerifyResult result = OptimaPortalController.verifyExistingCustomer(
+            challenge.verificationKey,
+            OptimaOtpService.lastIssuedCode
+        );
+        Test.stopTest();
+
+        Assert.isTrue(challenge.otpRequired);
+        Assert.areEqual('ot***@example.com', challenge.maskedEmail);
+        Assert.areEqual(1, sentAfterStart, 'The code is emailed on a match');
+        Assert.areEqual('Existing Customer', pending.Context__c);
+        Assert.isTrue(pending.Payload_JSON__c.contains(c.Id));
+
+        Assert.isTrue(result.success, String.valueOf(result));
+        Assert.isNotNull(result.accessToken);
+        Assert.areEqual('es', result.language);
+
+        ApplicationForm form = [
+            SELECT AccountId, Lead__c, Status__c, Product_Code__c, Current_Step__c, Primary_Applicant__c
+            FROM ApplicationForm
+            WHERE Name = :result.applicationNumber
+        ];
+        Assert.areEqual(c.Id, form.AccountId, 'Linked to the customer');
+        Assert.isNull(form.Lead__c, 'No new Lead for an existing customer');
+        Assert.areEqual('Registered', form.Status__c);
+        Assert.areEqual('Savings_Electronic', form.Product_Code__c);
+        Assert.areEqual('personal', form.Current_Step__c);
+        Assert.areEqual(0, [SELECT COUNT() FROM Lead]);
+
+        Applicant applicant = [
+            SELECT AccountId, FirstName, LastName, Email, Phone, DUI_Number__c, NIT_Number__c, BirthDate, Address_Line__c,
+                Municipality__c, Occupation__c, Employer_Business_Name__c, Monthly_Income__c, Years_In_Business__c,
+                Personal_Info_Completed__c
+            FROM Applicant
+            WHERE Id = :form.Primary_Applicant__c
+        ];
+        Assert.areEqual(c.Id, applicant.AccountId);
+        Assert.areEqual('Rosa', applicant.FirstName);
+        Assert.areEqual('Lopez', applicant.LastName);
+        Assert.areEqual(EMAIL, applicant.Email);
+        Assert.areEqual('+503 7012-3456', applicant.Phone);
+        Assert.areEqual('01234567-8', applicant.DUI_Number__c);
+        Assert.areEqual('0614-150590-101-1', applicant.NIT_Number__c);
+        Assert.areEqual(Date.newInstance(1990, 5, 15), applicant.BirthDate);
+        Assert.areEqual('Calle 1', applicant.Address_Line__c);
+        Assert.areEqual('Santa Tecla', applicant.Municipality__c);
+        Assert.areEqual('Cook', applicant.Occupation__c);
+        Assert.areEqual('Pupuseria Rosa', applicant.Employer_Business_Name__c);
+        Assert.areEqual(900, applicant.Monthly_Income__c);
+        Assert.areEqual(4, applicant.Years_In_Business__c);
+        Assert.isFalse(applicant.Personal_Info_Completed__c, 'The customer reviews the prefilled details');
+        Assert.isTrue(
+            [SELECT COUNT() FROM DocumentChecklistItem WHERE ParentRecordId = :form.Id AND Status = 'New'] > 0,
+            'Documents are uploaded again'
+        );
+
+        Optima_Email_Verification__c verified = verificationFor(challenge.verificationKey);
+        Assert.areEqual('Verified', verified.Status__c);
+        Assert.areEqual(form.Id, verified.Application__c);
+        Assert.isNull(verified.Payload_JSON__c);
+    }
+
+    @IsTest
+    static void existingCustomerWithoutMatchLooksTheSameButNeverVerifies() {
+        customer(EMAIL, '01234567-8');
+        useSettings(OTP_SETTINGS);
+
+        Test.startTest();
+        OptimaPortalModels.OtpChallenge wrongId = OptimaPortalController.startExistingCustomer(
+            EMAIL, '98765432-1', 'Savings_Electronic', 'en', null, null
+        );
+        OptimaPortalModels.OtpVerifyResult attempt = OptimaPortalController.verifyExistingCustomer(
+            wrongId.verificationKey,
+            OptimaOtpService.lastIssuedCode
+        );
+        OptimaPortalModels.OtpChallenge resent = OptimaPortalController.resendOtp(wrongId.verificationKey);
+        OptimaPortalModels.OtpChallenge unknownEmail = OptimaPortalController.startExistingCustomer(
+            'nobody@example.com', '01234567-8', 'Savings_Electronic', 'en', null, null
+        );
+        Test.stopTest();
+
+        Assert.isTrue(wrongId.otpRequired, 'Same shape as a real challenge');
+        Assert.isTrue(Pattern.matches('[0-9a-f]{64}', wrongId.verificationKey));
+        Assert.areEqual(6, wrongId.codeLength);
+        Assert.isTrue(unknownEmail.otpRequired);
+        Assert.areEqual(0, OptimaEmailService.sendAttempts, 'No email without a match, not even on resend');
+
+        Assert.isFalse(attempt.success);
+        Assert.areEqual('INVALID_CODE', attempt.errorCode, 'Treated as a wrong code');
+        Assert.areEqual(1, resent.resendsRemaining);
+
+        Optima_Email_Verification__c verification = verificationFor(wrongId.verificationKey);
+        Assert.areEqual('Existing Customer', verification.Context__c);
+        Assert.isNull(verification.Payload_JSON__c);
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm]);
+    }
+
+    @IsTest
+    static void existingCustomerWithoutOtpOpensTheApplicationDirectly() {
+        Account c = customer(EMAIL, '01234567-8');
+        useSettings('{"OTP_Enabled__c": false}');
+
+        Test.startTest();
+        OptimaPortalModels.OtpChallenge direct = OptimaPortalController.startExistingCustomer(
+            EMAIL, '01234567-8', 'Savings_Electronic', 'en', null, null
+        );
+        Exception notFound;
+        try {
+            OptimaPortalController.startExistingCustomer(EMAIL, '98765432-1', 'Savings_Electronic', 'en', null, null);
+        } catch (Exception e) {
+            notFound = e;
+        }
+        Test.stopTest();
+
+        Assert.isFalse(direct.otpRequired);
+        Assert.isNotNull(direct.registration.accessToken);
+        Assert.areEqual(c.Id, [SELECT AccountId FROM ApplicationForm WHERE Name = :direct.registration.applicationNumber].AccountId);
+        assertCode('CUSTOMER_NOT_FOUND', notFound);
+        Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c]);
+    }
+
+    @IsTest
+    static void startExistingCustomerValidatesInput() {
+        useSettings(OTP_SETTINGS);
+        Map<String, List<String>> inputs = new Map<String, List<String>>{
+            'REQUIRED_FIELDS' => new List<String>{ EMAIL, ' ', 'Savings_Electronic' },
+            'INVALID_EMAIL' => new List<String>{ 'not-an-email', '01234567-8', 'Savings_Electronic' },
+            'INVALID_DUI' => new List<String>{ EMAIL, '<1>', 'Savings_Electronic' },
+            'INVALID_PRODUCT' => new List<String>{ EMAIL, '01234567-8', 'No_Such_Product' }
+        };
+
+        Test.startTest();
+        for (String expected : inputs.keySet()) {
+            List<String> input = inputs.get(expected);
+            Exception error;
+            try {
+                OptimaPortalController.startExistingCustomer(input[0], input[1], input[2], 'en', null, null);
+            } catch (Exception e) {
+                error = e;
+            }
+            assertCode(expected, error);
+        }
+        Test.stopTest();
+        Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c]);
+    }
+
+    @IsTest
+    static void existingCustomerCodeEmailWelcomesTheCustomerBack() {
+        String english = OptimaEmailService.buildOtpHtml('Rosa', '123456', 10, false, OptimaOtpService.CONTEXT_EXISTING);
+        String spanish = OptimaEmailService.buildOtpHtml('Rosa', '123456', 10, true, OptimaOtpService.CONTEXT_EXISTING);
+        Assert.isTrue(english.contains('start your new Optima application'));
+        Assert.isTrue(spanish.contains('comenzar tu nueva solicitud'));
     }
 
     // ------------------------------------------------------------------ settings, codes and email

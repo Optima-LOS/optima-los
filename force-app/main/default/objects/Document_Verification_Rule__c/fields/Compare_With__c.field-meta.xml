@@ -60,22 +60,22 @@
             <value>
                 <fullName>Monthly_Income__c</fullName>
                 <default>false</default>
-                <label>Monthly Income</label>
+                <label>Monthly Sales / Income</label>
             </value>
             <value>
                 <fullName>Employment_Type__c</fullName>
                 <default>false</default>
-                <label>Employment Type</label>
+                <label>Customer Segment</label>
             </value>
             <value>
                 <fullName>Employer_Business_Name__c</fullName>
                 <default>false</default>
-                <label>Employer or Business Name</label>
+                <label>Business or Company Name</label>
             </value>
             <value>
                 <fullName>Occupation__c</fullName>
                 <default>false</default>
-                <label>Occupation</label>
+                <label>Economic Activity</label>
             </value>
             <value>
                 <fullName>Years_In_Business__c</fullName>
@@ -91,6 +91,36 @@
                 <fullName>Phone</fullName>
                 <default>false</default>
                 <label>Applicant Phone</label>
+            </value>
+            <value>
+                <fullName>Date_of_Birth__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Date_of_Birth__c</label>
+            </value>
+            <value>
+                <fullName>Email__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Email__c</label>
+            </value>
+            <value>
+                <fullName>First_Name__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>First_Name__c</label>
+            </value>
+            <value>
+                <fullName>Last_Name__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Last_Name__c</label>
+            </value>
+            <value>
+                <fullName>Mobile_Phone__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Mobile_Phone__c</label>
             </value>
         </valueSetDefinition>
     </valueSet>

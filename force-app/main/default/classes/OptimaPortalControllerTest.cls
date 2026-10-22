@@ -69,7 +69,7 @@ private class OptimaPortalControllerTest {
             'email' => EMAIL,
             'mobilePhone' => '+503 7012 3456',
             'dui' => '012345678',
-            'nit' => '0614-150590-101-2',
+            'nit' => '012345678',
             'dateOfBirth' => '1990-05-15',
             'gender' => 'Female',
             'maritalStatus' => 'Married',
@@ -78,7 +78,7 @@ private class OptimaPortalControllerTest {
             'department' => 'La Libertad',
             'municipality' => 'Santa Tecla',
             'occupation' => 'Merchant',
-            'employmentType' => 'Business Owner',
+            'employmentType' => 'SME - Company',
             'employerName' => 'Tienda Maria',
             'monthlyIncome' => 1200.50,
             'yearsInBusiness' => 5
@@ -248,7 +248,7 @@ private class OptimaPortalControllerTest {
         Optima_Product__mdt loanRecord = productRecord(LOAN_CODE);
         ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual('Registered', form.Status__c);
-        Assert.areEqual('Digital Portal', form.Channel__c);
+        Assert.areEqual('Website', form.Channel__c);
         Assert.areEqual(LOAN_CODE, form.Product_Code__c);
         Assert.areEqual('Loan', form.Product_Type__c);
         Assert.areEqual(loanRecord.Name_EN__c, form.Product_Name__c);
@@ -420,6 +420,11 @@ private class OptimaPortalControllerTest {
         data.put('dateOfBirth', String.valueOf(Date.today().addYears(-10)));
         assertRegisterFails(data, 'UNDERAGE');
 
+        // The savings test product allows 16, but the website floor of 18 still applies.
+        data = payload(SAVINGS_CODE, EMAIL);
+        data.put('dateOfBirth', String.valueOf(Date.today().addYears(-17)));
+        assertRegisterFails(data, 'UNDERAGE');
+
         data = payload(LOAN_CODE, EMAIL);
         data.put('dateOfBirth', '1990-02-30');
         assertRegisterFails(data, 'REQUIRED_FIELDS');
@@ -577,9 +582,9 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('La_Libertad', applicant.department, 'Picklist labels map to API values');
         Assert.areEqual('01234567-8', applicant.dui);
         Assert.areEqual('+503 7012-3456', applicant.mobilePhone);
-        Assert.areEqual('0614-150590-101-2', applicant.nit);
+        Assert.areEqual('01234567-8', applicant.nit, 'NIT in DUI format');
         Assert.areEqual('Married', applicant.maritalStatus);
-        Assert.areEqual('Business Owner', applicant.employmentType);
+        Assert.areEqual('SME - Company', applicant.employmentType);
         Assert.areEqual('Tienda Maria', applicant.employerName);
         Assert.areEqual(1200.50, applicant.monthlyIncome.setScale(2));
         Assert.areEqual(5, applicant.yearsInBusiness);
@@ -591,6 +596,16 @@ private class OptimaPortalControllerTest {
 
         assertSaveFails(token, new Map<String, Object>{ 'dui' => 'abc' }, 'INVALID_DUI');
         assertSaveFails(token, new Map<String, Object>{ 'mobilePhone' => '123' }, 'INVALID_PHONE');
+        assertSaveFails(token, new Map<String, Object>{ 'nit' => '0614-150590-101-2' }, 'INVALID_NIT');
+
+        // A number saved before the El Salvador-only rule is kept when it comes back unchanged (read-only on the form).
+        Id applicantId = [SELECT Id FROM Applicant WHERE Email = :EMAIL].Id;
+        Database.update(new Applicant(Id = applicantId, Phone = '9555333234'), AccessLevel.SYSTEM_MODE);
+        OptimaPortalModels.ApplicationDTO legacy = OptimaPortalController.savePersonalInfo(
+            token,
+            JSON.serialize(new Map<String, Object>{ 'mobilePhone' => '9555333234' })
+        );
+        Assert.areEqual('9555333234', legacy.applicant.mobilePhone);
         assertSaveFails(token, new Map<String, Object>{ 'email' => 'bad' }, 'INVALID_EMAIL');
         assertSaveFails(
             token,

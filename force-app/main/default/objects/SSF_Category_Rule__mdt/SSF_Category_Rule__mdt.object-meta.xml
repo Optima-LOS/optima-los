@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Action for each SSF debtor risk category (replaces the BRE decision matrix DM_Categoria_SSF).</description>
+    <label>SSF Category Rule</label>
+    <pluralLabel>SSF Category Rules</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

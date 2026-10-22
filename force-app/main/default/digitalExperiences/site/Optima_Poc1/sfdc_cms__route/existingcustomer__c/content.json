@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Existing Customer",
+  "contentBody" : {
+    "activeViewId" : "Existing_Customer",
+    "configurationTags" : [ ],
+    "pageAccess" : "Public",
+    "routeType" : "custom-existing-customer",
+    "urlPrefix" : "existingcustomer"
+  },
+  "urlName" : "existing-customer"
+}

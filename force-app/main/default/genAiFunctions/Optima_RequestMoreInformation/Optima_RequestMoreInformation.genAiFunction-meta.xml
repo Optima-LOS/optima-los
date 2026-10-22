@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Sets the application to More Information Required and records the documents or corrections the applicant must provide.</description>
+    <developerName>Optima_RequestMoreInformation</developerName>
     <invocationTarget>RequestMoreInformationAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_RequestMoreInformation</localDeveloperName>
     <masterLabel>Request More Information</masterLabel>
 </GenAiFunction>

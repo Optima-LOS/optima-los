@@ -6,7 +6,7 @@ import { LABELS, format, getLang, subscribe } from 'c/optimaI18n';
  * Fires `verify` ({ code }), `resend` and `back`; the parent owns the Apex calls.
  */
 export default class OptimaOtpVerify extends LightningElement {
-    /** 'registration' | 'resume' - only changes the subtitle wording */
+    /** 'registration' | 'resume' | 'existing' - only changes the subtitle wording */
     @api context = 'registration';
     @api verifying = false;
     @api resending = false;
@@ -83,7 +83,8 @@ export default class OptimaOtpVerify extends LightningElement {
             length: this.values.length || 6,
             email: (this._challenge && this._challenge.maskedEmail) || ''
         };
-        return format(this.context === 'resume' ? this.L.otpResumeSubtitle : this.L.otpSubtitle, values);
+        const subtitles = { resume: this.L.otpResumeSubtitle, existing: this.L.otpExistingSubtitle };
+        return format(subtitles[this.context] || this.L.otpSubtitle, values);
     }
 
     get digits() {

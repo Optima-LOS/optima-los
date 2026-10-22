@@ -540,3 +540,83 @@
         padding: 32px 20px;
     }
 }
+/* "We found your records" modal (email already belongs to a customer) */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(10, 0, 69, 0.45);
+}
+
+.modal {
+    position: fixed;
+    z-index: 1001;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(440px, calc(100vw - 32px));
+    padding: 40px 32px 32px;
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+    text-align: center;
+    box-shadow: var(--o-shadow-lg);
+}
+
+.modal .o-btn {
+    margin-top: 8px;
+}
+
+.modal-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--o-green-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-icon svg {
+    width: 30px;
+    height: 30px;
+    fill: none;
+    stroke: var(--o-green-dark);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--o-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: var(--o-bg);
+    color: var(--o-navy);
+}
+
+.modal-close:focus-visible {
+    outline: none;
+    box-shadow: var(--o-focus);
+}
+
+.modal-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}

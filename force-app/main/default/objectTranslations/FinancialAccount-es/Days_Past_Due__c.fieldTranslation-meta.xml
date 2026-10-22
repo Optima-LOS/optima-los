@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Días de atraso de la cuota impaga más antigua. 0 significa al día.</help>
+    <label>Días de mora</label>
+    <name>Days_Past_Due__c</name>
+</CustomFieldTranslation>

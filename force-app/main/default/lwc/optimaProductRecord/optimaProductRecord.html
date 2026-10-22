@@ -1,7 +1,7 @@
 <template>
     <div class="rec">
         <template lwc:if={loading}>
-            <div class="surface loading"><lightning-spinner alternative-text="Loading product" size="small"></lightning-spinner></div>
+            <div class="surface loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
         </template>
         <template lwc:if={errorMessage}>
             <div class="surface note note-danger">{errorMessage}</div>
@@ -19,10 +19,10 @@
                             <div class="avatar" aria-hidden="true">{initials}</div>
                         </template>
                         <div class="titles">
-                            <p class="kicker">Product</p>
+                            <p class="kicker">{L.kicker}</p>
                             <div class="title-line">
                                 <h1 class="title">{p.name}</h1>
-                                <template lwc:if={p.productType}><span class={typeBadge}>{p.productType}</span></template>
+                                <template lwc:if={p.productType}><span class={typeBadge}>{productTypeLabel}</span></template>
                                 <template lwc:if={p.category}><span class="badge badge-neutral">{p.category}</span></template>
                                 <span class={activeBadge.cls}>{activeBadge.label}</span>
                                 <span class={portalBadge.cls}>{portalBadge.label}</span>
@@ -32,10 +32,10 @@
                     </div>
                     <div class="head-actions">
                         <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
-                            alternative-text="Refresh" title="Refresh" onclick={load}></lightning-button-icon>
+                            alternative-text={L.refresh} title={L.refresh} onclick={load}></lightning-button-icon>
                         <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
                             <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
-                            <span>Edit</span>
+                            <span>{L.edit}</span>
                         </button>
                     </div>
                 </div>
@@ -53,7 +53,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:date_time" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Term</p>
+                        <p class="label">{L.term}</p>
                         <p class="value mono">{termText}</p>
                         <template lwc:if={termHint}><p class="hint">{termHint}</p></template>
                     </div>
@@ -61,7 +61,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:percent" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Interest rate</p>
+                        <p class="label">{L.interestRate}</p>
                         <p class="value mono">{rateText}</p>
                         <p class="hint">{rateHint}</p>
                     </div>
@@ -69,7 +69,7 @@
                 <div class="figure">
                     <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:user" size="x-small"></lightning-icon></span>
                     <div class="fig-body">
-                        <p class="label">Minimum age</p>
+                        <p class="label">{L.minAge}</p>
                         <p class="value mono">{ageText}</p>
                     </div>
                 </div>
@@ -81,17 +81,17 @@
                     <div class="panel-head">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:world" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Website content</span>
+                            <span>{L.websiteContent}</span>
                         </h2>
                         <div class="head-tools">
-                            <div class="segmented" role="group" aria-label="Language">
-                                <button type="button" class={enClass} onclick={showEn} aria-pressed={isEn}>English</button>
-                                <button type="button" class={esClass} onclick={showEs} aria-pressed={isEs}>Español</button>
+                            <div class="segmented" role="group" aria-label={L.languageAria}>
+                                <button type="button" class={enClass} onclick={showEn} aria-pressed={isEn}>{L.english}</button>
+                                <button type="button" class={esClass} onclick={showEs} aria-pressed={isEs}>{L.spanish}</button>
                             </div>
                             <template lwc:if={showContentEdit}>
                                 <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={startContentEdit}>
                                     <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-navy"></lightning-icon>
-                                    <span>Edit</span>
+                                    <span>{L.edit}</span>
                                 </button>
                             </template>
                         </div>
@@ -100,33 +100,33 @@
                     <template lwc:if={editingContent}>
                         <div class="content-form">
                             <div class="cf-field">
-                                <p class="cf-label">Headline</p>
-                                <lightning-input label="Headline" variant="label-hidden" value={draft.tagline}
+                                <p class="cf-label">{L.headline}</p>
+                                <lightning-input label={L.headline} variant="label-hidden" value={draft.tagline}
                                     data-field="tagline" onchange={handleDraft} max-length="255"
-                                    placeholder="e.g. Get the assets you need right away!"></lightning-input>
+                                    placeholder={L.headlinePh}></lightning-input>
                             </div>
                             <div class="cf-field">
-                                <p class="cf-label">Description</p>
-                                <lightning-textarea label="Description" variant="label-hidden" value={draft.description}
+                                <p class="cf-label">{L.description}</p>
+                                <lightning-textarea label={L.description} variant="label-hidden" value={draft.description}
                                     data-field="description" onchange={handleDraft}
-                                    placeholder="One or two sentences about the product"></lightning-textarea>
+                                    placeholder={L.descriptionPh}></lightning-textarea>
                             </div>
                             <div class="cf-grid">
                                 <div class="cf-field">
-                                    <p class="cf-label">Benefits <span class="cf-note">one per line</span></p>
-                                    <lightning-textarea class="tall" label="Benefits" variant="label-hidden" value={draft.benefits}
+                                    <p class="cf-label">{L.benefits} <span class="cf-note">{L.onePerLine}</span></p>
+                                    <lightning-textarea class="tall" label={L.benefits} variant="label-hidden" value={draft.benefits}
                                         data-field="benefits" onchange={handleDraft}></lightning-textarea>
                                 </div>
                                 <div class="cf-field">
-                                    <p class="cf-label">Requirements <span class="cf-note">one per line</span></p>
-                                    <lightning-textarea class="tall" label="Requirements" variant="label-hidden" value={draft.requirements}
+                                    <p class="cf-label">{L.requirements} <span class="cf-note">{L.onePerLine}</span></p>
+                                    <lightning-textarea class="tall" label={L.requirements} variant="label-hidden" value={draft.requirements}
                                         data-field="requirements" onchange={handleDraft}></lightning-textarea>
                                 </div>
                             </div>
                             <div class="cf-bar">
                                 <p class="hint">{editingNote}</p>
                                 <div class="cf-actions">
-                                    <button type="button" class="btn btn-ghost" onclick={cancelContentEdit} disabled={savingContent}>Cancel</button>
+                                    <button type="button" class="btn btn-ghost" onclick={cancelContentEdit} disabled={savingContent}>{L.cancel}</button>
                                     <button type="button" class="btn btn-primary" onclick={saveContent} disabled={savingContent}>{saveContentLabel}</button>
                                 </div>
                             </div>
@@ -134,11 +134,11 @@
                     </template>
                     <template lwc:elseif={content.isEmpty}>
                         <div class="content-empty">
-                            <p class="hint">No website text in this language yet.</p>
+                            <p class="hint">{L.noWebsiteText}</p>
                             <template lwc:if={p.canEditProduct}>
                                 <button type="button" class="btn btn-ghost btn-sm btn-with-icon" onclick={startContentEdit}>
                                     <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
-                                    <span>Add text</span>
+                                    <span>{L.addText}</span>
                                 </button>
                             </template>
                         </div>
@@ -150,7 +150,7 @@
                             <div class="lists">
                                 <template lwc:if={content.hasBenefits}>
                                     <div>
-                                        <p class="label">Benefits</p>
+                                        <p class="label">{L.benefits}</p>
                                         <ul class="ticks">
                                             <template for:each={content.benefits} for:item="b">
                                                 <li key={b}>{b}</li>
@@ -160,7 +160,7 @@
                                 </template>
                                 <template lwc:if={content.hasRequirements}>
                                     <div>
-                                        <p class="label">Requirements</p>
+                                        <p class="label">{L.requirements}</p>
                                         <ul class="dots">
                                             <template for:each={content.requirements} for:item="r">
                                                 <li key={r}>{r}</li>
@@ -177,9 +177,9 @@
                     <div class="panel-head">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:description" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Applications</span>
+                            <span>{L.applications}</span>
                         </h2>
-                        <span class="panel-meta">{p.applicationCount} total</span>
+                        <span class="panel-meta">{applicationTotal}</span>
                     </div>
                     <template lwc:if={hasApplications}>
                         <ul class="status-list">
@@ -192,7 +192,7 @@
                             </template>
                         </ul>
                         <template lwc:if={hasRecent}>
-                            <p class="label spaced">Latest</p>
+                            <p class="label spaced">{L.latest}</p>
                             <ul class="app-list">
                                 <template for:each={recentRows} for:item="a">
                                     <li key={a.id}>
@@ -201,14 +201,14 @@
                                                 <span class="app-name">{a.name} · {a.applicantName}</span>
                                                 <span class="hint">{a.detail}</span>
                                             </span>
-                                            <span class={a.chipClass}>{a.status}</span>
+                                            <span class={a.chipClass}>{a.statusLabel}</span>
                                         </button>
                                     </li>
                                 </template>
                             </ul>
                         </template>
                     </template>
-                    <template lwc:else><p class="hint">No applications for this product yet.</p></template>
+                    <template lwc:else><p class="hint">{L.noApplications}</p></template>
                 </div>
             </section>
 
@@ -218,14 +218,14 @@
                     <div class="panel-title-group">
                         <h2 class="panel-title">
                             <lightning-icon icon-name="utility:file" size="x-small" class="title-icon"></lightning-icon>
-                            <span>Documents applicants upload</span>
+                            <span>{L.documentsTitle}</span>
                         </h2>
-                        <span class="panel-meta">{requiredCount} required · {optionalCount} optional<template lwc:if={inactiveCount}> · {inactiveCount} inactive</template></span>
+                        <span class="panel-meta">{docCountsText}<template lwc:if={inactiveCount}>{inactiveText}</template></span>
                     </div>
                     <template lwc:if={p.canManageDocuments}>
                         <button type="button" class="btn btn-primary btn-with-icon" onclick={addDocument}>
                             <lightning-icon icon-name="utility:add" size="xx-small" class="icon-on-dark"></lightning-icon>
-                            <span>Add document</span>
+                            <span>{L.addDocument}</span>
                         </button>
                     </template>
                 </div>
@@ -237,9 +237,9 @@
                                 <div class="req-body">
                                     <div class="req-title">
                                         <button type="button" class="req-name" data-id={d.id} onclick={editDocument}
-                                            disabled={d.readOnly} title="Edit document">{d.name}</button>
-                                        <template lwc:if={d.nameEs}><span class="hint">{d.nameEs}</span></template>
-                                        <template lwc:if={d.inactive}><span class="doc-chip chip-grey">Inactive</span></template>
+                                            disabled={d.readOnly} title={L.editDocumentTitle}>{d.displayName}</button>
+                                        <template lwc:if={d.secondaryName}><span class="hint">{d.secondaryName}</span></template>
+                                        <template lwc:if={d.inactive}><span class="doc-chip chip-grey">{L.inactive}</span></template>
                                     </div>
                                     <div class="checks">
                                         <template lwc:if={d.hasRules}>
@@ -250,26 +250,26 @@
                                                 </span>
                                             </template>
                                         </template>
-                                        <template lwc:else><span class="hint">No checks · officer reviews it visually</span></template>
+                                        <template lwc:else><span class="hint">{L.noChecks}</span></template>
                                     </div>
                                     <template lwc:if={d.usedText}><p class="hint used">{d.usedText}</p></template>
                                 </div>
                                 <div class="req-actions">
-                                    <div class="segmented" role="group" aria-label="Required or optional">
+                                    <div class="segmented" role="group" aria-label={L.requiredOptionalAria}>
                                         <button type="button" class={d.reqClass} data-id={d.id} data-required="true"
-                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.reqPressed}>Required</button>
+                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.reqPressed}>{L.required}</button>
                                         <button type="button" class={d.optClass} data-id={d.id} data-required="false"
-                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.optPressed}>Optional</button>
+                                            onclick={setRequired} disabled={d.readOnly} aria-pressed={d.optPressed}>{L.optional}</button>
                                     </div>
                                     <template lwc:if={p.canManageDocuments}>
-                                        <lightning-button-menu alternative-text="More actions" icon-size="small" menu-alignment="right"
+                                        <lightning-button-menu alternative-text={L.moreActions} icon-size="small" menu-alignment="right"
                                             data-id={d.id} onselect={handleMenu}>
-                                            <lightning-menu-item value="edit" label="Edit document and checks" prefix-icon-name="utility:edit"></lightning-menu-item>
-                                            <lightning-menu-item value="up" label="Move up" prefix-icon-name="utility:arrowup" disabled={d.first}></lightning-menu-item>
-                                            <lightning-menu-item value="down" label="Move down" prefix-icon-name="utility:arrowdown" disabled={d.last}></lightning-menu-item>
+                                            <lightning-menu-item value="edit" label={L.menuEdit} prefix-icon-name="utility:edit"></lightning-menu-item>
+                                            <lightning-menu-item value="up" label={L.moveUp} prefix-icon-name="utility:arrowup" disabled={d.first}></lightning-menu-item>
+                                            <lightning-menu-item value="down" label={L.moveDown} prefix-icon-name="utility:arrowdown" disabled={d.last}></lightning-menu-item>
                                             <lightning-menu-item value="toggle" label={d.toggleLabel} prefix-icon-name={d.toggleIcon}></lightning-menu-item>
                                             <lightning-menu-divider></lightning-menu-divider>
-                                            <lightning-menu-item value="delete" label="Delete" prefix-icon-name="utility:delete"></lightning-menu-item>
+                                            <lightning-menu-item value="delete" label={L.delete} prefix-icon-name="utility:delete"></lightning-menu-item>
                                         </lightning-button-menu>
                                     </template>
                                 </div>
@@ -279,11 +279,11 @@
                 </template>
                 <template lwc:else>
                     <div class="empty">
-                        <p class="hint">No documents set up for this product yet.</p>
+                        <p class="hint">{L.noDocuments}</p>
                         <template lwc:if={p.canManageDocuments}>
                             <button type="button" class="btn btn-ghost btn-with-icon" onclick={addDocument}>
                                 <lightning-icon icon-name="utility:add" size="xx-small" class="icon-navy"></lightning-icon>
-                                <span>Add the first document</span>
+                                <span>{L.addFirstDocument}</span>
                             </button>
                         </template>
                     </div>

@@ -36,6 +36,8 @@ private class OptimaMoreInfoNotifierTest {
         ApplicationForm after = app();
         Assert.areNotEqual(before.Access_Token_Hash__c, after.Access_Token_Hash__c, 'A fresh link was issued');
         Assert.areEqual(1, OptimaEmailService.sendAttempts, 'One email to the applicant');
+        Assert.areEqual(1, [SELECT COUNT() FROM EmailMessage WHERE RelatedToId = :after.Id AND Status = '3'],
+            'The request is on the application timeline');
     }
 
     @IsTest

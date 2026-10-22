@@ -33,6 +33,21 @@ private class OptimaApplicantRecordControllerTest {
     }
 
     @IsTest
+    static void spanishUserSeesSpanishLanguageName() {
+        OptimaLosI18n.languageOverride = 'es';
+        OptimaApplicantRecordController.ApplicantView v = OptimaApplicantRecordController.getApplicant(applicant().Id);
+        Assert.areEqual('Español', v.language);
+        Applicant a = applicant();
+        Database.delete(a, AccessLevel.SYSTEM_MODE);
+        try {
+            OptimaApplicantRecordController.getApplicant(a.Id);
+            Assert.fail('Expected an error');
+        } catch (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+    }
+
+    @IsTest
     static void revealNeedsFieldAccess() {
         Id applicantId = applicant().Id;
         User noAccess;

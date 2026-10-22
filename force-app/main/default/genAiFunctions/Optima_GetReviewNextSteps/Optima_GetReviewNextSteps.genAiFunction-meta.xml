@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Returns the defined next review step for a loan application based on its status and outstanding documents.</description>
+    <developerName>Optima_GetReviewNextSteps</developerName>
     <invocationTarget>GetReviewNextStepsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_GetReviewNextSteps</localDeveloperName>
     <masterLabel>Get Loan Review Next Steps</masterLabel>
 </GenAiFunction>

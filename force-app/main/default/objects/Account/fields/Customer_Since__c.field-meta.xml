@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Since__c</fullName>
+    <description>Date the customer opened their first product with Optima, from the core banking system. Customer 360 uses it before falling back to the first approved application.</description>
+    <inlineHelpText>Date of the customer's first product with Optima (core banking).</inlineHelpText>
+    <label>Customer Since</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

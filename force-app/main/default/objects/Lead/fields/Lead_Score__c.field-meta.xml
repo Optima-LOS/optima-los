@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Score__c</fullName>
+    <description>Lead score 0-100 (guide 7.4): years in business up to 30, sales band up to 25, DUI captured 10, feria or call center lead 15, requested amount within the Capital de Trabajo policy 20.</description>
+    <inlineHelpText>Años en el negocio (30) + ventas (25) + DUI (10) + feria o call center (15) + monto dentro de política (20).</inlineHelpText>
+    <label>Puntaje del Prospecto</label>
+    <externalId>false</externalId>
+    <formula>IF(BLANKVALUE(Years_In_Business__c, 0) &gt;= 3, 30, IF(BLANKVALUE(Years_In_Business__c, 0) &gt;= 1, 20, IF(BLANKVALUE(Years_In_Business__c, 0) &gt; 0, 10, 0)))
++ IF(BLANKVALUE(Est_Monthly_Sales__c, 0) &gt;= 2500, 25, IF(BLANKVALUE(Est_Monthly_Sales__c, 0) &gt;= 1000, 15, IF(BLANKVALUE(Est_Monthly_Sales__c, 0) &gt; 0, 5, 0)))
++ IF(ISBLANK(DUI_Number__c), 0, 10)
++ IF(OR(ISPICKVAL(Source_System__c, &apos;Feria&apos;), ISPICKVAL(Source_System__c, &apos;Call_Center&apos;)), 15, 0)
++ IF(AND(NOT(ISBLANK(Requested_Amount__c)),
+    Requested_Amount__c &gt;= $CustomMetadata.Product_Policy__mdt.Capital_de_Trabajo_Micro.Min_Amount__c,
+    Requested_Amount__c &lt;= $CustomMetadata.Product_Policy__mdt.Capital_de_Trabajo_Micro.Max_Amount__c), 20, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

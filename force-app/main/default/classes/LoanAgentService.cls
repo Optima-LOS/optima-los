@@ -47,24 +47,32 @@ public with sharing class LoanAgentService {
     }
 
     public static List<ApplicationForm> searchApplications(String searchQuery) {
-        if (String.isBlank(searchQuery)) {
-            return queryApplications(null, new Map<String, Object>());
+        return searchApplications(searchQuery, null);
+    }
+
+    /** Applications matching a name, number or product, optionally only in one status ("rejected for Maria"). */
+    public static List<ApplicationForm> searchApplications(String searchQuery, String status) {
+        Map<String, Object> binds = new Map<String, Object>();
+        List<String> filters = new List<String>();
+        if (String.isNotBlank(status)) {
+            binds.put('status', status.trim());
+            filters.add('Status__c = :status');
         }
-        String raw = searchQuery.trim();
-        List<String> parts = raw.split('\\s+');
-        Map<String, Object> binds = new Map<String, Object>{
-            'raw' => raw,
-            'term' => '%' + raw + '%',
-            'first' => parts[0] + '%',
-            'last' => parts[parts.size() - 1] + '%'
-        };
-        return queryApplications(
-            '(Name LIKE :term OR Product_Name__c LIKE :term OR Status__c = :raw'
-            + ' OR Primary_Applicant__r.FirstName LIKE :term'
-            + ' OR Primary_Applicant__r.LastName LIKE :term'
-            + ' OR (Primary_Applicant__r.FirstName LIKE :first AND Primary_Applicant__r.LastName LIKE :last))',
-            binds
-        );
+        if (String.isNotBlank(searchQuery)) {
+            String raw = searchQuery.trim();
+            List<String> parts = raw.split('\\s+');
+            binds.putAll(new Map<String, Object>{
+                'raw' => raw,
+                'term' => '%' + raw + '%',
+                'first' => parts[0] + '%',
+                'last' => parts[parts.size() - 1] + '%'
+            });
+            filters.add('(Name LIKE :term OR Product_Name__c LIKE :term OR Status__c = :raw'
+                + ' OR Primary_Applicant__r.FirstName LIKE :term'
+                + ' OR Primary_Applicant__r.LastName LIKE :term'
+                + ' OR (Primary_Applicant__r.FirstName LIKE :first AND Primary_Applicant__r.LastName LIKE :last))');
+        }
+        return queryApplications(filters.isEmpty() ? null : String.join(filters, ' AND '), binds);
     }
 
     public static List<ApplicationForm> pendingApplications(String reviewerId) {
@@ -226,6 +234,55 @@ public with sharing class LoanAgentService {
             names.add(text);
         }
         return String.join(names, '; ');
+    }
+
+    /** Each required document of one application, and whether the documentation is complete (all verified). */
+    public static String formatDocuments(ApplicationForm app) {
+        List<String> lines = new List<String>();
+        Integer required = 0;
+        Integer verified = 0;
+        Integer waiting = 0;
+        Integer missing = 0;
+        for (DocumentChecklistItem doc : OptimaDocumentChecklistService.itemsForApplication(app.Id)) {
+            if (!doc.IsRequired) {
+                continue;
+            }
+            required++;
+            String state;
+            if (doc.Status == 'Accepted') {
+                verified++;
+                state = 'Verified' + (doc.ValidatedBy == null ? '' : ' by ' + doc.ValidatedBy.Name);
+            } else if (doc.Status == 'Pending') {
+                waiting++;
+                state = 'Uploaded, waiting for verification';
+            } else if (doc.Status == 'Rejected') {
+                missing++;
+                state = 'Rejected' + (String.isBlank(doc.Comments) ? '' : ' - ' + doc.Comments);
+            } else {
+                missing++;
+                state = 'Not uploaded';
+            }
+            lines.add('- ' + doc.Name + ': ' + state);
+        }
+        if (required == 0) {
+            return app.Name + ' has no required documents.';
+        }
+        String headline;
+        if (verified == required) {
+            headline = ':white_check_mark: Documentation for ' + app.Name + ' is complete: all ' + required
+                + ' required documents are verified.';
+        } else {
+            List<String> open = new List<String>();
+            if (waiting > 0) {
+                open.add(waiting + ' waiting for verification');
+            }
+            if (missing > 0) {
+                open.add(missing + ' still needed from the applicant');
+            }
+            headline = 'Documentation for ' + app.Name + ' is not complete: ' + verified + ' of ' + required
+                + ' required documents verified, ' + String.join(open, ', ') + '.';
+        }
+        return headline + '\n' + String.join(lines, '\n');
     }
 
     // ---------- Helpers ----------

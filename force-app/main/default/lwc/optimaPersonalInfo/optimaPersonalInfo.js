@@ -1,10 +1,12 @@
 import { LightningElement, api, wire } from 'lwc';
 import getProducts from '@salesforce/apex/OptimaPortalController.getProducts';
-import { LABELS, format, getLang, localizedOptions, subscribe } from 'c/optimaI18n';
+import { LABELS, OPTIONS, format, getLang, localizedOptions, subscribe } from 'c/optimaI18n';
 import {
+    DUI_NUMBER_PATTERN,
     DUI_PATTERN,
     ageFrom,
     formatCurrency,
+    formatDuiNumber,
     isValidPhone,
     localizeProduct,
     normalizeDui,
@@ -12,7 +14,8 @@ import {
     siteUrl
 } from 'c/optimaShared';
 
-const DEFAULT_MIN_AGE = 16;
+// Nobody under 18 can apply on the website; a product can only raise this.
+const LEGAL_MIN_AGE = 18;
 
 // Order on screen: identity, contact, address, employment — "Your request" (product + amounts) comes last.
 const SECTIONS = [
@@ -24,7 +27,8 @@ const SECTIONS = [
             { name: 'firstName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
             { name: 'lastName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
             { name: 'dui', type: 'text', required: true, maxlength: 20, hintKey: 'duiHint' },
-            { name: 'nit', type: 'text', optional: true, maxlength: 17, inputmode: 'numeric' },
+            // DUI format: since 2022 a Salvadoran's NIT is their DUI number.
+            { name: 'nit', type: 'text', optional: true, maxlength: 10, inputmode: 'numeric', placeholder: '00000000-0', hintKey: 'nitHint' },
             { name: 'dateOfBirth', type: 'date', required: true },
             { name: 'gender', type: 'select', required: true, options: 'gender' },
             { name: 'maritalStatus', type: 'select', required: true, options: 'maritalStatus' },
@@ -52,8 +56,10 @@ const SECTIONS = [
         key: 'employment',
         titleKey: 'secEmployment',
         fields: [
+            // Customer type = Optima's segment (Negocios, Empresas, Personas); the choices follow the selected product.
             { name: 'employmentType', type: 'select', required: true, options: 'employmentType' },
-            { name: 'occupation', type: 'text', optional: true, maxlength: 100 },
+            { name: 'occupation', type: 'text', optional: true, maxlength: 100, placeholderKey: 'occupationPlaceholder' },
+            // Required for business customers (see businessCustomer).
             { name: 'employerName', type: 'text', optional: true, maxlength: 120 },
             { name: 'monthlyIncome', type: 'number', required: true, prefix: '$', min: 0, inputmode: 'decimal' },
             { name: 'yearsInBusiness', type: 'number', optional: true, min: 0, max: 99, inputmode: 'numeric' }
@@ -164,7 +170,15 @@ export default class OptimaPersonalInfo extends LightningElement {
 
     get minAge() {
         const product = this.activeProduct;
-        return product && product.minAge ? product.minAge : DEFAULT_MIN_AGE;
+        return Math.max(LEGAL_MIN_AGE, (product && product.minAge) || 0);
+    }
+
+    /** Latest birth date allowed: today minus the minimum age (local date, YYYY-MM-DD). */
+    get maxBirthDate() {
+        const now = new Date();
+        const latest = new Date(now.getFullYear() - this.minAge, now.getMonth(), now.getDate());
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${latest.getFullYear()}-${pad(latest.getMonth() + 1)}-${pad(latest.getDate())}`;
     }
 
     /** Last section: the product (changeable) and what the customer is asking for. */
@@ -231,8 +245,29 @@ export default class OptimaPersonalInfo extends LightningElement {
         return request ? [...SECTIONS, request] : SECTIONS;
     }
 
+    /** Customer types for the selected product's catalog category: Business → Negocios / Empresas, Personal → Personas. */
+    get segmentOptions() {
+        const category = this.activeProduct ? this.activeProduct.category : null;
+        return OPTIONS.employmentType.filter((option) => !category || option.category === category);
+    }
+
+    /** The customer type on the form; a saved one that no longer fits the product is dropped, a single choice is preselected. */
+    get segment() {
+        const options = this.segmentOptions;
+        const value = this.values.employmentType;
+        if (options.some((option) => option.value === value)) {
+            return value;
+        }
+        return options.length === 1 ? options[0].value : '';
+    }
+
+    get businessCustomer() {
+        const segment = this.segment;
+        return OPTIONS.employmentType.some((option) => option.value === segment && option.category === 'Business');
+    }
+
     get sections() {
-        const today = new Date().toISOString().slice(0, 10);
+        const maxBirthDate = this.maxBirthDate;
         return this.allSections.map((section, index) => ({
             key: section.key,
             index: index + 1,
@@ -246,9 +281,13 @@ export default class OptimaPersonalInfo extends LightningElement {
                 if (field.wide) {
                     classes.push('wide');
                 }
-                const value = this.values[field.name];
+                const value = field.name === 'employmentType' ? this.segment : this.values[field.name];
+                const segmentAllowed = (option) => this.segmentOptions.some((allowed) => allowed.value === option.value);
+                const required = field.name === 'employerName' ? this.businessCustomer : field.required;
                 return {
                     ...field,
+                    required,
+                    optional: field.optional && !required,
                     label: this.L[field.labelKey || field.name],
                     value: value === null || value === undefined ? '' : value,
                     error,
@@ -260,8 +299,10 @@ export default class OptimaPersonalInfo extends LightningElement {
                     isRange: field.type === 'range',
                     suffix: field.suffixKey ? this.L[field.suffixKey] : null,
                     fillStyle: field.type === 'range' ? this.fill(value, field.min, field.max) : null,
-                    options: field.options ? localizedOptions(field.options, this.lang, value) : null,
-                    max: field.type === 'date' ? today : field.max,
+                    options: field.options
+                        ? localizedOptions(field.options, this.lang, value).filter((option) => field.name !== 'employmentType' || segmentAllowed(option))
+                        : null,
+                    max: field.type === 'date' ? maxBirthDate : field.max,
                     cssClass: classes.join(' '),
                     inputClass: field.prefix ? 'o-input has-prefix' : 'o-input'
                 };
@@ -327,11 +368,26 @@ export default class OptimaPersonalInfo extends LightningElement {
         if (field === 'dui') {
             value = normalizeDui(value);
             event.target.value = value;
+        } else if (field === 'nit') {
+            value = formatDuiNumber(value);
+            event.target.value = value;
         } else if (field === 'mobilePhone') {
             value = normalizePhone(value);
             event.target.value = value;
         }
         this.values = { ...this.values, [field]: value };
+        if (field === 'dateOfBirth') {
+            // Flag an underage date as soon as it is entered (typed dates can bypass the picker's max).
+            const ageError = this.ageError(value);
+            const next = { ...this.errors };
+            if (ageError) {
+                next.dateOfBirth = ageError;
+            } else {
+                delete next.dateOfBirth;
+            }
+            this.errors = next;
+            return;
+        }
         if (this.errors[field]) {
             const next = { ...this.errors };
             delete next[field];
@@ -345,8 +401,10 @@ export default class OptimaPersonalInfo extends LightningElement {
         const requestRequired = request
             ? request.fields.filter((field) => field.required && field.name !== 'productCode').map((field) => field.name)
             : [];
-        [...REQUIRED, ...requestRequired].forEach((name) => {
-            const value = this.values[name];
+        const values = { ...this.values, employmentType: this.segment };
+        const required = this.businessCustomer ? [...REQUIRED, 'employerName'] : REQUIRED;
+        [...required, ...requestRequired].forEach((name) => {
+            const value = values[name];
             if (value === null || value === undefined || String(value).trim() === '') {
                 errors[name] = this.L.errRequired;
             }
@@ -354,11 +412,16 @@ export default class OptimaPersonalInfo extends LightningElement {
         if (!errors.dui && !DUI_PATTERN.test(String(this.values.dui).trim().replace(/\s+/g, ' '))) {
             errors.dui = this.L.errDui;
         }
+        const nit = String(this.values.nit || '').trim();
+        if (nit && !DUI_NUMBER_PATTERN.test(nit)) {
+            errors.nit = this.L.errNit;
+        }
+        // Read-only here (from registration); numbers saved before the El Salvador-only rule stay valid.
         if (!errors.mobilePhone && !isValidPhone(this.values.mobilePhone)) {
             errors.mobilePhone = this.L.errPhone;
         }
-        if (!errors.dateOfBirth && (ageFrom(this.values.dateOfBirth) || 0) < this.minAge) {
-            errors.dateOfBirth = format(this.L.errAge, { age: this.minAge });
+        if (!errors.dateOfBirth && this.ageError(this.values.dateOfBirth)) {
+            errors.dateOfBirth = this.ageError(this.values.dateOfBirth);
         }
         Object.assign(errors, this.validateRequest(errors));
         if (!errors.monthlyIncome && Number(this.values.monthlyIncome) < 0) {
@@ -366,6 +429,15 @@ export default class OptimaPersonalInfo extends LightningElement {
         }
         this.errors = errors;
         return !Object.keys(errors).length;
+    }
+
+    /** Message when the birth date makes the applicant younger than the minimum age (blank dates are left to the required check). */
+    ageError(dateOfBirth) {
+        if (!dateOfBirth) {
+            return null;
+        }
+        const age = ageFrom(dateOfBirth);
+        return age === null || age < this.minAge ? format(this.L.errAge, { age: this.minAge }) : null;
     }
 
     /** Amount / term / deposit against the selected product's limits (required checks are done in validate()). */
@@ -423,7 +495,7 @@ export default class OptimaPersonalInfo extends LightningElement {
             department: v.department,
             municipality: (v.municipality || '').trim(),
             occupation: (v.occupation || '').trim(),
-            employmentType: v.employmentType,
+            employmentType: this.segment,
             employerName: (v.employerName || '').trim(),
             monthlyIncome: toNumber(v.monthlyIncome),
             yearsInBusiness: toNumber(v.yearsInBusiness)

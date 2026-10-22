@@ -81,7 +81,9 @@ private class LoanReviewServiceTest {
     @IsTest
     static void fullApprovalPathOfficerThenManager() {
         Test.setMock(HttpCalloutMock.class, new SlackOk());
-        String appNumber = app('Personal Loan').Name;
+        ApplicationForm personal = app('Personal Loan');
+        String appNumber = personal.Name;
+        Database.update(new ApplicationForm(Id = personal.Id, Credit_Grade__c = 'B'), AccessLevel.SYSTEM_MODE);
         User officer = userFor(OFFICER);
         User manager = userFor(MANAGER);
 
@@ -107,8 +109,10 @@ private class LoanReviewServiceTest {
         Assert.areEqual(officer.Id, after.Officer_Reviewed_By__c);
         Assert.areEqual('Income verified', after.Officer_Comments__c);
         Assert.areEqual(manager.Id, after.Manager_Reviewed_By__c);
-        Assert.isTrue(after.Lead__r.IsConverted, 'Lead converted on final approval');
-        Assert.isNotNull(after.AccountId, 'Account linked to application');
+        // Officers and managers can't convert leads themselves (no Person Account record type): approval either
+        // links the customer straight away or hands it to the integration user, and never fails because of it.
+        Assert.isTrue(after.AccountId != null || OptimaCustomerService.lastRequested.contains(after.Id),
+            'customer linked or requested: ' + OptimaCustomerService.lastError);
 
         List<Application_Review__c> history = reviews(after.Id);
         Assert.areEqual(2, history.size());
@@ -234,6 +238,40 @@ private class LoanReviewServiceTest {
             LoanReviewService.Outcome o = LoanReviewService.approveForManagerReview('APP-999999', null);
             Assert.isFalse(o.success);
             Assert.isTrue(o.message.contains('No loan application "APP-999999"'), o.message);
+        }
+    }
+
+    @IsTest
+    static void recordPageMessagesFollowSpanishLanguage() {
+        String appNumber = app('Closed Loan').Name;
+        OptimaLosI18n.languageOverride = 'es';
+        System.runAs(userFor(OFFICER)) {
+            // Agent, Slack and Copilot callers keep English even for Spanish users.
+            LoanReviewService.Outcome english = LoanReviewService.approveForManagerReview(appNumber, null);
+            Assert.isTrue(english.message.startsWith('Not completed.'), english.message);
+
+            LoanReviewService.localizeMessages = true;
+            LoanReviewService.Outcome spanish = LoanReviewService.approveForManagerReview(appNumber, null);
+            Assert.isFalse(spanish.success);
+            Assert.isTrue(spanish.message.startsWith('No completado.'), spanish.message);
+            Assert.isTrue(spanish.message.contains('está Rechazada'), spanish.message);
+            Assert.isTrue(spanish.message.endsWith('No se realizó ningún cambio.'), spanish.message);
+
+            LoanReviewService.Outcome noReason = LoanReviewService.reject(appNumber, ' ');
+            Assert.isTrue(noReason.message.contains('Se requiere un motivo de rechazo.'), noReason.message);
+        }
+    }
+
+    @IsTest
+    static void spanishSuccessMessageForRecordPage() {
+        Test.setMock(HttpCalloutMock.class, new SlackOk());
+        String appNumber = app('Personal Loan').Name;
+        OptimaLosI18n.languageOverride = 'es';
+        LoanReviewService.localizeMessages = true;
+        System.runAs(userFor(OFFICER)) {
+            LoanReviewService.Outcome o = LoanReviewService.requestMoreInformation(appNumber, 'Constancia de ingresos');
+            Assert.isTrue(o.success, o.message);
+            Assert.isTrue(o.message.startsWith('Se solicitó más información para ' + appNumber), o.message);
         }
     }
 }

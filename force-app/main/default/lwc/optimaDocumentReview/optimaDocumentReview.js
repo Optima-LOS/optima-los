@@ -4,42 +4,64 @@ import getApplicant from '@salesforce/apex/OptimaApplicantRecordController.getAp
 import revealIdentity from '@salesforce/apex/OptimaApplicantRecordController.revealIdentity';
 import reviewDocument from '@salesforce/apex/OptimaApplicationRecordController.reviewDocument';
 import changeStatus from '@salesforce/apex/OptimaApplicationRecordController.changeStatus';
+import setRequired from '@salesforce/apex/OptimaDocumentRequirementService.setRequired';
+import draftInformationRequest from '@salesforce/apex/OptimaReviewDraftService.draftInformationRequest';
+import draftRejectionReason from '@salesforce/apex/OptimaReviewDraftService.draftRejectionReason';
+import { makeT, isSpanish, valueLabel, intlLocale } from 'c/optimaLosI18n';
+import LABELS, { RULE_ES } from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+// Spanish users get their own locale; English keeps the browser default exactly as before.
+const LOCALE = isSpanish ? intlLocale() : undefined;
+// A rejected document is "Rechazado" (masculine); the other document statuses come from the shared labels.
+const docStatusLabel = (v) => (isSpanish && v === 'Rejected' ? 'Rechazado' : valueLabel(v));
+// Rule text from the org, shown in Spanish when a translation is known.
+const ruleText = (text) => (isSpanish && text && RULE_ES[text] ? RULE_ES[text] : text);
+const ROLE_ES = {
+    'Primary Applicant': 'Solicitante principal',
+    Primary: 'Solicitante principal',
+    'Co-Applicant': 'Cosolicitante',
+    'Co-applicant': 'Cosolicitante',
+    Owner: 'Titular',
+    Guarantor: 'Fiador'
+};
 
 const IMAGE_TYPES = ['JPG', 'JPEG', 'PNG', 'GIF', 'BMP', 'WEBP'];
 const dash = (v) => (v === null || v === undefined || v === '' ? '—' : v);
 
 // What an unticked check means when a document is rejected.
 const MISMATCH = {
-    name: 'Name does not match',
-    dob: 'Date of birth does not match',
-    idnum: 'ID number does not match',
-    income: 'Income does not match',
-    address: 'Address does not match',
-    business: 'Business name does not match',
-    clear: 'Not clear, incomplete or expired'
+    name: t('mismatchName'),
+    dob: t('mismatchDob'),
+    idnum: t('mismatchIdnum'),
+    income: t('mismatchIncome'),
+    address: t('mismatchAddress'),
+    business: t('mismatchBusiness'),
+    clear: t('mismatchClear')
 };
 
 // Problems not covered by the checks.
 const OTHER_PROBLEMS = [
-    { key: 'wrong', label: 'Wrong Document Uploaded' },
-    { key: 'blurry', label: 'Blurry, Cropped or Unreadable' },
-    { key: 'other', label: 'Other' }
+    { key: 'wrong', label: t('problemWrong') },
+    { key: 'blurry', label: t('problemBlurry') },
+    { key: 'other', label: t('problemOther') }
 ];
 
 const SHEETS = {
     info: {
-        title: 'Request More Information',
-        help: 'Saves your document decisions, sets the application to More Information Required and sends this message to the applicant.',
-        label: 'Message to the Applicant',
-        confirmLabel: 'Save and Request Information',
+        title: t('sheetInfoTitle'),
+        help: t('sheetInfoHelp'),
+        label: t('sheetInfoLabel'),
+        confirmLabel: t('sheetInfoConfirm'),
         confirmClass: 'btn btn-warning',
         status: 'More Information Required'
     },
     reject: {
-        title: 'Reject Application',
-        help: 'Saves your document decisions and closes the application. This cannot be undone.',
-        label: 'Reason for Rejecting the Application',
-        confirmLabel: 'Save and Reject Application',
+        title: t('sheetRejectTitle'),
+        help: t('sheetRejectHelp'),
+        label: t('sheetRejectLabel'),
+        confirmLabel: t('sheetRejectConfirm'),
         confirmClass: 'btn btn-danger',
         status: 'Rejected'
     }
@@ -59,7 +81,8 @@ export default class OptimaDocumentReview extends LightningElement {
     applicant;
     applicantError;
     identity;
-    // docId -> { checks: { key: bool }, decision: 'Verified' | 'Rejected' | undefined, problems: [], other }
+    // docId -> { checks: { key: bool }, decision: 'Verified' | 'Rejected' | undefined, problems: [], other,
+    //           required: true | false | undefined (an optional document made required for this application) }
     state = {};
     failedPreviews = {};
     selectedId;
@@ -68,11 +91,24 @@ export default class OptimaDocumentReview extends LightningElement {
     imageWidth;
     sheetKey;
     sheetText = '';
+    sheetDrafting = false;
+    sheetDraftInfo = '';
+    sheetDraft = '';
+    sheetSeq = 0;
     saving = false;
+
+    get L() {
+        return L;
+    }
 
     connectedCallback() {
         const docs = this.app?.documents || [];
-        const first = docs.find((d) => d.contentDocumentId) || docs[0];
+        // Open on the first uploaded document still awaiting a decision, so a reviewer resumes where they left off.
+        const decided = (d) => d.status === 'Verified' || d.status === 'Rejected';
+        const first =
+            docs.find((d) => d.contentDocumentId && !decided(d)) ||
+            docs.find((d) => d.contentDocumentId) ||
+            docs[0];
         this.selectedId = first ? first.id : undefined;
         if (this.app?.primaryApplicantId) {
             getApplicant({ recordId: this.app.primaryApplicantId })
@@ -80,21 +116,23 @@ export default class OptimaDocumentReview extends LightningElement {
                     this.applicant = result;
                 })
                 .catch((e) => {
-                    this.applicantError = e?.body?.message || 'Applicant details are not available.';
+                    this.applicantError = e?.body?.message || t('applicantNotAvailable');
                 });
         } else {
-            this.applicantError = 'No primary applicant is linked to this application.';
+            this.applicantError = t('noPrimaryApplicant');
         }
     }
 
     // ---------- applicant panel ----------
 
     get applicantName() {
-        return this.applicant?.name || this.app?.applicantName || 'Applicant';
+        return this.applicant?.name || this.app?.applicantName || t('applicantFallback');
     }
 
     get applicantType() {
-        return (this.applicant?.applicantType || 'Primary') + ' applicant';
+        const type = this.applicant?.applicantType;
+        if (isSpanish && ROLE_ES[type]) return ROLE_ES[type];
+        return t('applicantType', { type: type ? valueLabel(type) : t('primary') });
     }
 
     get initials() {
@@ -114,14 +152,14 @@ export default class OptimaDocumentReview extends LightningElement {
 
     money(value) {
         if (value === null || value === undefined) return '—';
-        return new Intl.NumberFormat(undefined, { style: 'currency', currency: this.app?.currencyCode || 'USD' }).format(value);
+        return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: this.app?.currencyCode || 'USD' }).format(value);
     }
 
     get dobText() {
         const a = this.applicant;
         if (!a?.dateOfBirth) return '—';
-        const date = new Date(a.dateOfBirth + 'T00:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-        return a.age !== null && a.age !== undefined ? date + ' · ' + a.age + ' years' : date;
+        const date = new Date(a.dateOfBirth + 'T00:00:00').toLocaleDateString(LOCALE, { year: 'numeric', month: 'short', day: 'numeric' });
+        return a.age !== null && a.age !== undefined ? t('years', { date, n: a.age }) : date;
     }
 
     get addressText() {
@@ -134,7 +172,7 @@ export default class OptimaDocumentReview extends LightningElement {
     }
 
     get requestedText() {
-        const term = this.app?.termMonths ? ' · ' + this.app.termMonths + ' months' : '';
+        const term = this.app?.termMonths ? t('months', { n: this.app.termMonths }) : '';
         return this.money(this.app?.requestedAmount) + term;
     }
 
@@ -151,7 +189,7 @@ export default class OptimaDocumentReview extends LightningElement {
     }
 
     get revealLabel() {
-        return this.identity ? 'Hide' : 'Show';
+        return this.identity ? t('hide') : t('show');
     }
 
     async toggleReveal() {
@@ -162,7 +200,7 @@ export default class OptimaDocumentReview extends LightningElement {
         try {
             this.identity = await revealIdentity({ recordId: this.app.primaryApplicantId });
         } catch (e) {
-            this.toast('error', 'Not available', e?.body?.message || 'You do not have access to identity numbers.');
+            this.toast('error', t('notAvailable'), e?.body?.message || t('noIdentityAccess'));
         }
     }
 
@@ -173,9 +211,9 @@ export default class OptimaDocumentReview extends LightningElement {
         if (doc?.checks?.length) {
             return doc.checks.map((c) => ({
                 key: c.key,
-                label: c.label,
+                label: ruleText(c.label),
                 expected: c.expected || '',
-                mismatchReason: c.mismatchReason,
+                mismatchReason: ruleText(c.mismatchReason),
                 required: c.required !== false
             }));
         }
@@ -185,24 +223,24 @@ export default class OptimaDocumentReview extends LightningElement {
     defaultChecks(name) {
         const n = (name || '').toLowerCase();
         const a = this.applicant || {};
-        const nameCheck = { key: 'name', label: 'Name Matches', expected: this.applicantName };
-        const clear = { key: 'clear', label: 'Clear, Complete and Not Expired', expected: '' };
+        const nameCheck = { key: 'name', label: t('checkName'), expected: this.applicantName };
+        const clear = { key: 'clear', label: t('checkClear'), expected: '' };
         if (/\bid\b|dui|identity|passport/.test(n)) {
             return [
                 nameCheck,
-                { key: 'dob', label: 'Date of Birth Matches', expected: this.dobText },
-                { key: 'idnum', label: 'ID Number Matches', expected: this.duiText },
+                { key: 'dob', label: t('checkDob'), expected: this.dobText },
+                { key: 'idnum', label: t('checkIdNum'), expected: this.duiText },
                 clear
             ];
         }
         if (/income|salary|pay/.test(n)) {
-            return [nameCheck, { key: 'income', label: 'Income Matches', expected: this.incomeText }, clear];
+            return [nameCheck, { key: 'income', label: t('checkIncome'), expected: this.incomeText }, clear];
         }
         if (/address|utility/.test(n)) {
-            return [nameCheck, { key: 'address', label: 'Address Matches', expected: this.addressText }, clear];
+            return [nameCheck, { key: 'address', label: t('checkAddress'), expected: this.addressText }, clear];
         }
         if (/business|company|trade/.test(n)) {
-            return [{ key: 'business', label: 'Business Name Matches', expected: dash(a.employer) }, clear];
+            return [{ key: 'business', label: t('checkBusiness'), expected: dash(a.employer) }, clear];
         }
         return [nameCheck, clear];
     }
@@ -212,7 +250,7 @@ export default class OptimaDocumentReview extends LightningElement {
         if (!s) return '';
         const parts = this.checksFor(doc)
             .filter((c) => !(s.checks || {})[c.key])
-            .map((c) => c.mismatchReason || MISMATCH[c.key] || c.label + ' fails');
+            .map((c) => c.mismatchReason || MISMATCH[c.key] || t('checkFails', { label: c.label }));
         OTHER_PROBLEMS.forEach((p) => {
             if (p.key !== 'other' && (s.problems || []).includes(p.key)) parts.push(p.label);
         });
@@ -228,8 +266,21 @@ export default class OptimaDocumentReview extends LightningElement {
 
     // ---------- documents view model ----------
 
+    // A document already saved as Verified opens with every check ticked; anything else starts unticked.
     stateOf(docId) {
-        return this.state[docId] || { checks: {}, decision: undefined, problems: [], other: '' };
+        if (this.state[docId]) return this.state[docId];
+        const doc = (this.app?.documents || []).find((x) => x.id === docId);
+        const checks = {};
+        if (doc?.status === 'Verified') {
+            this.checksFor(doc).forEach((c) => { checks[c.key] = true; });
+        }
+        return { checks, decision: undefined, problems: [], other: '', required: undefined };
+    }
+
+    // Whether the document is required for this application, including a change not saved yet.
+    isRequired(doc) {
+        const r = this.stateOf(doc.id).required;
+        return r === undefined ? !!doc.required : r;
     }
 
     get docs() {
@@ -243,7 +294,7 @@ export default class OptimaDocumentReview extends LightningElement {
                 const bad = rejecting && !checked;
                 return { ...c, checked, bad, cls: 'dv-check' + (bad ? ' dv-check-bad' : checked ? ' dv-check-ok' : '') };
             });
-            const allChecked = checks.every((c) => c.checked || !c.required);
+            const allChecked = checks.every((c) => c.checked || c.required === false);
             const effective = decision || d.status || 'Pending';
             const fileType = (d.fileType || '').toUpperCase();
             const isImage = hasFile && IMAGE_TYPES.includes(fileType) && !!d.latestVersionId;
@@ -263,7 +314,7 @@ export default class OptimaDocumentReview extends LightningElement {
             } else if (effective === 'Uploaded') {
                 statusClass = 'dv-status dv-status-sky';
                 tabTone = 'dv-tab-sky';
-            } else if (d.required) {
+            } else if (this.isRequired(d)) {
                 tabIcon = 'utility:warning';
                 tabTone = 'dv-tab-amber';
             }
@@ -274,7 +325,11 @@ export default class OptimaDocumentReview extends LightningElement {
                 hasFile,
                 isImage,
                 isPdf,
-                optional: !d.required,
+                optional: !this.isRequired(d),
+                // Optional documents can be made required for this application only.
+                canRequire: !d.required && !hasFile,
+                requiredChecked: this.isRequired(d),
+                requireToggleClass: 'require-toggle' + (this.isRequired(d) ? ' require-toggle-on' : ''),
                 checks,
                 changed: !!decision,
                 rejecting,
@@ -284,20 +339,24 @@ export default class OptimaDocumentReview extends LightningElement {
                 }),
                 otherSelected: (s.problems || []).includes('other'),
                 other: s.other || '',
-                reasonPreviewText: reason || 'Untick what does not match, or pick a problem below.',
-                statusLabel: decision ? effective + ' (not saved)' : effective,
+                reasonPreviewText: reason || t('reasonPreviewEmpty'),
+                statusLabel: decision ? docStatusLabel(effective) + t('notSaved') : docStatusLabel(effective),
                 statusClass,
                 tabIcon,
                 tabTone,
-                fileText: hasFile ? (d.fileName || 'Uploaded file') + (fileType ? ' · ' + fileType : '') : 'Not uploaded',
+                fileText: hasFile ? (d.fileName || t('uploadedFile')) + (fileType ? ' · ' + fileType : '') : t('notUploaded'),
                 previewFailed: !!this.failedPreviews[d.id],
                 imageUrl: isImage ? '/sfc/servlet.shepherd/version/download/' + d.latestVersionId : null,
                 pdfUrl: isPdf ? '/sfc/servlet.shepherd/version/renditionDownload?rendition=ORIGINAL_Pdf&versionId=' + d.latestVersionId : null,
                 openUrl: hasFile ? '/lightning/r/ContentDocument/' + d.contentDocumentId + '/view' : null,
-                verifyDisabled: this.saving || !allChecked,
-                verifyTitle: allChecked ? 'Mark as Verified' : 'Tick Every Required Check First',
-                verifyClass: decision === 'Verified' ? 'btn btn-sm btn-success btn-with-icon' : 'btn btn-sm btn-ghost btn-with-icon btn-verify',
-                rejectClass: rejecting ? 'btn btn-sm btn-danger btn-with-icon' : 'btn btn-sm btn-ghost btn-with-icon btn-reject'
+                // Ticking every check verifies the document; "Reject this document" is the only other choice.
+                verifyHint: rejecting ? ''
+                    : decision === 'Verified' ? t('hintAllPass')
+                        : d.status === 'Verified'
+                            ? (allChecked ? t('hintAlreadyVerified') : t('hintAlreadyVerifiedChange'))
+                            : t('hintTickAll'),
+                verifyHintClass: 'verify-hint' + (decision === 'Verified' || (d.status === 'Verified' && allChecked) ? ' verify-hint-ok' : ''),
+                rejectToggleClass: 'reject-toggle' + (rejecting ? ' reject-toggle-on' : '')
             };
         });
     }
@@ -307,7 +366,7 @@ export default class OptimaDocumentReview extends LightningElement {
     }
 
     get checksTitle() {
-        return this.current.rejecting ? 'Untick What Does Not Match' : 'Compare with the Applicant';
+        return this.current.rejecting ? t('checksReject') : t('checksCompare');
     }
 
     get tabs() {
@@ -406,32 +465,57 @@ export default class OptimaDocumentReview extends LightningElement {
     }
 
     get progressText() {
-        return this.verifiedCount + ' of ' + this.uploadedCount + ' verified';
+        return t('progress', { verified: this.verifiedCount, uploaded: this.uploadedCount });
     }
 
     updateState(docId, patch) {
         this.state = { ...this.state, [docId]: { ...this.stateOf(docId), ...patch } };
     }
 
+    // True when every required check on the document is ticked.
+    allTicked(docId, checks) {
+        const doc = (this.app?.documents || []).find((x) => x.id === docId);
+        return this.checksFor(doc).every((c) => !!checks[c.key] || c.required === false);
+    }
+
+    // The decision the checks imply: Verified when all are ticked, unless the document is already saved as Verified.
+    decisionFromChecks(docId, checks) {
+        const doc = (this.app?.documents || []).find((x) => x.id === docId);
+        return this.allTicked(docId, checks) && doc?.status !== 'Verified' ? 'Verified' : undefined;
+    }
+
+    // Ticking the last check verifies the document; unticking one withdraws it. A rejection stays until it is unticked.
     handleCheck(event) {
         const { doc, check } = event.target.dataset;
         const current = this.stateOf(doc);
-        const patch = { checks: { ...current.checks, [check]: event.target.checked } };
-        // Unticking a check withdraws a pending verification.
-        if (!event.target.checked && current.decision === 'Verified') patch.decision = undefined;
+        const checks = { ...current.checks, [check]: event.target.checked };
+        const patch = { checks };
+        if (current.decision !== 'Rejected') {
+            patch.decision = this.decisionFromChecks(doc, checks);
+        }
         this.updateState(doc, patch);
     }
 
-    markVerified(event) {
-        this.updateState(event.currentTarget.dataset.id, { decision: 'Verified', problems: [], other: '' });
+    toggleReject(event) {
+        const docId = event.target.dataset.id;
+        if (event.target.checked) {
+            this.updateState(docId, { decision: 'Rejected' });
+        } else {
+            const checks = this.stateOf(docId).checks;
+            this.updateState(docId, {
+                decision: this.decisionFromChecks(docId, checks),
+                problems: [],
+                other: ''
+            });
+        }
     }
 
-    markRejected(event) {
-        this.updateState(event.currentTarget.dataset.id, { decision: 'Rejected' });
-    }
-
-    clearDecision(event) {
-        this.updateState(event.currentTarget.dataset.id, { decision: undefined, problems: [], other: '' });
+    toggleRequired(event) {
+        const docId = event.target.dataset.id;
+        const doc = (this.app?.documents || []).find((x) => x.id === docId);
+        const wanted = event.target.checked;
+        // Back to the saved setting means no change to save.
+        this.updateState(docId, { required: wanted === !!doc?.required ? undefined : wanted });
     }
 
     toggleReason(event) {
@@ -451,31 +535,95 @@ export default class OptimaDocumentReview extends LightningElement {
         return this.sheetKey ? SHEETS[this.sheetKey] : null;
     }
 
-    // Dynamic request: rejected documents (with reasons) plus required documents not uploaded.
-    buildInfoText() {
-        const lines = [];
+    // What the applicant must send: rejected documents (with reasons) plus required documents not uploaded.
+    infoItems() {
+        const items = [];
         (this.app?.documents || []).forEach((d) => {
             const s = this.state[d.id];
             if (s?.decision === 'Rejected') {
                 const why = this.reasonText(d, s);
-                lines.push('• ' + d.name + (why ? ': ' + why : '') + ' (please upload again)');
+                items.push(d.name + (why ? ': ' + why : '') + ' (please upload again)');
             } else if (!s?.decision && d.status === 'Rejected') {
-                lines.push('• ' + d.name + (d.reviewerComments ? ': ' + d.reviewerComments : '') + ' (please upload again)');
-            } else if (d.required && !d.contentDocumentId) {
-                lines.push('• ' + d.name + ' (not uploaded yet)');
+                items.push(d.name + (d.reviewerComments ? ': ' + d.reviewerComments : '') + ' (please upload again)');
+            } else if (this.isRequired(d) && !d.contentDocumentId) {
+                // An optional document the reviewer now asks for is an extra request, not something the applicant missed.
+                items.push(d.name + (d.required ? ' (not uploaded yet)' : ' (additional document we need for this application)'));
             }
         });
-        return lines.length ? 'Please provide the following so we can continue reviewing your application:\n' + lines.join('\n') : '';
+        return items;
+    }
+
+    buildInfoText(items) {
+        return items.length ? 'Please provide the following so we can continue reviewing your application:\n• ' + items.join('\n• ') : '';
     }
 
     openInfoSheet() {
-        this.sheetText = this.buildInfoText();
+        const items = this.infoItems();
+        this.sheetText = this.buildInfoText(items);
+        this.sheetDraft = this.sheetText;
+        this.sheetDraftInfo = '';
         this.sheetKey = 'info';
+        if (items.length) this.draftInfoMessage(items);
+    }
+
+    // Replaces the plain list with an AI-written message, unless the reviewer has already edited the text.
+    async draftInfoMessage(items) {
+        const seq = ++this.sheetSeq;
+        this.sheetDrafting = true;
+        try {
+            const result = await draftInformationRequest({ applicationId: this.recordId, items });
+            if (seq !== this.sheetSeq || this.sheetKey !== 'info') return;
+            if (result?.text && this.sheetText === this.sheetDraft) {
+                this.sheetText = result.text;
+                this.sheetDraft = result.text;
+            }
+            this.sheetDraftInfo = result?.aiGenerated ? t('draftAiApplicant') : t('draftBuiltDecisions');
+        } catch (e) {
+            if (seq === this.sheetSeq) this.sheetDraftInfo = t('draftBuiltDecisions');
+        } finally {
+            if (seq === this.sheetSeq) this.sheetDrafting = false;
+        }
+    }
+
+    regenerateInfoMessage() {
+        this.sheetText = this.sheetDraft;
+        if (this.sheetKey === 'reject') this.draftRejectReason();
+        else this.draftInfoMessage(this.infoItems());
+    }
+
+    get isInfoSheet() {
+        return this.sheetKey === 'info' || this.sheetKey === 'reject';
     }
 
     openRejectSheet() {
         this.sheetText = '';
+        this.sheetDraft = '';
+        this.sheetDraftInfo = '';
         this.sheetKey = 'reject';
+        this.draftRejectReason();
+    }
+
+    // Internal rejection reason drafted from the application facts (kept in Salesforce, not sent to the applicant).
+    async draftRejectReason() {
+        const seq = ++this.sheetSeq;
+        this.sheetDrafting = true;
+        try {
+            // Documents rejected in this review but not saved yet, with their reasons.
+            const pendingRejections = (this.app?.documents || [])
+                .filter((d) => this.state[d.id]?.decision === 'Rejected' && d.status !== 'Rejected')
+                .map((d) => d.name + (this.reasonText(d, this.state[d.id]) ? ': ' + this.reasonText(d, this.state[d.id]) : ''));
+            const result = await draftRejectionReason({ applicationId: this.recordId, pendingRejections });
+            if (seq !== this.sheetSeq || this.sheetKey !== 'reject') return;
+            if (result?.text && this.sheetText === this.sheetDraft) {
+                this.sheetText = result.text;
+                this.sheetDraft = result.text;
+            }
+            this.sheetDraftInfo = result?.aiGenerated ? t('draftAiReject') : t('draftSuggestedReject');
+        } catch (e) {
+            if (seq === this.sheetSeq) this.sheetDraftInfo = t('draftRejectUnavailable');
+        } finally {
+            if (seq === this.sheetSeq) this.sheetDrafting = false;
+        }
     }
 
     closeSheet() {
@@ -499,19 +647,25 @@ export default class OptimaDocumentReview extends LightningElement {
     }
 
     get saveLabel() {
-        return this.saving ? 'Saving…' : 'Save';
+        return this.saving ? t('saving') : t('save');
+    }
+
+    // Optional documents made required (or back) for this application.
+    get pendingRequired() {
+        return Object.entries(this.state).filter(([, st]) => st.required !== undefined);
     }
 
     get saveDisabled() {
-        return this.saving || this.pendingDecisions.length === 0;
+        return this.saving || this.pendingDecisions.length + this.pendingRequired.length === 0;
     }
 
     get footHint() {
         if (this.pendingDecisions.some(([id, s]) => s.decision === 'Rejected' && !this.reasonFor(id, s))) {
-            return 'Each rejected document needs a reason.';
+            return t('footReasonNeeded');
         }
-        const n = this.pendingDecisions.length;
-        return n ? n + (n === 1 ? ' change' : ' changes') + ' not saved yet' : 'No changes yet';
+        const n = this.pendingDecisions.length + this.pendingRequired.length;
+        if (!n) return t('footNoChanges');
+        return n === 1 ? t('footOneChange') : t('footChanges', { n });
     }
 
     validate() {
@@ -519,7 +673,7 @@ export default class OptimaDocumentReview extends LightningElement {
         if (missing) {
             this.sheetKey = undefined;
             this.select(missing[0]);
-            this.toast('error', 'Reason needed', 'Untick what does not match or pick a problem for every rejected document.');
+            this.toast('error', t('toastReasonNeeded'), t('toastReasonNeededMsg'));
             return false;
         }
         return true;
@@ -537,11 +691,17 @@ export default class OptimaDocumentReview extends LightningElement {
                 const started = await changeStatus({ recordId: this.recordId, newStatus: 'Under Review', note: null, amount: null });
                 if (!started.success) failures.push(started.message);
             }
+            for (const [docId, st] of this.pendingRequired) {
+                // eslint-disable-next-line no-await-in-loop
+                const result = await setRequired({ documentId: docId, required: st.required });
+                if (result.success) saved++;
+                else failures.push(result.message);
+            }
             for (const [docId, s] of this.pendingDecisions) {
                 const doc = (this.app.documents || []).find((d) => d.id === docId);
                 const comment = s.decision === 'Rejected'
                     ? this.reasonText(doc, s)
-                    : 'Checked: ' + this.checksFor(doc).filter((c) => !!this.stateOf(doc?.id).checks[c.key]).map((c) => c.label.toLowerCase()).join(', ');
+                    : t('checkedPrefix') + this.checksFor(doc).filter((c) => !!this.stateOf(doc?.id).checks[c.key]).map((c) => c.label.toLowerCase()).join(', ');
                 // eslint-disable-next-line no-await-in-loop
                 const result = await reviewDocument({ documentId: docId, decision: s.decision, comment });
                 if (result.success) saved++;
@@ -556,14 +716,14 @@ export default class OptimaDocumentReview extends LightningElement {
             }
 
             if (failures.length) {
-                this.toast('error', 'Some changes were not saved', failures.join(' '));
+                this.toast('error', t('toastSomeNotSaved'), failures.join(' '));
             } else {
-                const docsMessage = saved ? saved + (saved === 1 ? ' document updated.' : ' documents updated.') : '';
-                this.toast('success', 'Saved', (docsMessage + stepMessage).trim() || 'Saved.');
+                const docsMessage = saved ? (saved === 1 ? t('oneDocUpdated') : t('docsUpdated', { n: saved })) : '';
+                this.toast('success', t('toastSaved'), (docsMessage + stepMessage).trim() || t('savedDot'));
             }
             this.dispatchEvent(new CustomEvent('saved'));
         } catch (e) {
-            this.toast('error', 'Not saved', e?.body?.message || e?.message || 'Something went wrong.');
+            this.toast('error', t('toastNotSaved'), e?.body?.message || e?.message || t('somethingWrong'));
         } finally {
             this.saving = false;
         }

@@ -3,22 +3,28 @@ import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { notifyRecordUpdateAvailable, updateRecord } from 'lightning/uiRecordApi';
 import getLead from '@salesforce/apex/OptimaLeadRecordController.getLead';
+import convertToCustomer from '@salesforce/apex/OptimaLeadRecordController.convertToCustomer';
 import OptimaRecordEditModal from 'c/optimaRecordEditModal';
+import { makeT, valueLabel, intlLocale, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
 
 const EDIT_SECTIONS = [
     {
-        title: 'Contact',
-        description: 'How Optima reaches this prospect.',
+        title: t('secContact'),
+        description: t('secContactDesc'),
         fields: ['FirstName', 'LastName', 'Email', 'MobilePhone', 'Phone', 'Preferred_Language__c']
     },
     {
-        title: 'Prospect',
-        description: 'Where the lead came from and what they are interested in.',
-        fields: ['LeadSource', 'Product_Interest__c', 'Company', 'Title', 'DUI_Number__c', { name: 'Description', span: 2 }]
+        title: t('secProspect'),
+        description: t('secProspectDesc'),
+        fields: ['LeadSource', 'Campaign__c', 'Product_Interest__c', 'Company', 'Title', 'DUI_Number__c', { name: 'Description', span: 2 }]
     },
     {
-        title: 'Address',
-        description: 'Filled in from the application; you can correct it here.',
+        title: t('secAddress'),
+        description: t('secAddressDesc'),
         fields: [{ name: 'Street', span: 2 }, 'City', 'State', 'PostalCode', 'Country']
     }
 ];
@@ -33,11 +39,11 @@ const STATUS_TONE = {
 };
 
 const money = (value) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+    new Intl.NumberFormat(intlLocale('en-US'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
 
 const dateTime = (value) =>
     value
-        ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
+        ? new Intl.DateTimeFormat(intlLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
         : null;
 
 export default class OptimaLeadRecord extends NavigationMixin(LightningElement) {
@@ -48,6 +54,10 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
     errorMessage;
     selectedStatus;
     savingStatus = false;
+
+    get L() {
+        return L;
+    }
 
     connectedCallback() {
         this.load();
@@ -60,7 +70,7 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
             this.errorMessage = undefined;
             this.selectedStatus = undefined;
         } catch (e) {
-            this.errorMessage = e?.body?.message || e?.message || 'Something went wrong.';
+            this.errorMessage = e?.body?.message || e?.message || t('genericError');
         } finally {
             this.loading = false;
         }
@@ -74,14 +84,14 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
 
     get subtitle() {
         const parts = [];
-        if (this.l.productInterest) parts.push('Interested in ' + this.l.productInterest);
-        if (this.l.createdDate) parts.push('Registered ' + dateTime(this.l.createdDate));
+        if (this.l.productInterest) parts.push(t('interestedIn', { product: this.l.productInterest }));
+        if (this.l.createdDate) parts.push(t('registered', { when: dateTime(this.l.createdDate) }));
         return parts.join(' · ');
     }
 
     get statusBadge() {
-        if (this.l.isConverted) return { cls: 'badge badge-success', label: 'Customer' };
-        return { cls: 'badge badge-navy', label: this.l.status || 'Open' };
+        if (this.l.isConverted) return { cls: 'badge badge-success', label: t('customer') };
+        return { cls: 'badge badge-navy', label: this.l.status ? this.stageLabel({ value: this.l.status, label: this.l.status }) : t('open') };
     }
 
     get hasLatestApplication() {
@@ -110,11 +120,12 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
             if (this.selectedStatus && s.value === this.selectedStatus && i !== currentIndex) state = 'selected';
             return {
                 ...s,
+                label: this.stageLabel(s),
                 key: s.value,
                 cls: 'ps-stage ps-stage-' + state,
                 done: state === 'complete' || state === 'won',
                 disabled: !this.l.canEdit || s.converted,
-                title: s.converted ? 'Leads become customers automatically when an application is approved' : s.label
+                title: s.converted ? t('convertedStageTitle') : this.stageLabel(s)
             };
         });
     }
@@ -126,22 +137,29 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
 
     get selectedLabel() {
         const s = (this.l.statuses || []).find((x) => x.value === this.selectedStatus);
-        return s ? s.label : '';
+        return s ? this.stageLabel(s) : '';
+    }
+
+    /** Lead status label in the user's language (Spanish from the value map, else the org label). */
+    stageLabel(s) {
+        if (!isSpanish) return s.label;
+        const byValue = valueLabel(s.value);
+        return byValue !== s.value ? byValue : valueLabel(s.label);
     }
 
     get statusButtonLabel() {
-        return this.savingStatus ? 'Saving…' : 'Mark as ' + this.selectedLabel;
+        return this.savingStatus ? t('saving') : t('markAs', { status: this.selectedLabel });
     }
 
     async saveStatus() {
         this.savingStatus = true;
         try {
             await updateRecord({ fields: { Id: this.recordId, Status: this.selectedStatus } });
-            this.toast('success', 'Status updated', this.l.name + ' is now ' + this.selectedLabel + '.');
+            this.toast('success', t('statusUpdated'), t('statusUpdatedMsg', { name: this.l.name, status: this.selectedLabel }));
             await this.load();
             await this.notify();
         } catch (e) {
-            this.toast('error', 'Not saved', e?.body?.output?.errors?.[0]?.message || e?.body?.message || 'Something went wrong.');
+            this.toast('error', t('notSaved'), e?.body?.output?.errors?.[0]?.message || e?.body?.message || t('genericError'));
         } finally {
             this.savingStatus = false;
         }
@@ -179,14 +197,23 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
         return (this.l.applications || []).length;
     }
 
+    get applicationTotal() {
+        return t('total', { count: this.applicationCount });
+    }
+
+    get sourceLabel() {
+        return valueLabel(this.l.source);
+    }
+
     get applicationRows() {
         return (this.l.applications || []).map((a) => ({
             ...a,
-            productName: a.product || 'Application',
+            productName: a.product || t('application'),
+            statusLabel: valueLabel(a.status),
             detail: [
                 a.amount != null ? money(a.amount) : null,
-                a.termMonths ? a.termMonths + ' months' : null,
-                'Started ' + dateTime(a.createdDate)
+                a.termMonths ? t('months', { n: a.termMonths }) : null,
+                t('started', { when: dateTime(a.createdDate) })
             ].filter(Boolean).join(' · '),
             chipClass: 'chip chip-' + (STATUS_TONE[a.status] || 'grey')
         }));
@@ -197,14 +224,15 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
     get facts() {
         const l = this.l;
         return [
-            { key: 'address', label: 'Address', value: l.address || '—', wide: true },
-            { key: 'source', label: 'Lead source', value: l.source || '—' },
-            { key: 'language', label: 'Language', value: this.language },
-            { key: 'owner', label: 'Owner', value: l.ownerName || '—', id: l.ownerId, object: 'User' },
-            { key: 'company', label: 'Company / business', value: l.company || '—' },
-            { key: 'title', label: 'Occupation', value: l.title || '—' },
-            { key: 'created', label: 'Created', value: dateTime(l.createdDate) || '—' },
-            { key: 'modified', label: 'Last updated', value: dateTime(l.lastModifiedDate) || '—' }
+            { key: 'address', label: t('address'), value: l.address || '—', wide: true },
+            { key: 'source', label: t('leadSource'), value: valueLabel(l.source) || '—' },
+            { key: 'campaign', label: t('campaign'), value: l.campaignName || '—', id: l.campaignId, object: 'Campaign' },
+            { key: 'language', label: t('language'), value: this.language },
+            { key: 'owner', label: t('owner'), value: l.ownerName || '—', id: l.ownerId, object: 'User' },
+            { key: 'company', label: t('company'), value: l.company || '—' },
+            { key: 'title', label: t('occupation'), value: l.title || '—' },
+            { key: 'created', label: t('created'), value: dateTime(l.createdDate) || '—' },
+            { key: 'modified', label: t('lastUpdated'), value: dateTime(l.lastModifiedDate) || '—' }
         ].map((f) => ({ ...f, isLink: !!f.id, cls: f.wide ? 'fact-wide' : '' }));
     }
 
@@ -235,21 +263,25 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
         });
     }
 
-    /** Opens Salesforce's standard Convert Lead screen (account, contact, optional opportunity). */
-    convertLead() {
-        this[NavigationMixin.Navigate]({
-            type: 'standard__webPage',
-            attributes: {
-                url: '/lightning/cmp/runtime_sales_lead__convertDesktopConsole?leadConvert__leadId=' + this.recordId
-            }
-        });
+    /** Optima conversion: a Person Account named after the person, plus an Opportunity for the latest application. */
+    async convertLead() {
+        try {
+            const accountId = await convertToCustomer({ leadId: this.recordId });
+            this.toast('success', t('converted'), t('convertedMsg', { name: this.l.name }));
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: { recordId: accountId, objectApiName: 'Account', actionName: 'view' }
+            });
+        } catch (e) {
+            this.toast('error', t('notConverted'), e?.body?.message || e?.message || t('genericError'));
+        }
     }
 
     async openEdit() {
         const result = await OptimaRecordEditModal.open({
             size: 'medium',
-            label: 'Edit ' + this.l.name,
-            kicker: 'Edit lead',
+            label: t('editLabel', { name: this.l.name }),
+            kicker: t('editKicker'),
             heading: this.l.name,
             subheading: this.l.email,
             icon: 'utility:lead',
@@ -258,7 +290,7 @@ export default class OptimaLeadRecord extends NavigationMixin(LightningElement) 
             sections: EDIT_SECTIONS
         });
         if (result === 'saved') {
-            this.toast('success', 'Saved', this.l.name + ' was updated.');
+            this.toast('success', t('saved'), t('savedMsg', { name: this.l.name }));
             await this.load();
             await this.notify();
         }

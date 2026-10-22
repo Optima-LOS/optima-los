@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Slack messages to Optima Copilot. The public Slack endpoint (site guest user) publishes them; the subscriber answers as an internal user with access to the Slack credential and the Einstein Models API.</description>
+    <eventType>HighVolume</eventType>
+    <label>Optima Copilot Request</label>
+    <pluralLabel>Optima Copilot Requests</pluralLabel>
+    <publishBehavior>PublishImmediately</publishBehavior>
+</CustomObject>

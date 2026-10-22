@@ -1,20 +1,26 @@
 import { LightningElement, wire } from 'lwc';
 import getProducts from '@salesforce/apex/OptimaPortalController.getProducts';
+import LABELS from './labels';
+import { makeT, intlLocale, isSpanish } from 'c/optimaLosI18n';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+const plural = (key, n) => t(key + (n === 1 ? '_one' : '_other'), { n });
 
 const CUSTOM = 'custom';
 const DEFAULTS = { minAmount: 100, maxAmount: 100000, minTerm: 1, maxTerm: 360, rate: 18 };
 const RATE = { min: 1, max: 60, step: 0.25 };
 
 const money = (value, decimals = 2) =>
-    new Intl.NumberFormat('en-US', {
+    new Intl.NumberFormat(intlLocale('en-US'), {
         style: 'currency',
         currency: 'USD',
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
     }).format(value || 0);
 
-const monthYear = (date) => new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(date);
-const fullDate = (date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+const monthYear = (date) => new Intl.DateTimeFormat(intlLocale('en-GB'), { month: 'short', year: 'numeric' }).format(date);
+const fullDate = (date) => new Intl.DateTimeFormat(intlLocale('en-GB'), { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 /** First day of next month, as yyyy-mm-dd. */
@@ -85,12 +91,16 @@ export default class OptimaLoanCalculator extends LightningElement {
         }
     }
 
+    get L() {
+        return L;
+    }
+
     // ---------- product ----------
 
     get productOptions() {
         return [
-            ...this.products.map((p) => ({ label: p.nameEn, value: p.code })),
-            { label: 'Custom loan', value: CUSTOM }
+            ...this.products.map((p) => ({ label: (isSpanish && p.nameEs) || p.nameEn, value: p.code })),
+            { label: L.customLoan, value: CUSTOM }
         ];
     }
 
@@ -110,10 +120,10 @@ export default class OptimaLoanCalculator extends LightningElement {
 
     get productHint() {
         const p = this.product;
-        if (!p) return 'Set your own amount, term and rate.';
-        const rate = p.interestRate != null ? ' · ' + p.interestRate + '% per year' : '';
+        if (!p) return L.customHint;
+        const rate = p.interestRate != null ? ' · ' + t('perYearRate', { rate: p.interestRate }) : '';
         return money(this.limits.minAmount, 0) + ' – ' + money(this.limits.maxAmount, 0) + ' · '
-            + this.limits.minTerm + '–' + this.limits.maxTerm + ' months' + rate;
+            + t('monthsRange', { min: this.limits.minTerm, max: this.limits.maxTerm }) + rate;
     }
 
     handleProduct(event) {
@@ -154,8 +164,11 @@ export default class OptimaLoanCalculator extends LightningElement {
     get termYears() {
         const y = Math.floor(this.term / 12);
         const m = this.term % 12;
-        return [y ? y + (y === 1 ? ' year' : ' years') : '', m ? m + (m === 1 ? ' month' : ' months') : ''].filter(Boolean).join(' ');
+        return [y ? plural('year', y) : '', m ? plural('month', m) : ''].filter(Boolean).join(' ');
     }
+
+    get minTermLabel() { return t('nMonths', { n: this.limits.minTerm }); }
+    get maxTermLabel() { return t('nMonths', { n: this.limits.maxTerm }); }
 
     handleNumber(event) {
         const field = event.target.dataset.field;
@@ -208,8 +221,8 @@ export default class OptimaLoanCalculator extends LightningElement {
 
     get typeHelp() {
         return this.type === 'amortization'
-            ? 'Same payment every month; each one covers interest and part of the principal.'
-            : 'Same principal every month plus interest on what is left, so payments go down over time.';
+            ? L.helpAmortization
+            : L.helpPrincipal;
     }
 
     toggleExtra() {
@@ -259,34 +272,34 @@ export default class OptimaLoanCalculator extends LightningElement {
 
     get headline() {
         const rows = this.schedule;
-        if (!rows.length) return { label: 'Monthly payment', value: money(0) };
+        if (!rows.length) return { label: L.monthlyPayment, value: money(0) };
         if (this.type === 'principal') {
-            return { label: 'First payment', value: money(rows[0].payment) };
+            return { label: L.firstPayment, value: money(rows[0].payment) };
         }
         const r = this.rate / 1200;
         const n = Math.round(this.term);
         const emi = r === 0 ? this.amount / n : (this.amount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-        return { label: 'Monthly payment', value: money(emi) };
+        return { label: L.monthlyPayment, value: money(emi) };
     }
 
     get headlineNote() {
         const rows = this.schedule;
         if (!rows.length) return '';
         if (this.type === 'principal') {
-            return 'Falls to ' + money(rows[rows.length - 1].payment) + ' by the last payment';
+            return t('fallsTo', { amount: money(rows[rows.length - 1].payment) });
         }
-        return this.showExtra && this.extra > 0 ? 'plus ' + money(this.extra) + ' additional each month' : 'for ' + this.term + ' months';
+        return this.showExtra && this.extra > 0 ? t('plusExtra', { amount: money(this.extra) }) : t('forMonths', { n: this.term });
     }
 
     get resultRows() {
-        const t = this.totals;
+        const tot = this.totals;
         const rows = this.schedule;
         const list = [
-            { key: 'principal', label: 'Loan amount', value: money(this.amount) },
-            { key: 'interest', label: 'Total interest', value: money(t.interest) },
-            { key: 'total', label: 'Total to repay', value: money(t.paid), strong: true },
-            { key: 'first', label: 'First payment', value: rows.length ? fullDate(rows[0].date) : '—' },
-            { key: 'last', label: 'Paid off', value: rows.length ? monthYear(rows[rows.length - 1].date) : '—' }
+            { key: 'principal', label: L.loanAmount, value: money(this.amount) },
+            { key: 'interest', label: L.totalInterest, value: money(tot.interest) },
+            { key: 'total', label: L.totalRepay, value: money(tot.paid), strong: true },
+            { key: 'first', label: L.firstPayment, value: rows.length ? fullDate(rows[0].date) : '—' },
+            { key: 'last', label: L.paidOff, value: rows.length ? monthYear(rows[rows.length - 1].date) : '—' }
         ];
         return list.map((r) => ({ ...r, cls: r.strong ? 'res-row res-strong' : 'res-row' }));
     }
@@ -299,13 +312,13 @@ export default class OptimaLoanCalculator extends LightningElement {
         const months = base.length - this.schedule.length;
         return {
             interest: money(saved),
-            months: months + (months === 1 ? ' month' : ' months')
+            months: plural('month', months)
         };
     }
 
     get split() {
-        const t = this.totals;
-        const total = this.amount + t.interest || 1;
+        const tot = this.totals;
+        const total = this.amount + tot.interest || 1;
         const principalPct = Math.round((this.amount / total) * 100);
         const circumference = 2 * Math.PI * 48;
         const principalLength = (circumference * this.amount) / total;
@@ -313,8 +326,8 @@ export default class OptimaLoanCalculator extends LightningElement {
             principalPct: principalPct + '%',
             interestPct: 100 - principalPct + '%',
             dash: `${principalLength.toFixed(2)} ${circumference.toFixed(2)}`,
-            total: money(this.amount + t.interest, 0),
-            ariaLabel: `Principal ${principalPct}%, interest ${100 - principalPct}% of ${money(this.amount + t.interest, 0)}`
+            total: money(this.amount + tot.interest, 0),
+            ariaLabel: t('splitAria', { p: principalPct, i: 100 - principalPct, total: money(this.amount + tot.interest, 0) })
         };
     }
 
@@ -329,7 +342,7 @@ export default class OptimaLoanCalculator extends LightningElement {
     }
 
     get scheduleLabel() {
-        return this.showSchedule ? 'Hide repayment schedule' : 'View repayment schedule';
+        return this.showSchedule ? L.hideSchedule : L.viewSchedule;
     }
 
     get scheduleChevron() {
@@ -375,7 +388,7 @@ export default class OptimaLoanCalculator extends LightningElement {
         });
         return years.map((y, i) => ({
             key: y.key,
-            period: 'Year ' + (i + 1) + ' · ' + monthYear(y.from) + ' – ' + monthYear(y.to),
+            period: t('yearPeriod', { n: i + 1, from: monthYear(y.from), to: monthYear(y.to) }),
             payment: money(y.payment),
             principal: money(y.principal),
             interest: money(y.interest),

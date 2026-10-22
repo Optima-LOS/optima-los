@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Segmento de cliente</label>
+    <name>Employment_Type__c</name>
+    <picklistValues>
+        <masterLabel>Negocios – Micro-business</masterLabel>
+        <translation>Negocios – Microempresa</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Personas – Individual</masterLabel>
+        <translation>Personas</translation>
+    </picklistValues>
+</CustomFieldTranslation>

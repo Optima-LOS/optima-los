@@ -11,21 +11,26 @@ import setDocumentActive from '@salesforce/apex/OptimaProductDocumentAdmin.setAc
 import moveDocument from '@salesforce/apex/OptimaProductDocumentAdmin.move';
 import deleteProductDocument from '@salesforce/apex/OptimaProductDocumentAdmin.deleteDocument';
 import { asset } from 'c/optimaAssets';
+import { makeT, valueLabel, intlLocale, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
 
 const EDIT_SECTIONS = [
     {
-        title: 'Product',
-        description: 'How the product is named and grouped.',
+        title: t('secProduct'),
+        description: t('secProductDesc'),
         fields: ['Name', 'Name_ES__c', 'ProductCode', 'Family', 'Portal_Product_Type__c', 'IsActive']
     },
     {
-        title: 'Limits',
-        description: 'Applicants choose an amount and term within these limits.',
+        title: t('secLimits'),
+        description: t('secLimitsDesc'),
         fields: ['Min_Amount__c', 'Max_Amount__c', 'Min_Term_Months__c', 'Max_Term_Months__c', 'Min_Age__c']
     },
     {
-        title: 'Website',
-        description: 'Whether and where the product appears on the Optima website.',
+        title: t('secWebsite'),
+        description: t('secWebsiteDesc'),
         fields: ['Display_on_Portal__c', 'Portal_Sort_Order__c', { name: 'Portal_Image_Path__c', span: 2 }]
     }
 ];
@@ -49,7 +54,7 @@ const STATUS_TONE = {
 };
 
 const money = (value) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+    new Intl.NumberFormat(intlLocale('en-US'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
 
 /** Splits website text into bullet lines (one per line, leading "-", "•" or "*" removed). */
 const lines = (text) =>
@@ -69,6 +74,10 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     savingContent = false;
     drafts;
 
+    get L() {
+        return L;
+    }
+
     connectedCallback() {
         this.load();
     }
@@ -79,7 +88,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             this.p = await getProduct({ recordId: this.recordId });
             this.errorMessage = undefined;
         } catch (e) {
-            this.errorMessage = e?.body?.message || e?.message || 'Something went wrong.';
+            this.errorMessage = e?.body?.message || e?.message || t('genericError');
         } finally {
             this.loading = false;
         }
@@ -99,20 +108,24 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         return [this.p.code, this.p.family, this.p.nameEs].filter(Boolean).join(' · ');
     }
 
+    get productTypeLabel() {
+        return valueLabel(this.p.productType);
+    }
+
     get typeBadge() {
         return this.p.productType === 'Savings' ? 'badge badge-info' : 'badge badge-navy';
     }
 
     get activeBadge() {
         return this.p.isActive
-            ? { cls: 'badge badge-success', label: 'Active' }
-            : { cls: 'badge badge-neutral', label: 'Inactive' };
+            ? { cls: 'badge badge-success', label: t('active') }
+            : { cls: 'badge badge-neutral', label: t('inactive') };
     }
 
     get portalBadge() {
         return this.p.onPortal
-            ? { cls: 'badge badge-success', label: 'On website', icon: 'utility:world' }
-            : { cls: 'badge badge-neutral', label: 'Not on website', icon: 'utility:hide' };
+            ? { cls: 'badge badge-success', label: t('onWebsite'), icon: 'utility:world' }
+            : { cls: 'badge badge-neutral', label: t('notOnWebsite'), icon: 'utility:hide' };
     }
 
     // ---------- figures ----------
@@ -124,40 +137,40 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     get amountText() {
         const { minAmount, maxAmount } = this.p;
         if (minAmount == null && maxAmount == null) return '—';
-        if (maxAmount == null) return 'From ' + money(minAmount);
-        if (minAmount == null) return 'Up to ' + money(maxAmount);
+        if (maxAmount == null) return t('from', { value: money(minAmount) });
+        if (minAmount == null) return t('upTo', { value: money(maxAmount) });
         return money(minAmount) + ' – ' + money(maxAmount);
     }
 
     get amountLabel() {
-        return this.isSavings ? 'Opening deposit' : 'Loan amount';
+        return this.isSavings ? t('openingDeposit') : t('loanAmount');
     }
 
     get termText() {
         const { minTerm, maxTerm } = this.p;
         if (minTerm == null && maxTerm == null) return '—';
-        if (maxTerm == null) return 'From ' + minTerm + ' months';
-        if (minTerm == null) return 'Up to ' + maxTerm + ' months';
-        return minTerm + ' – ' + maxTerm + ' months';
+        if (maxTerm == null) return t('from', { value: t('months', { n: minTerm }) });
+        if (minTerm == null) return t('upTo', { value: t('months', { n: maxTerm }) });
+        return t('monthsRange', { min: minTerm, max: maxTerm });
     }
 
     get termHint() {
         const { minTerm, maxTerm } = this.p;
         if (minTerm == null || maxTerm == null) return null;
-        const years = (m) => (m % 12 === 0 ? m / 12 + (m === 12 ? ' year' : ' years') : m + ' mo');
-        return years(minTerm) + ' to ' + years(maxTerm);
+        const years = (m) => (m % 12 === 0 ? t(m === 12 ? 'year' : 'years', { n: m / 12 }) : t('mo', { n: m }));
+        return t('yearsRange', { min: years(minTerm), max: years(maxTerm) });
     }
 
     get rateText() {
-        return this.p.rate == null ? '—' : this.p.rate + '% per year';
+        return this.p.rate == null ? '—' : t('perYear', { rate: this.p.rate });
     }
 
     get rateHint() {
-        return this.p.rate == null ? 'No list rate set' : 'Current list rate';
+        return this.p.rate == null ? t('noRate') : t('currentRate');
     }
 
     get ageText() {
-        return this.p.minAge == null ? '—' : this.p.minAge + '+ years';
+        return this.p.minAge == null ? '—' : t('agePlus', { n: this.p.minAge });
     }
 
     // ---------- website content ----------
@@ -201,11 +214,11 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     }
 
     get editingNote() {
-        return 'Editing the ' + (this.lang === 'es' ? 'Spanish' : 'English') + ' text · switch language above to edit the other one';
+        return this.lang === 'es' ? t('editingEs') : t('editingEn');
     }
 
     get saveContentLabel() {
-        return this.savingContent ? 'Saving…' : 'Save text';
+        return this.savingContent ? t('saving') : t('saveText');
     }
 
     startContentEdit() {
@@ -243,7 +256,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         this.savingContent = true;
         try {
             await updateRecord({ fields });
-            this.toast('success', 'Saved', 'Website text updated in English and Spanish.');
+            this.toast('success', t('saved'), t('textSaved'));
             this.editingContent = false;
             this.drafts = undefined;
             await this.load();
@@ -253,7 +266,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
                 ...(output.errors || []).map((x) => x.message),
                 ...Object.values(output.fieldErrors || {}).flat().map((x) => x.message)
             ];
-            this.toast('error', 'Not saved', messages.join(' ') || e?.body?.message || 'Something went wrong.');
+            this.toast('error', t('notSaved'), messages.join(' ') || e?.body?.message || t('genericError'));
         } finally {
             this.savingContent = false;
         }
@@ -293,6 +306,14 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         return (this.p.documents || []).filter((d) => !d.active).length;
     }
 
+    get docCountsText() {
+        return t('docCounts', { required: this.requiredCount, optional: this.optionalCount });
+    }
+
+    get inactiveText() {
+        return t('inactiveCount', { count: this.inactiveCount });
+    }
+
     get documentItems() {
         const docs = this.p.documents || [];
         const readOnly = !this.p.canManageDocuments;
@@ -300,6 +321,9 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             const rules = (d.rules || []).filter((r) => r.active);
             return {
                 ...d,
+                // Spanish users see the Spanish document name first, the English one as the hint.
+                displayName: isSpanish && d.nameEs ? d.nameEs : d.name,
+                secondaryName: isSpanish && d.nameEs ? d.name : d.nameEs,
                 index: i + 1,
                 first: i === 0,
                 last: i === docs.length - 1,
@@ -310,9 +334,9 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
                 optClass: d.required ? 'seg' : 'seg seg-on',
                 reqPressed: d.required ? 'true' : 'false',
                 optPressed: d.required ? 'false' : 'true',
-                toggleLabel: d.active ? 'Deactivate (stop asking for it)' : 'Activate',
+                toggleLabel: d.active ? t('deactivate') : t('activate'),
                 toggleIcon: d.active ? 'utility:hide' : 'utility:preview',
-                usedText: d.usedCount ? 'Used in ' + d.usedCount + (d.usedCount === 1 ? ' application' : ' applications') : null,
+                usedText: d.usedCount ? t(d.usedCount === 1 ? 'usedOne' : 'usedMany', { n: d.usedCount }) : null,
                 hasRules: rules.length > 0,
                 ruleChips: rules.map((r) => {
                     const compares = r.fieldLabels && r.fieldLabels.length > 0;
@@ -321,9 +345,9 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
                         name: r.name,
                         icon: compares ? 'utility:link' : 'utility:preview',
                         cls: r.mustPass ? 'check-chip' : 'check-chip check-soft',
-                        title: (compares ? 'Compares: ' + r.fieldLabels.join(', ') : 'Visual check')
-                            + (r.mustPass ? ' · must pass' : ' · advisory')
-                            + (r.mismatchReason ? ' · if it fails: ' + r.mismatchReason : '')
+                        title: (compares ? t('compares', { fields: r.fieldLabels.join(', ') }) : t('visualCheck'))
+                            + (r.mustPass ? t('mustPass') : t('advisory'))
+                            + (r.mismatchReason ? t('ifFails', { reason: r.mismatchReason }) : '')
                     };
                 })
             };
@@ -337,14 +361,14 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     async openDocumentModal(document) {
         const result = await OptimaProductDocumentModal.open({
             size: 'medium',
-            label: document ? 'Edit document' : 'Add document',
+            label: document ? t('editDocument') : t('addDocument'),
             productId: this.recordId,
             productName: this.p.name,
             compareOptions: this.p.compareOptions || [],
             document
         });
         if (result === 'saved') {
-            this.toast('success', document ? 'Document updated' : 'Document added', (document ? document.name : 'The document') + ' is saved.');
+            this.toast('success', document ? t('documentUpdated') : t('documentAdded'), t('isSaved', { name: document ? document.name : t('theDocument') }));
             await this.load();
         }
     }
@@ -379,15 +403,15 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             await this.run(() => moveDocument({ documentId: id, direction: action === 'up' ? -1 : 1 }));
         } else if (action === 'toggle') {
             await this.run(() => setDocumentActive({ documentId: id, active: !doc.active }),
-                doc.active ? doc.name + ' is no longer asked for on new applications.' : doc.name + ' is active again.');
+                doc.active ? t('noLongerAsked', { name: doc.name }) : t('activeAgain', { name: doc.name }));
         } else if (action === 'delete') {
             const ok = await LightningConfirm.open({
-                label: 'Delete document',
-                message: 'Delete "' + doc.name + '" and its checks? This cannot be undone.',
+                label: t('deleteDocument'),
+                message: t('deleteConfirm', { name: doc.name }),
                 theme: 'error'
             });
             if (ok) {
-                await this.run(() => deleteProductDocument({ documentId: id }), doc.name + ' was deleted.');
+                await this.run(() => deleteProductDocument({ documentId: id }), t('wasDeleted', { name: doc.name }));
             }
         }
     }
@@ -396,10 +420,10 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         try {
             await action();
             if (successMessage) {
-                this.toast('success', 'Saved', successMessage);
+                this.toast('success', t('saved'), successMessage);
             }
         } catch (e) {
-            this.toast('error', 'Not saved', e?.body?.message || e?.message || 'Something went wrong.');
+            this.toast('error', t('notSaved'), e?.body?.message || e?.message || t('genericError'));
         }
         await this.load();
     }
@@ -409,6 +433,10 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     }
 
     // ---------- applications ----------
+
+    get applicationTotal() {
+        return t('total', { count: this.p.applicationCount });
+    }
 
     get hasApplications() {
         return this.p.applicationCount > 0;
@@ -423,7 +451,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
                 return {
                     ...s,
                     key: s.status || 'none',
-                    label: s.status || 'No status',
+                    label: s.status ? valueLabel(s.status) : t('noStatus'),
                     barClass: 'bar-fill fill-' + tone,
                     barStyle: 'width:' + Math.max(4, Math.round((s.count / total) * 100)) + '%'
                 };
@@ -434,9 +462,10 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
         return (this.p.recentApplications || []).map((a) => ({
             ...a,
             applicantName: a.applicant || '—',
-            detail: [a.amount != null ? money(a.amount) : null, a.termMonths ? a.termMonths + ' months' : null]
+            detail: [a.amount != null ? money(a.amount) : null, a.termMonths ? t('months', { n: a.termMonths }) : null]
                 .filter(Boolean)
                 .join(' · '),
+            statusLabel: valueLabel(a.status),
             chipClass: 'doc-chip chip-' + (STATUS_TONE[a.status] || 'grey')
         }));
     }
@@ -458,8 +487,8 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
     async openEdit() {
         const result = await OptimaRecordEditModal.open({
             size: 'medium',
-            label: 'Edit ' + this.p.name,
-            kicker: 'Edit product',
+            label: t('editLabel', { name: this.p.name }),
+            kicker: t('editKicker'),
             heading: this.p.name,
             subheading: this.subtitle,
             icon: 'utility:product',
@@ -468,7 +497,7 @@ export default class OptimaProductRecord extends NavigationMixin(LightningElemen
             sections: EDIT_SECTIONS
         });
         if (result === 'saved') {
-            this.toast('success', 'Saved', this.p.name + ' was updated.');
+            this.toast('success', t('saved'), t('wasUpdated', { name: this.p.name }));
             await this.load();
             try {
                 await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);

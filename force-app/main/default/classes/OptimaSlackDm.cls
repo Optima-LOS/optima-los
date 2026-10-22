@@ -25,7 +25,7 @@ public without sharing class OptimaSlackDm {
             if (oldMap == null) {
                 return;
             }
-            Id me = UserInfo.getUserId();
+            Id me = OptimaActor.id();
             List<Pending> pending = new List<Pending>();
             for (ApplicationForm form : forms) {
                 ApplicationForm before = oldMap.get(form.Id);

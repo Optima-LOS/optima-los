@@ -5,9 +5,10 @@
     <name>Loan Review</name>
     <queueMembers>
         <users>
-            <user>mahesh.cheegiti@optima.poc</user>
             <user>arnav.gaddam@optima.poc</user>
             <user>bhanuchandar.konduru.@optima.poc</user>
+            <user>khateeja.k@optima.poc</user>
+            <user>mahesh.cheegiti@optima.poc</user>
         </users>
     </queueMembers>
     <queueRoutingConfig>Optima_Loan_Routing</queueRoutingConfig>

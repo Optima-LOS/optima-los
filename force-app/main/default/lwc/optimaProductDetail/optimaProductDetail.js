@@ -15,6 +15,7 @@ export default class OptimaProductDetail extends LightningElement {
     product;
     loading = true;
     notFound = false;
+    hideApply = false;
 
     connectedCallback() {
         this.lang = getLang();
@@ -22,6 +23,9 @@ export default class OptimaProductDetail extends LightningElement {
             this.lang = lang;
         });
         this.code = this.productCode || getParam('product');
+        // Opened from the application form's "View product details" link (from=application):
+        // the customer is already applying, so the Apply buttons are hidden.
+        this.hideApply = getParam('from') === 'application';
         if (!this.code) {
             this.loading = false;
             this.notFound = true;
@@ -52,6 +56,10 @@ export default class OptimaProductDetail extends LightningElement {
 
     get view() {
         return localizeProduct(this.product, this.lang);
+    }
+
+    get showApply() {
+        return !this.hideApply;
     }
 
     get typeChipClass() {

@@ -5,25 +5,41 @@ import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
 import getApplicant from '@salesforce/apex/OptimaApplicantRecordController.getApplicant';
 import revealIdentity from '@salesforce/apex/OptimaApplicantRecordController.revealIdentity';
 import OptimaRecordEditModal from 'c/optimaRecordEditModal';
+import { makeT, valueLabel, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+// Spanish labels for applicant values the shared map does not cover.
+const LOCAL_ES = {
+    'Primary Applicant': 'Solicitante principal',
+    'Co-Applicant': 'Cosolicitante',
+    Guarantor: 'Fiador',
+    Spouse: 'Cónyuge',
+    Salvadoran: 'Salvadoreña',
+    Other: 'Otra'
+};
+const label = (v) => (isSpanish && LOCAL_ES[v] != null ? LOCAL_ES[v] : valueLabel(v));
+const docStatus = (v) => (isSpanish && v === 'Rejected' ? 'Rechazado' : valueLabel(v));
 
 const EDIT_SECTIONS = [
     {
-        title: 'Personal details',
-        description: 'As shown on the applicant’s ID document.',
+        title: t('secPersonal'),
+        description: t('secPersonalDesc'),
         fields: ['FirstName', 'LastName', 'BirthDate', 'Gender__c', 'Marital_Status__c', 'Nationality__c', 'Role', 'Preferred_Language__c']
     },
     {
-        title: 'Contact',
-        description: 'Where Optima sends codes, links and updates.',
+        title: t('secContact'),
+        description: t('secContactDesc'),
         fields: ['Email', 'Phone']
     },
     {
-        title: 'Address',
+        title: t('secAddress'),
         fields: [{ name: 'Address_Line__c', span: 2 }, 'Municipality__c', 'Department__c']
     },
     {
-        title: 'Employment and income',
-        description: 'Used to assess repayment capacity.',
+        title: t('secBusiness'),
+        description: t('secBusinessDesc'),
         fields: ['Employment_Type__c', 'Occupation__c', { name: 'Employer_Business_Name__c', span: 2 }, 'Monthly_Income__c', 'Years_In_Business__c']
     }
 ];
@@ -38,6 +54,10 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     errorMessage;
     identity;
 
+    get L() {
+        return L;
+    }
+
     connectedCallback() {
         this.load();
     }
@@ -48,7 +68,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
             this.a = await getApplicant({ recordId: this.recordId });
             this.errorMessage = undefined;
         } catch (e) {
-            this.errorMessage = e?.body?.message || e?.message || 'Something went wrong.';
+            this.errorMessage = e?.body?.message || e?.message || t('genericError');
         } finally {
             this.loading = false;
         }
@@ -59,16 +79,28 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     }
 
     get typeLabel() {
-        return this.a.applicantType || 'Applicant';
+        return this.a.applicantType ? label(this.a.applicantType) : t('kicker');
+    }
+
+    get applicationStatusLabel() {
+        return valueLabel(this.a.applicationStatus);
+    }
+
+    get ageText() {
+        return t('years', { n: this.a.age });
+    }
+
+    get uploadedText() {
+        return t('uploaded', { uploaded: this.uploadedCount, total: this.documentCount });
     }
 
     get hasIncome() {
         return this.a.monthlyIncome !== null && this.a.monthlyIncome !== undefined;
     }
 
-    get gender() { return dash(this.a.gender); }
-    get maritalStatus() { return dash(this.a.maritalStatus); }
-    get nationality() { return dash(this.a.nationality); }
+    get gender() { return dash(valueLabel(this.a.gender)); }
+    get maritalStatus() { return dash(valueLabel(this.a.maritalStatus)); }
+    get nationality() { return dash(label(this.a.nationality)); }
     get language() { return dash(this.a.language); }
     get addressLine() { return dash(this.a.addressLine); }
     get municipality() { return dash(this.a.municipality); }
@@ -93,7 +125,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     }
 
     get revealLabel() {
-        return this.identity ? 'Hide' : 'Show';
+        return this.identity ? t('hide') : t('show');
     }
 
     get revealed() {
@@ -120,7 +152,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
         try {
             this.identity = await revealIdentity({ recordId: this.recordId });
         } catch (e) {
-            this.dispatchEvent(new ShowToastEvent({ variant: 'error', title: 'Not available', message: e?.body?.message || 'No access.' }));
+            this.dispatchEvent(new ShowToastEvent({ variant: 'error', title: t('notAvailable'), message: e?.body?.message || t('noAccess') }));
         }
     }
 
@@ -159,10 +191,11 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
                 iconClass = 'doc-icon-tile tile-amber';
                 chipClass = 'doc-chip chip-amber';
             }
-            let detail = status;
-            if (d.fileName) detail = status + ' · ' + d.fileName;
-            if (status === 'Rejected' && d.reviewerComments) detail = 'Rejected · ' + d.reviewerComments;
-            return { ...d, status, icon, iconClass, chipClass, detail, optional: !d.required };
+            const statusLabel = docStatus(status);
+            let detail = statusLabel;
+            if (d.fileName) detail = statusLabel + ' · ' + d.fileName;
+            if (status === 'Rejected' && d.reviewerComments) detail = docStatus('Rejected') + ' · ' + d.reviewerComments;
+            return { ...d, status, statusLabel, icon, iconClass, chipClass, detail, optional: !d.required };
         });
     }
 
@@ -186,8 +219,8 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     async openEdit() {
         const result = await OptimaRecordEditModal.open({
             size: 'medium',
-            label: 'Edit ' + this.a.name,
-            kicker: 'Edit applicant',
+            label: t('editLabel', { name: this.a.name }),
+            kicker: t('editKicker'),
             heading: this.a.name,
             subheading: [this.a.applicationName, this.a.productName].filter(Boolean).join(' · '),
             icon: 'utility:user',
@@ -201,7 +234,7 @@ export default class OptimaApplicantRecord extends NavigationMixin(LightningElem
     }
 
     async handleEditSuccess() {
-        this.dispatchEvent(new ShowToastEvent({ variant: 'success', title: 'Saved', message: this.a.name + ' was updated.' }));
+        this.dispatchEvent(new ShowToastEvent({ variant: 'success', title: t('saved'), message: t('savedMsg', { name: this.a.name }) }));
         this.identity = undefined;
         await this.load();
         try {

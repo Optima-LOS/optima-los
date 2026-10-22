@@ -2,6 +2,8 @@
 <PlatformEventSubscriberConfig xmlns="http://soap.sforce.com/2006/04/metadata">
     <batchSize>50</batchSize>
     <masterLabel>Optima OTP Email Trigger Config</masterLabel>
+    <numPartitions>1</numPartitions>
+    <partitionKey>EventUuid</partitionKey>
     <platformEventConsumer>OptimaOtpEmailTrigger</platformEventConsumer>
     <user>mahesh.cheegiti@optima.poc</user>
 </PlatformEventSubscriberConfig>

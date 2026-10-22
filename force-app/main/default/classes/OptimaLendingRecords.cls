@@ -6,7 +6,7 @@
  */
 public without sharing class OptimaLendingRecords {
 
-    private static final Set<String> BUSINESS_INCOME = new Set<String>{ 'Business Owner', 'Self-employed' };
+    private static final Set<String> BUSINESS_INCOME = new Set<String>{ 'Micro-business', 'SME - Individual', 'SME - Company' };
 
     /** Creates or updates the applicant's monthly income for this application. */
     public static void syncIncome(Id applicantId, Id applicationId) {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Origen del prospecto</label>
+    <name>Source_System__c</name>
+    <picklistValues>
+        <masterLabel>Call Center</masterLabel>
+        <translation>Centro de llamadas</translation>
+    </picklistValues>
+</CustomFieldTranslation>

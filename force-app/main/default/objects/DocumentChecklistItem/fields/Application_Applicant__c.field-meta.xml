@@ -3,7 +3,6 @@
     <fullName>Application_Applicant__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Applicant this document belongs to.</description>
-    <externalId>false</externalId>
     <label>Applicant</label>
     <referenceTo>Applicant</referenceTo>
     <relationshipLabel>Document Checklist Items</relationshipLabel>

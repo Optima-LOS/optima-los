@@ -5,6 +5,12 @@ import getSummary from '@salesforce/apex/OptimaHomeController.getSummary';
 import searchApplications from '@salesforce/apex/OptimaHomeController.searchApplications';
 import assignToMe from '@salesforce/apex/OptimaHomeController.assignToMe';
 import completeTask from '@salesforce/apex/OptimaHomeController.completeTask';
+import LABELS from './labels';
+import { makeT, valueLabel, intlLocale, isSpanish } from 'c/optimaLosI18n';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+const plural = (key, n) => t(key + (n === 1 ? '_one' : '_other'), { n });
 
 const STAGE_TONE = {
     Registered: 'grey',
@@ -27,25 +33,37 @@ const STATUS_CHIP = {
 };
 
 const TABS = [
-    { key: 'mine', label: 'My queue', empty: 'Your queue is clear. Pick something up from Team.' },
-    { key: 'team', label: 'Team', empty: 'No other applications in review.' },
-    { key: 'waitingOnApplicant', label: 'Waiting on applicant', empty: 'Nobody owes us information right now.' }
+    { key: 'mine', label: L.tabMine, empty: L.emptyMine },
+    { key: 'team', label: L.tabTeam, empty: L.emptyTeam },
+    { key: 'waitingOnApplicant', label: L.tabWaiting, empty: L.emptyWaiting }
 ];
 
 const money = (value) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
+    new Intl.NumberFormat(intlLocale('en-US'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value || 0);
 
 const compactMoney = (value) =>
-    new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value || 0);
+    new Intl.NumberFormat(intlLocale('en-US'), { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(value || 0);
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+const dayFormat = new Intl.DateTimeFormat(intlLocale('en-GB'), { day: 'numeric', month: 'short' });
 
 function age(hours) {
     if (hours == null) return '—';
-    if (hours < 1) return 'now';
-    if (hours < 24) return Math.round(hours) + 'h';
+    if (hours < 1) return L.ageNow;
+    if (hours < 24) return t('ageHours', { n: Math.round(hours) });
     const days = Math.floor(hours / 24);
-    return days + 'd';
+    return t('ageDays', { n: days });
+}
+
+/** Spanish next-step text, mirroring OptimaHomeController.nextAction (which stays English for Slack / Agentforce). */
+function nextActionLabel(w) {
+    if (!isSpanish || !w.nextAction) return w.nextAction;
+    if (w.status === 'Submitted') return L.naStart;
+    if (w.status === 'More Information Required') return L.naWaiting;
+    if (w.status === 'Pending Manager Approval') return L.naManager;
+    if (w.docsToVerify > 0) return plural('naVerify', w.docsToVerify);
+    if (w.docsRejected > 0) return plural('naReplace', w.docsRejected);
+    if (w.docsMissing > 0) return plural('naMissing', w.docsMissing);
+    return L.naSend;
 }
 
 function initials(name) {
@@ -81,7 +99,7 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
             this.s = await getSummary();
             this.errorMessage = undefined;
         } catch (e) {
-            this.errorMessage = e?.body?.message || e?.message || 'The dashboard could not be loaded.';
+            this.errorMessage = e?.body?.message || e?.message || L.loadError;
         } finally {
             this.loading = false;
         }
@@ -95,6 +113,10 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         return this.section !== 'main';
     }
 
+    get L() {
+        return L;
+    }
+
     get mainClass() {
         return this.section === 'all' ? 'main main-split' : 'main';
     }
@@ -103,21 +125,21 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
 
     get greeting() {
         const h = new Date().getHours();
-        const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-        return this.s?.firstName ? part + ', ' + this.s.firstName : part;
+        const part = h < 12 ? L.goodMorning : h < 18 ? L.goodAfternoon : L.goodEvening;
+        return this.s?.firstName ? t('greetingName', { part, name: this.s.firstName }) : part;
     }
 
     get today() {
-        return new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+        return new Intl.DateTimeFormat(intlLocale('en-GB'), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
     }
 
     get headline() {
         const s = this.s;
         const parts = [];
-        if (s.myQueue) parts.push(s.myQueue + (s.myQueue === 1 ? ' application' : ' applications') + ' in your queue');
-        if (s.docsToVerify) parts.push(s.docsToVerify + (s.docsToVerify === 1 ? ' document' : ' documents') + ' to verify');
-        if (s.myOverdue) parts.push(s.myOverdue + ' overdue');
-        if (!parts.length) return 'Your queue is clear.';
+        if (s.myQueue) parts.push(plural('headlineQueue', s.myQueue));
+        if (s.docsToVerify) parts.push(plural('headlineDocs', s.docsToVerify));
+        if (s.myOverdue) parts.push(t('headlineOverdue', { n: s.myOverdue }));
+        if (!parts.length) return L.queueClear;
         return parts.join(' · ') + '.';
     }
 
@@ -140,7 +162,8 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
             const rows = await searchApplications({ term: this.searchTerm });
             this.searchResults = rows.map((a) => ({
                 ...a,
-                applicantName: a.applicant || 'Applicant',
+                applicantName: a.applicant || L.applicant,
+                statusLabel: valueLabel(a.status),
                 detail: [a.name, a.product, a.amount != null ? money(a.amount) : null].filter(Boolean).join(' · '),
                 chipClass: 'chip chip-' + (STATUS_CHIP[a.status] || 'grey')
             }));
@@ -166,6 +189,10 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         return this.searchResults !== undefined;
     }
 
+    get noMatchText() {
+        return t('noMatch', { term: this.searchTerm });
+    }
+
     get hasResults() {
         return this.searchResults && this.searchResults.length > 0;
     }
@@ -177,33 +204,33 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         return [
             {
                 key: 'queue',
-                label: 'My queue',
+                label: L.tileQueue,
                 value: s.myQueue,
-                note: s.waitingOnApplicant.length + ' waiting on applicants',
+                note: t('tileQueueNote', { n: s.waitingOnApplicant.length }),
                 icon: 'utility:inbox',
                 cls: 'tile tile-navy'
             },
             {
                 key: 'docs',
-                label: 'Documents to verify',
+                label: L.tileDocs,
                 value: s.docsToVerify,
-                note: s.docsToVerify ? 'Uploaded, not reviewed yet' : 'Nothing to verify',
+                note: s.docsToVerify ? L.tileDocsNote : L.tileDocsNone,
                 icon: 'utility:file',
                 cls: s.docsToVerify ? 'tile tile-sky' : 'tile tile-green'
             },
             {
                 key: 'overdue',
-                label: 'Overdue · ' + s.waitingHours + 'h+',
+                label: t('tileOverdue', { h: s.waitingHours }),
                 value: s.myOverdue,
-                note: s.myOverdue ? 'In your queue, act today' : 'All on time',
+                note: s.myOverdue ? L.tileOverdueNote : L.tileOverdueNone,
                 icon: 'utility:clock',
                 cls: s.myOverdue ? 'tile tile-red' : 'tile tile-green'
             },
             {
                 key: 'decisions',
-                label: 'My decisions · this week',
+                label: L.tileDecisions,
                 value: s.myDecisionsWeek,
-                note: s.avgDecisionDays != null ? 'Team average ' + s.avgDecisionDays + ' days' : 'Sent on, approved or rejected',
+                note: s.avgDecisionDays != null ? t('tileDecisionsAvg', { days: s.avgDecisionDays }) : L.tileDecisionsNote,
                 icon: 'utility:approval',
                 cls: 'tile tile-green'
             }
@@ -244,20 +271,21 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
             return {
                 ...w,
                 initials: initials(w.applicant),
-                applicantName: w.applicant || 'Applicant',
-                detail: [w.name, w.product, w.amount != null ? money(w.amount) : null, w.termMonths ? w.termMonths + ' mo' : null]
+                applicantName: w.applicant || L.applicant,
+                detail: [w.name, w.product, w.amount != null ? money(w.amount) : null, w.termMonths ? t('months', { n: w.termMonths }) : null]
                     .filter(Boolean)
                     .join(' · '),
                 chipClass: 'chip chip-' + (STATUS_CHIP[w.status] || 'grey'),
                 hasDocs: w.docsTotal > 0,
-                docText: w.docsVerified + '/' + w.docsTotal + ' verified',
+                docText: t('docsVerified', { v: w.docsVerified, t: w.docsTotal }),
                 docStyle: 'width:' + pct + '%',
                 docFillClass: pct === 100 ? 'doc-fill doc-done' : 'doc-fill',
                 age: age(w.hoursWaiting),
-                ageTitle: w.submittedDate ? 'Submitted ' + dayFormat.format(new Date(w.submittedDate)) : 'Not submitted',
+                ageTitle: w.submittedDate ? t('submittedOn', { date: dayFormat.format(new Date(w.submittedDate)) }) : L.notSubmitted,
                 ageClass: overdue ? 'age age-late' : 'age',
                 actionClass: 'action action-' + (w.nextTone || 'navy'),
-                owner: w.mine ? 'You' : w.ownerName,
+                nextActionLabel: nextActionLabel(w),
+                owner: w.mine ? L.you : w.ownerName,
                 busy: this.busyId === w.id
             };
         });
@@ -273,10 +301,10 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         this.busyId = id;
         try {
             await assignToMe({ applicationId: id });
-            this.toast('success', 'Assigned to you', 'The application is now in your queue.');
+            this.toast('success', L.assignedTitle, L.assignedMsg);
             await this.load();
         } catch (e) {
-            this.toast('error', 'Not assigned', e?.body?.message || 'Something went wrong.');
+            this.toast('error', L.notAssigned, e?.body?.message || L.somethingWrong);
         } finally {
             this.busyId = undefined;
         }
@@ -287,24 +315,26 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
     get taskRows() {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        return (this.s.tasks || []).map((t) => {
-            let when = 'No date';
+        return (this.s.tasks || []).map((task) => {
+            let when = L.noDate;
             let whenClass = 'when';
-            if (t.dueDate) {
-                const [y, m, d] = t.dueDate.split('-').map(Number);
+            if (task.dueDate) {
+                const [y, m, d] = task.dueDate.split('-').map(Number);
                 const due = new Date(y, m - 1, d);
                 const diff = Math.round((due - today) / 86400000);
                 if (diff < 0) {
-                    when = 'Overdue · ' + dayFormat.format(due);
+                    when = t('overdueDate', { date: dayFormat.format(due) });
                     whenClass = 'when when-late';
                 } else if (diff === 0) {
-                    when = 'Today';
+                    when = L.today;
                     whenClass = 'when when-today';
                 } else {
-                    when = diff === 1 ? 'Tomorrow' : dayFormat.format(due);
+                    when = diff === 1 ? L.tomorrow : dayFormat.format(due);
                 }
             }
-            return { ...t, when, whenClass, high: t.priority === 'High', busy: this.busyId === t.id };
+            // 'Task' is the controller's fallback for a blank subject (shared with Slack, so it stays English there).
+            const subject = isSpanish && task.subject === 'Task' ? L.task : task.subject;
+            return { ...task, subject, when, whenClass, high: task.priority === 'High', busy: this.busyId === task.id };
         });
     }
 
@@ -317,10 +347,10 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
         this.busyId = id;
         try {
             await completeTask({ taskId: id });
-            this.toast('success', 'Task completed', '');
+            this.toast('success', L.taskCompleted, '');
             await this.load();
         } catch (e) {
-            this.toast('error', 'Not completed', e?.body?.message || 'Something went wrong.');
+            this.toast('error', L.notCompleted, e?.body?.message || L.somethingWrong);
         } finally {
             this.busyId = undefined;
         }
@@ -342,9 +372,14 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
                 segClass: 'seg-bar fill-' + tone,
                 dotClass: 'dot fill-' + tone,
                 hasCount: st.count > 0,
-                title: st.stage + ': ' + st.count
+                stageLabel: valueLabel(st.stage),
+                title: valueLabel(st.stage) + ': ' + st.count
             };
         });
+    }
+
+    get totalText() {
+        return t('total', { n: this.stageTotal });
     }
 
     get hasPipeline() {
@@ -354,9 +389,9 @@ export default class OptimaHomeDashboard extends NavigationMixin(LightningElemen
     get teamStats() {
         const s = this.s;
         return [
-            { key: 'review', label: 'In review', value: s.teamInReview + ' · ' + compactMoney(s.teamInReviewAmount) },
-            { key: 'approved', label: 'Approved this month', value: s.approvedThisMonth + ' · ' + compactMoney(s.approvedAmountThisMonth) },
-            { key: 'avg', label: 'Avg. time to decision', value: s.avgDecisionDays != null ? s.avgDecisionDays + ' days' : '—' }
+            { key: 'review', label: L.statInReview, value: s.teamInReview + ' · ' + compactMoney(s.teamInReviewAmount) },
+            { key: 'approved', label: L.statApproved, value: s.approvedThisMonth + ' · ' + compactMoney(s.approvedAmountThisMonth) },
+            { key: 'avg', label: L.statAvg, value: s.avgDecisionDays != null ? t('days', { n: s.avgDecisionDays }) : '—' }
         ];
     }
 

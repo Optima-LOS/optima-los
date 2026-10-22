@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Los números menores aparecen primero en el portal.</help>
+    <label>Orden en el portal</label>
+    <name>Portal_Sort_Order__c</name>
+</CustomFieldTranslation>

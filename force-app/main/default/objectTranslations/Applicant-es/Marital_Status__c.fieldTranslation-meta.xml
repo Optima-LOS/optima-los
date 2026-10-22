@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Estado civil</label>
+    <name>Marital_Status__c</name>
+    <picklistValues>
+        <masterLabel>Single</masterLabel>
+        <translation>Soltero(a)</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Married</masterLabel>
+        <translation>Casado(a)</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Common-law</masterLabel>
+        <translation>Unión libre</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Divorced</masterLabel>
+        <translation>Divorciado(a)</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Widowed</masterLabel>
+        <translation>Viudo(a)</translation>
+    </picklistValues>
+</CustomFieldTranslation>

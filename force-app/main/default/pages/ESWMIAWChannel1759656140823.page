@@ -156,7 +156,7 @@
 			embeddedservice_bootstrap.settings.language = 'en_US'; // For example, enter 'en' or 'en-US'
 
 			embeddedservice_bootstrap.init(
-				'00DdN00001460k5',
+				'00DdN000014FEsf',
 				'MIAW_Channel',
 				'https://fsc258learnorg.my.site.com/ESWMIAWChannel1759656140823',
 				{

@@ -52,6 +52,8 @@ public with sharing class OptimaHomeController {
         @AuraEnabled public Decimal termMonths;
         @AuraEnabled public String ownerName;
         @AuraEnabled public Boolean mine;
+        /** Owned by a queue (Loan Review or Manager Approval): nobody has taken it yet. */
+        @AuraEnabled public Boolean queueOwned = false;
         @AuraEnabled public Datetime submittedDate;
         @AuraEnabled public Decimal hoursWaiting;
         @AuraEnabled public Datetime lastChanged;
@@ -75,9 +77,13 @@ public with sharing class OptimaHomeController {
 
     @AuraEnabled
     public static Summary getSummary() {
+        return summaryFor(UserInfo.getUserId(), UserInfo.getFirstName());
+    }
+
+    /** The same summary for another user (Optima Copilot answers for the Slack member it matched). */
+    public static Summary summaryFor(Id me, String firstName) {
         Summary s = new Summary();
-        s.firstName = UserInfo.getFirstName();
-        Id me = UserInfo.getUserId();
+        s.firstName = firstName;
         Datetime now = Datetime.now();
 
         addPipeline(s);
@@ -114,6 +120,10 @@ public with sharing class OptimaHomeController {
         }
         s.tasks = tasks(me);
         return s;
+    }
+
+    public static Boolean isInReview(String status) {
+        return IN_REVIEW.contains(status);
     }
 
     /** Applications by number, applicant name or email (user's access). */
@@ -155,7 +165,7 @@ public with sharing class OptimaHomeController {
         } catch (DmlException e) {
             throw new AuraHandledException(e.getDmlMessage(0));
         } catch (Exception e) {
-            throw new AuraHandledException('You cannot take over this application.');
+            throw auraError(OptimaLosI18n.t('You cannot take over this application.', 'No puede asumir esta solicitud.'));
         }
     }
 
@@ -166,8 +176,15 @@ public with sharing class OptimaHomeController {
         } catch (DmlException e) {
             throw new AuraHandledException(e.getDmlMessage(0));
         } catch (Exception e) {
-            throw new AuraHandledException('This task could not be completed.');
+            throw auraError(OptimaLosI18n.t('This task could not be completed.', 'No se pudo completar esta tarea.'));
         }
+    }
+
+    /** AuraHandledException whose message is also readable from Apex (tests). */
+    private static AuraHandledException auraError(String message) {
+        AuraHandledException e = new AuraHandledException(message);
+        e.setMessage(message);
+        return e;
     }
 
     // ---------- pieces ----------
@@ -306,6 +323,7 @@ public with sharing class OptimaHomeController {
         w.termMonths = app.Term_Months__c;
         w.ownerName = app.Owner?.Name;
         w.mine = app.OwnerId == me;
+        w.queueOwned = app.OwnerId != null && app.OwnerId.getSObjectType() == Group.SObjectType;
         w.submittedDate = app.Submitted_Date__c;
         w.lastChanged = app.LastModifiedDate;
         w.hoursWaiting = app.Submitted_Date__c == null ? null

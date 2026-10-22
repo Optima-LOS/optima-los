@@ -38,7 +38,7 @@ public without sharing class OptimaRouting {
             } else if (queueOwned && internalUser
                     && (form.Status__c == 'Under Review' || form.Status__c == 'More Information Required')) {
                 // Whoever starts working a queued application owns it.
-                target = UserInfo.getUserId();
+                target = OptimaActor.id();
             }
             if (target != null) {
                 form.OwnerId = target;

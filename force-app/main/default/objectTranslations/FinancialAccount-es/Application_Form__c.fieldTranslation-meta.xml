@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Solicitud de préstamo de la que se originó este préstamo.</help>
+    <label>Solicitud</label>
+    <name>Application_Form__c</name>
+    <relationshipLabel>Cuentas financieras</relationshipLabel>
+</CustomFieldTranslation>

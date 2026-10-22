@@ -3,12 +3,11 @@
     <fullName>Application__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Application this review decision belongs to.</description>
-    <externalId>false</externalId>
     <label>Application</label>
     <referenceTo>ApplicationForm</referenceTo>
     <relationshipLabel>Review History</relationshipLabel>
     <relationshipName>Optima_Reviews</relationshipName>
     <required>false</required>
-    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Préstamos: monto máximo. Déjelo vacío para ahorro.</help>
+    <label>Monto máximo</label>
+    <name>Max_Amount__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Optima_Demo_Core_Accounts</fullName>
+    <columns>Name</columns>
+    <columns>FinancialAccountNumber</columns>
+    <columns>Type</columns>
+    <columns>Status</columns>
+    <columns>PrincipalAmount</columns>
+    <columns>TotalOutstandingAmount</columns>
+    <columns>Balance__c</columns>
+    <columns>AmountDue</columns>
+    <columns>Days_Past_Due__c</columns>
+    <columns>OpeningDate</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Demo_Data__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Optima Demo Core Accounts</label>
+</ListView>

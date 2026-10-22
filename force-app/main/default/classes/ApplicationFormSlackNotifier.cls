@@ -127,7 +127,7 @@ public without sharing class ApplicationFormSlackNotifier {
             .addField('Status', app.Status__c);
         // Submissions come from the applicant, so there is no reviewer yet.
         if (app.Status__c != 'Submitted') {
-            n.addField('Reviewed by', UserInfo.getName());
+            n.addField('Reviewed by', OptimaActor.name());
         }
         if (String.isNotBlank(m.detail) && m.detail != '-') {
             n.addField(m.detailLabel, m.detail);
@@ -135,14 +135,18 @@ public without sharing class ApplicationFormSlackNotifier {
         return addButtons(n, app);
     }
 
-    /** Link buttons that open the application, and the right decision dialog, in Salesforce. */
+    /** Open the application in Salesforce, plus Slack buttons handled by OptimaSlackActions:
+     *  "Assign to me" on new applications, Approve / Reject (pop-ups) when waiting for the manager. */
     @TestVisible
     private static SlackNotificationService.Notification addButtons(SlackNotificationService.Notification n, ApplicationForm app) {
-        n.addButton('Open application', actionUrl(app.Id, null), app.Status__c == 'Submitted' ? 'primary' : null);
-        if (app.Status__c == 'Pending Manager Approval') {
-            n.addButton('Approve', actionUrl(app.Id, 'approve'), 'primary');
-            n.addButton('Reject', actionUrl(app.Id, 'reject'), 'danger');
+        if (app.Status__c == 'Submitted') {
+            n.addAction('Assign to me', OptimaSlackActions.ASSIGN, app.Id, 'primary');
         }
+        if (app.Status__c == 'Pending Manager Approval') {
+            n.addAction('Approve', OptimaSlackActions.APPROVE, app.Id, 'primary');
+            n.addAction('Reject', OptimaSlackActions.REJECT, app.Id, 'danger');
+        }
+        n.addButton('Open application', actionUrl(app.Id, null), null);
         return n;
     }
 

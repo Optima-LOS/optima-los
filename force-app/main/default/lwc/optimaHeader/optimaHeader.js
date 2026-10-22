@@ -8,6 +8,7 @@ export default class OptimaHeader extends LightningElement {
     @api calculatorPath = '/#calculator';
     @api resumePath = '/resumeapplication';
     @api registerPath = '/registration';
+    @api existingCustomerPath = '/existingcustomer';
     @api hideApplyButton = false;
 
     lang = 'en';
@@ -49,6 +50,10 @@ export default class OptimaHeader extends LightningElement {
 
     get registerUrl() {
         return siteUrl(this.registerPath);
+    }
+
+    get existingCustomerUrl() {
+        return siteUrl(this.existingCustomerPath);
     }
 
     get showApplyButton() {

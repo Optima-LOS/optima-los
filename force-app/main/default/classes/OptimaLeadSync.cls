@@ -43,7 +43,7 @@ public without sharing class OptimaLeadSync {
         Map<Id, Lead> updates = new Map<Id, Lead>();
         for (Applicant a : [
             SELECT Id, Lead__c, Lead__r.IsConverted, Phone, Address_Line__c, Municipality__c, Department__c,
-                Employer_Business_Name__c, Occupation__c, Employment_Type__c, Monthly_Income__c,
+                Employer_Business_Name__c, Occupation__c, toLabel(Employment_Type__c), Monthly_Income__c,
                 ApplicationForm.Product_Name__c, ApplicationForm.Requested_Amount__c, ApplicationForm.Term_Months__c
             FROM Applicant
             WHERE Id IN :applicantIds AND Lead__c != NULL AND Role = :PRIMARY
@@ -89,7 +89,7 @@ public without sharing class OptimaLeadSync {
         return saved;
     }
 
-    /** e.g. "Self-employed · Monthly income $2,100 · Asset Acquisition Loan: $8,000 over 36 months" */
+    /** e.g. "Negocios – Micro-business · Monthly income $2,100 · Asset Acquisition Loan: $8,000 over 36 months" */
     @TestVisible
     private static String description(Applicant a) {
         List<String> parts = new List<String>();
