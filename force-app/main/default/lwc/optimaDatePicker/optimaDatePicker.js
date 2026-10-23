@@ -9,12 +9,55 @@ const WEEKDAYS = {
     es: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá']
 };
 const TEXT = {
-    en: { placeholder: 'dd/mm/yyyy', open: 'Open calendar', previous: 'Previous month', next: 'Next month', month: 'Month', year: 'Year', clear: 'Clear', close: 'Close' },
-    es: { placeholder: 'dd/mm/aaaa', open: 'Abrir calendario', previous: 'Mes anterior', next: 'Mes siguiente', month: 'Mes', year: 'Año', clear: 'Borrar', close: 'Cerrar' }
+    en: {
+        placeholder: 'dd/mm/yyyy', open: 'Open calendar', previous: 'Previous month', next: 'Next month', month: 'Month', year: 'Year',
+        clear: 'Clear', close: 'Close', invalid: 'Enter a valid date of birth (dd/mm/yyyy).'
+    },
+    es: {
+        placeholder: 'dd/mm/aaaa', open: 'Abrir calendario', previous: 'Mes anterior', next: 'Mes siguiente', month: 'Mes', year: 'Año',
+        clear: 'Borrar', close: 'Cerrar', invalid: 'Ingresa una fecha de nacimiento válida (dd/mm/aaaa).'
+    }
 };
 
 const pad = (n) => String(n).padStart(2, '0');
 const toIso = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+/**
+ * Digits a dd/mm/yyyy date can actually have, typed one by one: a day of 01-31 and a month of 01-12
+ * (a first digit that can only start a one-digit day or month gets a leading 0) and a year starting with 1 or 2.
+ */
+function plausibleDigits(raw) {
+    const out = [];
+    for (const ch of raw.replace(/\D/g, '')) {
+        const pos = out.length;
+        if (pos === 0) {
+            out.push(...(ch > '3' ? ['0', ch] : [ch]));
+        } else if (pos === 1) {
+            if ((out[0] === '3' && ch > '1') || (out[0] === '0' && ch === '0')) {
+                continue;
+            }
+            out.push(ch);
+        } else if (pos === 2) {
+            out.push(...(ch > '1' ? ['0', ch] : [ch]));
+        } else if (pos === 3) {
+            if ((out[2] === '1' && ch > '2') || (out[2] === '0' && ch === '0')) {
+                continue;
+            }
+            out.push(ch);
+        } else if (pos === 4) {
+            if (ch !== '1' && ch !== '2') {
+                continue;
+            }
+            out.push(ch);
+        } else {
+            out.push(ch);
+        }
+        if (out.length >= 8) {
+            break;
+        }
+    }
+    return out.slice(0, 8).join('');
+}
 
 /** { y, m (0-11), d } from yyyy-mm-dd, or null. */
 function parseIso(value) {
@@ -43,6 +86,7 @@ export default class OptimaDatePicker extends LightningElement {
     @api invalid = false;
 
     text = '';
+    isInvalid = false;
     open = false;
     viewYear;
     viewMonth;
@@ -90,7 +134,9 @@ export default class OptimaDatePicker extends LightningElement {
     // ------------------------------------------------------------------ typing
 
     handleTyping(event) {
-        const digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+        // Deleting keeps the digits as they are, so a leading 0 that was added can be removed again.
+        const deleting = typeof event.inputType === 'string' && event.inputType.startsWith('delete');
+        const digits = deleting ? event.target.value.replace(/\D/g, '').slice(0, 8) : plausibleDigits(event.target.value);
         let masked = digits;
         if (digits.length > 4) {
             masked = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
@@ -99,12 +145,30 @@ export default class OptimaDatePicker extends LightningElement {
         }
         event.target.value = masked;
         this.text = masked;
-        let iso = '';
-        if (digits.length === 8) {
-            const candidate = `${digits.slice(4)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
-            iso = parseIso(candidate) ? candidate : '';
+        if (digits.length < 8) {
+            this.commit('', false, false);
+            return;
         }
-        this.commit(iso, false);
+        const candidate = `${digits.slice(4)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+        this.commit(this.isPossible(candidate) ? candidate : '', false, !this.isPossible(candidate));
+    }
+
+    /** An unfinished date is invalid once the customer leaves the field. */
+    handleBlur() {
+        if (this.text && !this._value) {
+            this.commit('', false, true);
+        }
+    }
+
+    /** A real calendar date, not in the future and not before the earliest allowed date. Too recent = age rule (parent). */
+    isPossible(iso) {
+        if (!parseIso(iso)) {
+            return false;
+        }
+        const now = new Date();
+        const today = toIso(now.getFullYear(), now.getMonth(), now.getDate());
+        const earliest = this.min || toIso(this.minParts.y, this.minParts.m, this.minParts.d);
+        return iso <= today && iso >= earliest;
     }
 
     // ------------------------------------------------------------------ calendar
@@ -117,11 +181,12 @@ export default class OptimaDatePicker extends LightningElement {
         const start = parseIso(this._value) || this.maxParts;
         this.viewYear = start.y;
         this.viewMonth = start.m;
+        this.mode = 'days';
         this.open = true;
         this.startOutsideClose();
         // eslint-disable-next-line @lwc/lwc/no-async-operation
         requestAnimationFrame(() => {
-            const target = this.template.querySelector('.day.selected') || this.template.querySelector('.month-select');
+            const target = this.template.querySelector('.day.selected') || this.template.querySelector('.year-btn');
             if (target) {
                 target.focus();
             }
@@ -130,27 +195,93 @@ export default class OptimaDatePicker extends LightningElement {
 
     close() {
         this.open = false;
+        this.mode = 'days';
         this.stopOutsideClose();
+    }
+
+    // Month and year are chosen from lists drawn inside the calendar. Native <select> lists open outside the
+    // pop-up, where choosing an option could count as a click outside and close the calendar.
+    mode = 'days';
+
+    get isMonths() {
+        return this.mode === 'months';
+    }
+
+    get isYears() {
+        return this.mode === 'years';
+    }
+
+    get isDays() {
+        return this.mode === 'days';
+    }
+
+    get monthLabel() {
+        return MONTHS[this.lang === 'es' ? 'es' : 'en'][this.viewMonth];
+    }
+
+    get monthsExpanded() {
+        return this.isMonths ? 'true' : 'false';
+    }
+
+    get yearsExpanded() {
+        return this.isYears ? 'true' : 'false';
     }
 
     get monthOptions() {
         const names = MONTHS[this.lang === 'es' ? 'es' : 'en'];
         const min = this.minParts;
         const max = this.maxParts;
-        return names.map((label, index) => ({
-            value: String(index),
-            label,
-            selected: index === this.viewMonth,
-            disabled: (this.viewYear === min.y && index < min.m) || (this.viewYear === max.y && index > max.m)
-        }));
+        return names.map((label, index) => {
+            const selected = index === this.viewMonth;
+            return {
+                value: String(index),
+                label,
+                selected: selected ? 'true' : 'false',
+                disabled: (this.viewYear === min.y && index < min.m) || (this.viewYear === max.y && index > max.m),
+                cssClass: selected ? 'choice selected' : 'choice'
+            };
+        });
     }
 
     get yearOptions() {
         const years = [];
         for (let y = this.maxParts.y; y >= this.minParts.y; y--) {
-            years.push({ value: String(y), label: String(y), selected: y === this.viewYear });
+            const selected = y === this.viewYear;
+            years.push({ value: String(y), label: String(y), selected: selected ? 'true' : 'false', cssClass: selected ? 'choice selected' : 'choice' });
         }
         return years;
+    }
+
+    toggleMonths() {
+        this.mode = this.isMonths ? 'days' : 'months';
+    }
+
+    toggleYears() {
+        this.mode = this.isYears ? 'days' : 'years';
+        if (this.isYears) {
+            // Bring the current year into view inside the list (not the page).
+            // eslint-disable-next-line @lwc/lwc/no-async-operation
+            requestAnimationFrame(() => {
+                const list = this.template.querySelector('.years');
+                const current = this.template.querySelector('.years .selected');
+                if (list && current) {
+                    list.scrollTop = current.offsetTop - list.clientHeight / 2 + current.clientHeight / 2;
+                    current.focus({ preventScroll: true });
+                }
+            });
+        }
+    }
+
+    pickMonth(event) {
+        this.viewMonth = Number(event.currentTarget.dataset.value);
+        this.mode = 'days';
+    }
+
+    /** Birth dates are usually picked year first: after the year, show the months. */
+    pickYear(event) {
+        this.viewYear = Number(event.currentTarget.dataset.value);
+        this.clampMonth();
+        this.mode = 'months';
     }
 
     get weekdays() {
@@ -200,13 +331,8 @@ export default class OptimaDatePicker extends LightningElement {
         return this.viewYear > max.y || (this.viewYear === max.y && this.viewMonth >= max.m);
     }
 
-    handleMonth(event) {
-        this.viewMonth = Number(event.target.value);
-    }
-
-    handleYear(event) {
-        this.viewYear = Number(event.target.value);
-        // Keep the month inside the allowed range of the new year.
+    /** Keeps the month inside the allowed range of the year on show. */
+    clampMonth() {
         const min = this.minParts;
         const max = this.maxParts;
         if (this.viewYear === max.y && this.viewMonth > max.m) {
@@ -267,16 +393,21 @@ export default class OptimaDatePicker extends LightningElement {
 
     // ------------------------------------------------------------------ helpers
 
-    commit(iso, updateText) {
+    /**
+     * Updates the value and tells the parent. `invalid` means the typed text is not a usable date: the value is
+     * empty and the detail carries the message to show (in the picker's language).
+     */
+    commit(iso, updateText, invalid = false) {
         if (updateText) {
             const parts = parseIso(iso);
             this.text = parts ? `${pad(parts.d)}/${pad(parts.m + 1)}/${parts.y}` : '';
         }
-        if (iso === this._value) {
+        if (iso === this._value && invalid === this.isInvalid) {
             return;
         }
         this._value = iso;
-        this.dispatchEvent(new CustomEvent('change', { detail: { value: iso } }));
+        this.isInvalid = invalid;
+        this.dispatchEvent(new CustomEvent('change', { detail: { value: iso, invalid, message: invalid ? this.t.invalid : null } }));
     }
 
     focusInput() {

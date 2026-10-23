@@ -7,6 +7,15 @@ import LABELS from './labels';
 const t = makeT(LABELS);
 const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
 const PAGE = 5;
+// Hidden for now: the standard Activity timeline is enough. Set to true to show the Emails card again.
+const ENABLED = false;
+
+function bodyContent(html) {
+    const match = /<body([^>]*)>([\s\S]*?)<\/body>/i.exec(html);
+    if (!match) return html;
+    const style = /style\s*=\s*"([^"]*)"/i.exec(match[1]);
+    return `<div style="${style ? style[1] : ''}">${match[2]}</div>`;
+}
 
 // Emails sent for the application, each expandable to the real HTML email in a sandboxed frame
 // (the standard Activity timeline only shows the plain-text body).
@@ -23,7 +32,12 @@ export default class OptimaApplicationEmails extends LightningElement {
         return L;
     }
 
+    get enabled() {
+        return ENABLED;
+    }
+
     connectedCallback() {
+        if (!ENABLED) return;
         getEmails({ recordId: this.recordId })
             .then((result) => {
                 this.emails = result || [];
@@ -68,11 +82,12 @@ export default class OptimaApplicationEmails extends LightningElement {
         });
     }
 
-    // Templates may not bind srcdoc, so the open email's HTML is written into its frame after render.
+    // The open email's HTML is written in after render (LWS blocks iframe srcdoc and sanitizes innerHTML).
+    // Only the <body> content is kept, wrapped in a div that carries the body's own background style.
     renderedCallback() {
-        const frame = this.template.querySelector('iframe.mail-frame');
+        const frame = this.template.querySelector('.mail-frame');
         if (frame && frame.dataset.loaded !== frame.dataset.id) {
-            frame.srcdoc = this.bodies[frame.dataset.id] || '';
+            frame.innerHTML = bodyContent(this.bodies[frame.dataset.id] || '');
             frame.dataset.loaded = frame.dataset.id;
         }
     }

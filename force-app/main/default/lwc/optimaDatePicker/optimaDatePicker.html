@@ -12,6 +12,7 @@
                 value={text}
                 aria-label={label}
                 oninput={handleTyping}
+                onblur={handleBlur}
             />
             <button class="open" type="button" aria-label={t.open} aria-haspopup="dialog" aria-expanded={expanded} onclick={toggle}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>
@@ -21,37 +22,53 @@
         <template lwc:if={open}>
             <div class="popover" role="dialog" aria-label={label}>
                 <div class="head">
-                    <select class="month-select" aria-label={t.month} onchange={handleMonth}>
-                        <template for:each={monthOptions} for:item="m">
-                            <option key={m.value} value={m.value} selected={m.selected} disabled={m.disabled}>{m.label}</option>
-                        </template>
-                    </select>
-                    <select class="year-select" aria-label={t.year} onchange={handleYear}>
-                        <template for:each={yearOptions} for:item="y">
-                            <option key={y.value} value={y.value} selected={y.selected}>{y.label}</option>
-                        </template>
-                    </select>
-                    <div class="arrows">
-                        <button class="nav" type="button" aria-label={t.previous} disabled={previousDisabled} onclick={previous}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-                        </button>
-                        <button class="nav" type="button" aria-label={t.next} disabled={nextDisabled} onclick={next}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="grid weekdays" aria-hidden="true">
-                    <template for:each={weekdays} for:item="w">
-                        <span key={w.key}>{w.label}</span>
+                    <button class="head-btn month-btn" type="button" aria-label={t.month} aria-expanded={monthsExpanded} onclick={toggleMonths}>
+                        <span>{monthLabel}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+                    </button>
+                    <button class="head-btn year-btn" type="button" aria-label={t.year} aria-expanded={yearsExpanded} onclick={toggleYears}>
+                        <span>{viewYear}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+                    </button>
+                    <template lwc:if={isDays}>
+                        <div class="arrows">
+                            <button class="nav" type="button" aria-label={t.previous} disabled={previousDisabled} onclick={previous}>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+                            </button>
+                            <button class="nav" type="button" aria-label={t.next} disabled={nextDisabled} onclick={next}>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </button>
+                        </div>
                     </template>
                 </div>
-                <template for:each={weeks} for:item="week">
-                    <div key={week.key} class="grid">
-                        <template for:each={week.days} for:item="day">
-                            <button key={day.key} class={day.cssClass} type="button" data-iso={day.iso} aria-pressed={day.selected} disabled={day.disabled} onclick={pick}>{day.label}</button>
+
+                <template lwc:if={isMonths}>
+                    <div class="choices months">
+                        <template for:each={monthOptions} for:item="m">
+                            <button key={m.value} class={m.cssClass} type="button" data-value={m.value} aria-pressed={m.selected} disabled={m.disabled} onclick={pickMonth}>{m.label}</button>
                         </template>
                     </div>
+                </template>
+                <template lwc:elseif={isYears}>
+                    <div class="choices years">
+                        <template for:each={yearOptions} for:item="y">
+                            <button key={y.value} class={y.cssClass} type="button" data-value={y.value} aria-pressed={y.selected} onclick={pickYear}>{y.label}</button>
+                        </template>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <div class="grid weekdays" aria-hidden="true">
+                        <template for:each={weekdays} for:item="w">
+                            <span key={w.key}>{w.label}</span>
+                        </template>
+                    </div>
+                    <template for:each={weeks} for:item="week">
+                        <div key={week.key} class="grid">
+                            <template for:each={week.days} for:item="day">
+                                <button key={day.key} class={day.cssClass} type="button" data-iso={day.iso} aria-pressed={day.selected} disabled={day.disabled} onclick={pick}>{day.label}</button>
+                            </template>
+                        </div>
+                    </template>
                 </template>
 
                 <div class="foot">

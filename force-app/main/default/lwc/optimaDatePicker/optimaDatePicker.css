@@ -73,30 +73,107 @@
     margin-bottom: 10px;
 }
 
-.head select {
+.head-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
     min-height: 38px;
-    padding: 6px 30px 6px 10px;
+    padding: 6px 8px 6px 12px;
     border: 1px solid var(--o-line);
     border-radius: 8px;
-    background-color: var(--o-white);
-    background-image: linear-gradient(45deg, transparent 50%, var(--o-muted) 50%), linear-gradient(135deg, var(--o-muted) 50%, transparent 50%);
-    background-position: calc(100% - 15px) 16px, calc(100% - 10px) 16px;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
+    background: var(--o-white);
     color: var(--o-ink);
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    appearance: none;
     cursor: pointer;
 }
 
-.month-select {
+.head-btn:hover,
+.head-btn[aria-expanded='true'] {
+    border-color: var(--o-navy);
+}
+
+.head-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--o-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease;
+}
+
+.head-btn[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+
+.month-btn {
     flex: 1;
     min-width: 0;
 }
 
-.head select:focus-visible,
+.month-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arrows {
+    margin-left: auto;
+}
+
+/* Month grid (3 x 4) and year list, shown in place of the days. */
+.choices {
+    display: grid;
+    gap: 6px;
+}
+
+.months {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.years {
+    grid-template-columns: repeat(4, 1fr);
+    max-height: 236px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.choice {
+    min-height: 40px;
+    padding: 6px 4px;
+    border: none;
+    border-radius: 8px;
+    background: var(--o-bg);
+    color: var(--o-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.choice:hover:not([disabled]) {
+    background: var(--o-green-soft);
+    color: var(--o-navy);
+}
+
+.choice.selected {
+    background: var(--o-navy);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.choice[disabled] {
+    background: transparent;
+    color: #c7c7d1;
+    cursor: not-allowed;
+}
+
+.head-btn:focus-visible,
+.choice:focus-visible,
 .nav:focus-visible,
 .day:focus-visible,
 .link:focus-visible {

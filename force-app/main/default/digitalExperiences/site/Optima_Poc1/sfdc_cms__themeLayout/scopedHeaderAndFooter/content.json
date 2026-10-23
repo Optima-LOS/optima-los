@@ -87,7 +87,9 @@
               "attributes" : {
                 "clientVersion" : "WebV1",
                 "deploymentName" : "MIAW_Channel",
-                "dxpStyle" : { },
+                "dxpStyle" : {
+                  "isVisible" : false
+                },
                 "hideChatButtonOnLoad" : "Visible",
                 "isExpSiteAuthMode" : false,
                 "scrtUrl" : "https://ksquaresolutions.my.salesforce-scrt.com",

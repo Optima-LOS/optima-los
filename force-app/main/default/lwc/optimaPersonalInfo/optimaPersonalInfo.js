@@ -393,11 +393,13 @@ export default class OptimaPersonalInfo extends LightningElement {
         }
         this.values = { ...this.values, [field]: value };
         if (field === 'dateOfBirth') {
-            // Flag an underage date as soon as it is entered; an empty or unfinished date is checked on save.
-            const ageError = value ? this.ageError(value) : null;
+            // The picker reports a date that can't exist, is in the future or is too old (with its own message);
+            // an underage date is flagged here as soon as it is complete.
+            this.invalidDateMessage = event.detail && event.detail.invalid ? event.detail.message : null;
+            const dateError = this.invalidDateMessage || (value ? this.ageError(value) : null);
             const next = { ...this.errors };
-            if (ageError) {
-                next.dateOfBirth = ageError;
+            if (dateError) {
+                next.dateOfBirth = dateError;
             } else {
                 delete next.dateOfBirth;
             }
@@ -436,7 +438,9 @@ export default class OptimaPersonalInfo extends LightningElement {
         if (!errors.mobilePhone && !isValidPhone(this.values.mobilePhone)) {
             errors.mobilePhone = this.L.errPhone;
         }
-        if (!errors.dateOfBirth && this.ageError(this.values.dateOfBirth)) {
+        if (this.invalidDateMessage) {
+            errors.dateOfBirth = this.invalidDateMessage;
+        } else if (!errors.dateOfBirth && this.ageError(this.values.dateOfBirth)) {
             errors.dateOfBirth = this.ageError(this.values.dateOfBirth);
         }
         Object.assign(errors, this.validateRequest(errors));

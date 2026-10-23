@@ -1,5 +1,5 @@
 <template>
-    <section class="panel">
+    <section lwc:if={enabled} class="panel">
         <div class="panel-head">
             <h2 class="panel-title">
                 <span class="title-tile"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
@@ -27,8 +27,7 @@
                         <template lwc:if={m.open}>
                             <div class="mail-body">
                                 <template lwc:if={m.bodyLoaded}>
-                                    <iframe class="mail-frame" title={L.preview} data-id={m.id}
-                                        sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+                                    <div class="mail-frame" role="document" aria-label={L.preview} data-id={m.id} lwc:dom="manual"></div>
                                 </template>
                                 <template lwc:else><p class="muted">{L.loading}</p></template>
                             </div>

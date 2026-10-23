@@ -68,7 +68,8 @@
 .mail-frame {
     display: block;
     width: 100%;
-    height: 640px;
+    max-height: 640px;
+    overflow: auto;
     border: 1px solid var(--o-line);
     border-radius: 8px;
     background: #fff;
@@ -90,5 +91,5 @@
 @media (max-width: 700px) {
     .mail-head { grid-template-columns: 14px 28px minmax(0, 1fr); }
     .mail-date { grid-column: 3; }
-    .mail-frame { height: 520px; }
+    .mail-frame { max-height: 520px; }
 }

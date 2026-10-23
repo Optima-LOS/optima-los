@@ -249,7 +249,7 @@ const EN = {
     secAddress: 'Address',
     secEmployment: 'Your business & income',
     nit: 'NIT',
-    nitHint: 'Your DUI number (00000000-0) or the 14-digit NIT (0000-000000-000-0). For most people it is the same number as their DUI.',
+    nitHint: 'Your DUI number (00000000-0) or the 14-digit NIT (0000-000000-000-0).',
     gender: 'Gender',
     maritalStatus: 'Marital status',
     nationality: 'Nationality',
@@ -340,9 +340,9 @@ const EN = {
     resumeSubtitleOtp: 'Enter the email you registered with and your application number. We will send you a verification code.',
 
     // existing customer
-    existingFoundTitle: 'We already found your records',
-    existingFoundText: 'This email already belongs to an Optima customer. Continue as an existing customer: confirm your email and DUI, and we will prefill your new application with your details.',
-    existingContinue: 'Continue as existing customer',
+    existingFoundTitle: 'Welcome back! You’re already an Optima customer',
+    existingFoundText: 'We found this email in our records, so you don’t need to register again. Just verify your identity with your email and DUI, and we’ll start your new application with your details already filled in.',
+    existingContinue: 'Verify and continue',
     close: 'Close',
     existingEyebrow: 'Existing customer',
     existingTitle: 'Welcome back',
@@ -581,7 +581,7 @@ const ES = {
     secAddress: 'Dirección',
     secEmployment: 'Tu negocio e ingresos',
     nit: 'NIT',
-    nitHint: 'Tu número de DUI (00000000-0) o el NIT de 14 dígitos (0000-000000-000-0). Para la mayoría de personas es el mismo número de su DUI.',
+    nitHint: 'Tu número de DUI (00000000-0) o el NIT de 14 dígitos (0000-000000-000-0).',
     gender: 'Género',
     maritalStatus: 'Estado civil',
     nationality: 'Nacionalidad',
@@ -671,9 +671,9 @@ const ES = {
     resumeSubtitleOtp: 'Ingresa el correo con el que te registraste y tu número de solicitud. Te enviaremos un código de verificación.',
 
     // cliente existente
-    existingFoundTitle: 'Ya encontramos tus datos',
-    existingFoundText: 'Este correo ya pertenece a un cliente de Optima. Continúa como cliente existente: confirma tu correo y tu DUI, y prellenaremos tu nueva solicitud con tus datos.',
-    existingContinue: 'Continuar como cliente existente',
+    existingFoundTitle: '¡Qué gusto tenerte de vuelta! Ya eres cliente de Optima',
+    existingFoundText: 'Encontramos este correo en nuestros registros, así que no necesitas registrarte de nuevo. Solo verifica tu identidad con tu correo y tu DUI, y comenzaremos tu nueva solicitud con tus datos ya completados.',
+    existingContinue: 'Verificar y continuar',
     close: 'Cerrar',
     existingEyebrow: 'Cliente existente',
     existingTitle: 'Qué bueno verte de nuevo',
