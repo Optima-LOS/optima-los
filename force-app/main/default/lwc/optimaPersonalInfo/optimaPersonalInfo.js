@@ -3,13 +3,13 @@ import getProducts from '@salesforce/apex/OptimaPortalController.getProducts';
 import { LABELS, OPTIONS, format, getLang, localizedOptions, subscribe } from 'c/optimaI18n';
 import {
     DUI_NUMBER_PATTERN,
-    DUI_PATTERN,
+    NIT_PATTERN,
     ageFrom,
     formatCurrency,
     formatDuiNumber,
+    formatNit,
     isValidPhone,
     localizeProduct,
-    normalizeDui,
     normalizePhone,
     siteUrl
 } from 'c/optimaShared';
@@ -24,11 +24,12 @@ const SECTIONS = [
         titleKey: 'secIdentity',
         fields: [
             // Captured at registration: shown read-only here.
-            { name: 'firstName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
-            { name: 'lastName', type: 'text', required: true, readonly: true, maxlength: 80, hintKey: 'fromRegistration' },
-            { name: 'dui', type: 'text', required: true, maxlength: 20, hintKey: 'duiHint' },
-            // DUI format: since 2022 a Salvadoran's NIT is their DUI number.
-            { name: 'nit', type: 'text', optional: true, maxlength: 10, inputmode: 'numeric', placeholder: '00000000-0', hintKey: 'nitHint' },
+            { name: 'firstName', type: 'text', required: true, readonly: true, maxlength: 80 },
+            { name: 'lastName', type: 'text', required: true, readonly: true, maxlength: 80 },
+            // Salvadoran DUI only: 00000000-0.
+            { name: 'dui', type: 'text', required: true, maxlength: 10, inputmode: 'numeric', placeholder: '00000000-0', hintKey: 'duiHint' },
+            // DUI format (a Salvadoran adult's NIT is their DUI since 2022) or the 14-digit NIT (residents, foreigners).
+            { name: 'nit', type: 'text', optional: true, maxlength: 17, inputmode: 'numeric', placeholder: '00000000-0', hintKey: 'nitHint' },
             { name: 'dateOfBirth', type: 'date', required: true },
             { name: 'gender', type: 'select', required: true, options: 'gender' },
             { name: 'maritalStatus', type: 'select', required: true, options: 'maritalStatus' },
@@ -39,8 +40,8 @@ const SECTIONS = [
         key: 'contact',
         titleKey: 'secContact',
         fields: [
-            { name: 'email', type: 'email', readonly: true, hintKey: 'emailLocked' },
-            { name: 'mobilePhone', type: 'tel', required: true, readonly: true, maxlength: 25, inputmode: 'tel', hintKey: 'fromRegistration' }
+            { name: 'email', type: 'email', readonly: true },
+            { name: 'mobilePhone', type: 'tel', required: true, readonly: true, maxlength: 25, inputmode: 'tel' }
         ]
     },
     {
@@ -266,8 +267,16 @@ export default class OptimaPersonalInfo extends LightningElement {
         return OPTIONS.employmentType.some((option) => option.value === segment && option.category === 'Business');
     }
 
+    /** Earliest birth date offered in the calendar: 100 years ago. */
+    get minBirthDate() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear() - 100}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
+
     get sections() {
         const maxBirthDate = this.maxBirthDate;
+        const minBirthDate = this.minBirthDate;
         return this.allSections.map((section, index) => ({
             key: section.key,
             index: index + 1,
@@ -297,12 +306,14 @@ export default class OptimaPersonalInfo extends LightningElement {
                     isSelect: field.type === 'select',
                     isTextarea: field.type === 'textarea',
                     isRange: field.type === 'range',
+                    isDate: field.type === 'date',
                     suffix: field.suffixKey ? this.L[field.suffixKey] : null,
                     fillStyle: field.type === 'range' ? this.fill(value, field.min, field.max) : null,
                     options: field.options
                         ? localizedOptions(field.options, this.lang, value).filter((option) => field.name !== 'employmentType' || segmentAllowed(option))
                         : null,
                     max: field.type === 'date' ? maxBirthDate : field.max,
+                    min: field.type === 'date' ? minBirthDate : field.min,
                     cssClass: classes.join(' '),
                     inputClass: field.prefix ? 'o-input has-prefix' : 'o-input'
                 };
@@ -366,10 +377,10 @@ export default class OptimaPersonalInfo extends LightningElement {
         const field = event.target.dataset.field;
         let value = event.target.value;
         if (field === 'dui') {
-            value = normalizeDui(value);
+            value = formatDuiNumber(value);
             event.target.value = value;
         } else if (field === 'nit') {
-            value = formatDuiNumber(value);
+            value = formatNit(value);
             event.target.value = value;
         } else if (field === 'mobilePhone') {
             value = normalizePhone(value);
@@ -377,8 +388,8 @@ export default class OptimaPersonalInfo extends LightningElement {
         }
         this.values = { ...this.values, [field]: value };
         if (field === 'dateOfBirth') {
-            // Flag an underage date as soon as it is entered (typed dates can bypass the picker's max).
-            const ageError = this.ageError(value);
+            // Flag an underage date as soon as it is entered; an empty or unfinished date is checked on save.
+            const ageError = value ? this.ageError(value) : null;
             const next = { ...this.errors };
             if (ageError) {
                 next.dateOfBirth = ageError;
@@ -409,11 +420,11 @@ export default class OptimaPersonalInfo extends LightningElement {
                 errors[name] = this.L.errRequired;
             }
         });
-        if (!errors.dui && !DUI_PATTERN.test(String(this.values.dui).trim().replace(/\s+/g, ' '))) {
+        if (!errors.dui && !DUI_NUMBER_PATTERN.test(String(this.values.dui).trim())) {
             errors.dui = this.L.errDui;
         }
         const nit = String(this.values.nit || '').trim();
-        if (nit && !DUI_NUMBER_PATTERN.test(nit)) {
+        if (nit && !NIT_PATTERN.test(nit)) {
             errors.nit = this.L.errNit;
         }
         // Read-only here (from registration); numbers saved before the El Salvador-only rule stay valid.

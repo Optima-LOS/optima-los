@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- File formats applicants may upload for this document. Leave blank to allow PDF, JPG and PNG. Photos are converted to JPG on upload, so JPG and PNG are treated as photos. --></help>
+    <label><!-- Allowed Formats --></label>
+    <name>Allowed_Formats__c</name>
+    <picklistValues>
+        <masterLabel>JPG</masterLabel>
+        <translation><!-- JPG --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>PDF</masterLabel>
+        <translation><!-- PDF --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>PNG</masterLabel>
+        <translation><!-- PNG --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

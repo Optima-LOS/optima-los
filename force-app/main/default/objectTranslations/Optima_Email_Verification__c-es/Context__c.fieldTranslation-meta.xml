@@ -3,15 +3,15 @@
     <label>Contexto</label>
     <name>Context__c</name>
     <picklistValues>
+        <masterLabel>Existing Customer</masterLabel>
+        <translation>Cliente existente</translation>
+    </picklistValues>
+    <picklistValues>
         <masterLabel>Registration</masterLabel>
         <translation>Registro</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Resume</masterLabel>
         <translation>Reanudar</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Existing Customer</masterLabel>
-        <translation>Cliente existente</translation>
     </picklistValues>
 </CustomFieldTranslation>

@@ -238,3 +238,97 @@
     font-size: 12px;
     color: var(--o-muted);
 }
+/* Label with an optional help icon: the help text shows on hover, keyboard focus or tap. */
+.label-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.help {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--o-muted);
+    cursor: help;
+}
+
+.help svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.help:hover,
+.help:focus-visible {
+    color: var(--o-navy);
+    outline: none;
+}
+
+.help:focus-visible {
+    box-shadow: var(--o-focus);
+}
+
+.help-tip {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 260px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--o-ink);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    box-shadow: var(--o-shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.help-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--o-ink);
+}
+
+.help:hover .help-tip,
+.help:focus .help-tip {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* One column on phones: labels sit at the left edge, so the tip opens to the right of the icon. */
+@media (max-width: 720px) {
+    .help-tip {
+        left: -8px;
+        transform: none;
+        max-width: 220px;
+    }
+
+    .help-tip::after {
+        left: 13px;
+        transform: none;
+    }
+}

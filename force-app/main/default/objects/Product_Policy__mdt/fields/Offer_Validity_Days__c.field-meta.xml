@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Offer_Validity_Days__c</fullName>
     <description>Days the approval offer stays valid.</description>
-    <label>Offer Validity (days)</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Offer Validity (days)</label>
     <precision>3</precision>
     <required>false</required>
     <scale>0</scale>

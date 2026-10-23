@@ -9,4 +9,24 @@
         <value>Documentos del producto</value>
     </caseValues>
     <gender>Masculine</gender>
+    <layouts>
+        <layout>Product Document Layout</layout>
+        <sections>
+            <label><!-- Document --></label>
+            <section>Document</section>
+        </sections>
+        <sections>
+            <label><!-- Shown to the Applicant --></label>
+            <section>Shown to the Applicant</section>
+        </sections>
+        <sections>
+            <label><!-- System Information --></label>
+            <section>System Information</section>
+        </sections>
+        <sections>
+            <label><!-- Upload Rules --></label>
+            <section>Upload Rules</section>
+        </sections>
+    </layouts>
+    <nameFieldLabel><!-- Product Document Name --></nameFieldLabel>
 </CustomObjectTranslation>

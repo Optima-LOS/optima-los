@@ -9,7 +9,6 @@
     <relationshipLabel>Financial Accounts</relationshipLabel>
     <relationshipName>Financial_Accounts</relationshipName>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <type>Lookup</type>
 </CustomField>

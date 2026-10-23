@@ -25,6 +25,6 @@
     <label>Optima Credit Grade Rules V1</label>
     <rank>1</rank>
     <startDate>2026-10-22T00:00:00.000Z</startDate>
-    <status>Active</status>
+    <status>Draft</status>
     <versionNumber>1</versionNumber>
 </DecisionMatrixDefinitionVersion>

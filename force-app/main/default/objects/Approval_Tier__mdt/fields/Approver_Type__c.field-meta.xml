@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Approver_Type__c</fullName>
     <description>Jefe de Agencia or Comité.</description>
-    <label>Approver Type</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Approver Type</label>
     <length>60</length>
     <required>false</required>
     <type>Text</type>

@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Max_Term__c</fullName>
     <description>Longest term in months.</description>
-    <label>Max Term (months)</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Max Term (months)</label>
     <precision>3</precision>
     <required>false</required>
     <scale>0</scale>

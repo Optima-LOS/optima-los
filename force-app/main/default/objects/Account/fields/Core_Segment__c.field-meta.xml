@@ -2,12 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Core_Segment__c</fullName>
     <description>Commercial segment from the core banking system: Microempresa Informal, Microempresa Formal or Pyme. Shown on Customer 360.</description>
+    <externalId>false</externalId>
     <inlineHelpText>Commercial segment from the core banking system.</inlineHelpText>
     <label>Commercial Segment</label>
     <length>60</length>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Text</type>
     <unique>false</unique>
 </CustomField>

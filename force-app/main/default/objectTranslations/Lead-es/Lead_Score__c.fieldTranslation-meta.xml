@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Años en el negocio (30) + ventas (25) + DUI (10) + feria o call center (15) + monto dentro de política (20). --></help>
     <label>Puntaje del prospecto</label>
     <name>Lead_Score__c</name>
 </CustomFieldTranslation>

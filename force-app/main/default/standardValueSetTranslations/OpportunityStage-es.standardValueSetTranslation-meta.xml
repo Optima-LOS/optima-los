@@ -5,11 +5,51 @@
         <translation>Solicitud enviada</translation>
     </valueTranslation>
     <valueTranslation>
+        <masterLabel>Awaiting Approval</masterLabel>
+        <translation>En espera de aprobación</translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Closed Lost</masterLabel>
+        <translation><!-- Closed Lost --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Closed Won</masterLabel>
+        <translation><!-- Closed Won --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Id. Decision Makers</masterLabel>
+        <translation><!-- Id. Decision Makers --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Needs Analysis</masterLabel>
+        <translation><!-- Needs Analysis --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Negotiation/Review</masterLabel>
+        <translation><!-- Negotiation/Review --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Perception Analysis</masterLabel>
+        <translation><!-- Perception Analysis --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Proposal/Price Quote</masterLabel>
+        <translation><!-- Proposal/Price Quote --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Prospecting</masterLabel>
+        <translation><!-- Prospecting --></translation>
+    </valueTranslation>
+    <valueTranslation>
+        <masterLabel>Qualification</masterLabel>
+        <translation><!-- Qualification --></translation>
+    </valueTranslation>
+    <valueTranslation>
         <masterLabel>Under Review</masterLabel>
         <translation>En revisión</translation>
     </valueTranslation>
     <valueTranslation>
-        <masterLabel>Awaiting Approval</masterLabel>
-        <translation>En espera de aprobación</translation>
+        <masterLabel>Value Proposition</masterLabel>
+        <translation><!-- Value Proposition --></translation>
     </valueTranslation>
 </StandardValueSetTranslation>

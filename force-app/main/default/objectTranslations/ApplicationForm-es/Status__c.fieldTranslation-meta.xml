@@ -3,20 +3,12 @@
     <label>Estado</label>
     <name>Status__c</name>
     <picklistValues>
-        <masterLabel>Registered</masterLabel>
-        <translation>Registrada</translation>
+        <masterLabel>Approved</masterLabel>
+        <translation>Aprobada</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>In Progress</masterLabel>
         <translation>En proceso</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Submitted</masterLabel>
-        <translation>Enviada</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Under Review</masterLabel>
-        <translation>En revisión</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>More Information Required</masterLabel>
@@ -27,11 +19,19 @@
         <translation>Pendiente de aprobación del gerente</translation>
     </picklistValues>
     <picklistValues>
-        <masterLabel>Approved</masterLabel>
-        <translation>Aprobada</translation>
+        <masterLabel>Registered</masterLabel>
+        <translation>Registrada</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Rejected</masterLabel>
         <translation>Rechazada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Submitted</masterLabel>
+        <translation>Enviada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Under Review</masterLabel>
+        <translation>En revisión</translation>
     </picklistValues>
 </CustomFieldTranslation>

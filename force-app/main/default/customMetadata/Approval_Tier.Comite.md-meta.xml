@@ -3,12 +3,12 @@
     <label>Comité de Crédito (más de $5,000)</label>
     <protected>false</protected>
     <values>
-        <field>Max_Amount__c</field>
-        <value xsi:nil="true"/>
-    </values>
-    <values>
         <field>Approver_Type__c</field>
         <value xsi:type="xsd:string">Comité</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:nil="true"/>
     </values>
     <values>
         <field>Slack_Target__c</field>

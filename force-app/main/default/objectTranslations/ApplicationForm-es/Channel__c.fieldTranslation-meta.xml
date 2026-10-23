@@ -3,8 +3,8 @@
     <label>Canal</label>
     <name>Channel__c</name>
     <picklistValues>
-        <masterLabel>Website</masterLabel>
-        <translation>Sitio web</translation>
+        <masterLabel>Campaign</masterLabel>
+        <translation>Campaña</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Email</masterLabel>
@@ -19,7 +19,7 @@
         <translation>Visita en agencia</translation>
     </picklistValues>
     <picklistValues>
-        <masterLabel>Campaign</masterLabel>
-        <translation>Campaña</translation>
+        <masterLabel>Website</masterLabel>
+        <translation>Sitio web</translation>
     </picklistValues>
 </CustomFieldTranslation>

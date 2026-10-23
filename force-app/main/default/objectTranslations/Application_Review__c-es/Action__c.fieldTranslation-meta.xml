@@ -11,15 +11,15 @@
         <translation>Aprobación final</translation>
     </picklistValues>
     <picklistValues>
+        <masterLabel>More Information Requested</masterLabel>
+        <translation>Más información solicitada</translation>
+    </picklistValues>
+    <picklistValues>
         <masterLabel>Owner Changed</masterLabel>
         <translation>Cambio de responsable</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Rejected</masterLabel>
         <translation>Rechazada</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>More Information Requested</masterLabel>
-        <translation>Más información solicitada</translation>
     </picklistValues>
 </CustomFieldTranslation>

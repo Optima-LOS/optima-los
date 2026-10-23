@@ -54,7 +54,7 @@
                         </div>
                         <div class={idNumberClass}>
                             <label class="o-label" for="idNumber">{L.dui}<span class="o-req">*</span></label>
-                            <input id="idNumber" class="o-input mono" type="text" autocomplete="off" maxlength="20" value={idNumber} data-field="idNumber" oninput={handleInput} />
+                            <input id="idNumber" class="o-input mono" type="text" autocomplete="off" inputmode="numeric" maxlength="10" placeholder="00000000-0" value={idNumber} data-field="idNumber" oninput={handleInput} />
                             <template lwc:if={errors.idNumber}><span class="o-error-text">{errors.idNumber}</span></template>
                             <template lwc:else><span class="o-hint">{L.duiHint}</span></template>
                         </div>

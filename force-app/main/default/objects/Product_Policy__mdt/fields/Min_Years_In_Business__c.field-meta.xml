@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Min_Years_In_Business__c</fullName>
     <description>Minimum years the business must have operated.</description>
-    <label>Min Years in Business</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Min Years in Business</label>
     <precision>4</precision>
     <required>false</required>
     <scale>1</scale>

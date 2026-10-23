@@ -3,11 +3,11 @@
     <label>Etapa de revisión</label>
     <name>Review_Stage__c</name>
     <picklistValues>
-        <masterLabel>Loan Officer</masterLabel>
-        <translation>Oficial de crédito</translation>
-    </picklistValues>
-    <picklistValues>
         <masterLabel>Loan Manager</masterLabel>
         <translation>Gerente de crédito</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Loan Officer</masterLabel>
+        <translation>Oficial de crédito</translation>
     </picklistValues>
 </CustomFieldTranslation>

@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Slack_Target__c</fullName>
     <description>Where the decision card goes: DM (to the approver) or a channel such as #comite-credito.</description>
-    <label>Slack Target</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Slack Target</label>
     <length>80</length>
     <required>false</required>
     <type>Text</type>

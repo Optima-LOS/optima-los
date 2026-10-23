@@ -3,12 +3,9 @@
     <fullName>Est_Monthly_Sales__c</fullName>
     <description>Estimated monthly sales (USD), as told by the prospect.</description>
     <label>Ventas Mensuales Est.</label>
-    <externalId>false</externalId>
     <precision>16</precision>
     <required>false</required>
     <scale>2</scale>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Currency</type>
-    <unique>false</unique>
 </CustomField>

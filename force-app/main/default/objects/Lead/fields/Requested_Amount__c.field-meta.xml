@@ -3,12 +3,9 @@
     <fullName>Requested_Amount__c</fullName>
     <description>Loan amount the prospect asked for (USD).</description>
     <label>Monto Solicitado</label>
-    <externalId>false</externalId>
     <precision>16</precision>
     <required>false</required>
     <scale>2</scale>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Currency</type>
-    <unique>false</unique>
 </CustomField>

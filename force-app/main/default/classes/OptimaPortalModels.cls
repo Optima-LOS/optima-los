@@ -169,6 +169,21 @@ public class OptimaPortalModels {
         /** Why the reviewer rejected this document (only for rejected documents). */
         @AuraEnabled
         public String reviewNote;
+        /** Upload rules for this document: formats (PDF, JPG, PNG) and size range of the picked file. */
+        @AuraEnabled
+        public List<String> allowedFormats;
+        @AuraEnabled
+        public Decimal minSizeKb;
+        @AuraEnabled
+        public Decimal maxSizeMb;
+        /** Limit for PDFs, which are uploaded as-is (photos are compressed first). */
+        @AuraEnabled
+        public Decimal pdfMaxSizeMb;
+        /** Bytes of the uploaded file; counts toward the application's total allowance. */
+        @AuraEnabled
+        public Long fileSize;
+        @AuraEnabled
+        public Decimal totalLimitMb;
     }
 
     public class ApplicationDTO {

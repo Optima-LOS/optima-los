@@ -361,6 +361,64 @@ public with sharing class OptimaApplicationRecordController {
         return changes;
     }
 
+    public class EmailItem {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String subject;
+        @AuraEnabled public String fromAddress;
+        @AuraEnabled public String toAddress;
+        @AuraEnabled public Datetime messageDate;
+        @AuraEnabled public Boolean incoming;
+        @AuraEnabled public Boolean hasHtml;
+    }
+
+    // Emails logged against the application, newest first, for the Emails card. Bodies load one at a time with getEmailBody.
+    @AuraEnabled
+    public static List<EmailItem> getEmails(Id recordId) {
+        List<EmailItem> items = new List<EmailItem>();
+        if (!canRead(recordId)) {
+            return items;
+        }
+        for (EmailMessage m : [
+            SELECT Id, Subject, FromAddress, FromName, ToAddress, MessageDate, Incoming, HtmlBody
+            FROM EmailMessage WHERE RelatedToId = :recordId
+            WITH SYSTEM_MODE ORDER BY MessageDate DESC, Id DESC LIMIT 50
+        ]) {
+            EmailItem e = new EmailItem();
+            e.id = m.Id;
+            e.subject = m.Subject;
+            e.fromAddress = String.isBlank(m.FromAddress) ? m.FromName : m.FromAddress;
+            e.toAddress = m.ToAddress;
+            e.messageDate = m.MessageDate;
+            e.incoming = m.Incoming;
+            e.hasHtml = String.isNotBlank(m.HtmlBody);
+            items.add(e);
+        }
+        return items;
+    }
+
+    // HTML body of one email (plain text wrapped in <pre> when there is no HTML), for the preview frame.
+    @AuraEnabled
+    public static String getEmailBody(Id emailId) {
+        List<EmailMessage> messages = [
+            SELECT RelatedToId, HtmlBody, TextBody FROM EmailMessage WHERE Id = :emailId WITH SYSTEM_MODE LIMIT 1
+        ];
+        if (messages.isEmpty() || !canRead(messages[0].RelatedToId)) {
+            return null;
+        }
+        EmailMessage m = messages[0];
+        if (String.isNotBlank(m.HtmlBody)) {
+            return m.HtmlBody;
+        }
+        return '<pre style="margin:0;padding:16px;font-family:Arial,sans-serif;font-size:14px;line-height:22px;white-space:pre-wrap;">' +
+            (m.TextBody == null ? '' : m.TextBody.escapeHtml4()) + '</pre>';
+    }
+
+    // Emails are read in system mode (many are logged by the guest user), so the user must be able to see the application.
+    private static Boolean canRead(Id recordId) {
+        return recordId != null &&
+            ![SELECT Id FROM ApplicationForm WHERE Id = :recordId WITH USER_MODE LIMIT 1].isEmpty();
+    }
+
     @TestVisible
     private static FieldChange toChange(String id, String field, Object oldValue, Object newValue, String userName, Datetime changedDate) {
         FieldChange c = new FieldChange();

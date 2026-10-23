@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>RNPN_Result__c</fullName>
     <description>Simulated DUI validation result.</description>
-    <label>RNPN Result</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>RNPN Result</label>
     <length>120</length>
     <required>false</required>
     <type>Text</type>

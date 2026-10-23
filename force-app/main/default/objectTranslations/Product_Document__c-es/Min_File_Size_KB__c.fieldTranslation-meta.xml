@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Smallest file, in KB, accepted for this document. Blank = no minimum; empty files are always refused. --></help>
+    <label><!-- Min File Size (KB) --></label>
+    <name>Min_File_Size_KB__c</name>
+</CustomFieldTranslation>

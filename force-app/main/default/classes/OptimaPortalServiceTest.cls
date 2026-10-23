@@ -220,12 +220,15 @@ private class OptimaPortalServiceTest {
     }
 
     @IsTest
-    static void nitUsesTheDuiFormat() {
+    static void nitAcceptsTheDuiAndThe14DigitFormats() {
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit('012345678'));
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit(' 01234567-8 '));
+        // The 14-digit NIT (companies, foreigners, permanent residents).
+        Assert.areEqual('0614-150590-101-2', OptimaPortalService.normalizeNit('0614-150590-101-2'));
+        Assert.areEqual('9483-010185-001-7', OptimaPortalService.normalizeNit('94830101850017'));
         Assert.isNull(OptimaPortalService.normalizeNit(''));
         Assert.isNull(OptimaPortalService.normalizeNit(null));
-        for (String invalid : new List<String>{ '0614-150590-101-2', '1234567', 'ABCDEFGHI', '01234567-89' }) {
+        for (String invalid : new List<String>{ '1234567', 'ABCDEFGHI', '01234567-89', '0614-150590-10', '0614-150590-101-23' }) {
             try {
                 OptimaPortalService.normalizeNit(invalid);
                 Assert.fail('Expected INVALID_NIT for ' + invalid);
@@ -239,14 +242,14 @@ private class OptimaPortalServiceTest {
     static void duiAndEmailAreNormalised() {
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui('01234567-8'));
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui(' 012345678 '));
-        // Any ID number (passport, national ID, SSN) is accepted.
-        Assert.areEqual('X1234567', OptimaPortalService.normalizeDui(' x1234567 '));
-        Assert.areEqual('123-45-6789', OptimaPortalService.normalizeDui('123-45-6789'));
-        try {
-            OptimaPortalService.normalizeDui('12');
-            Assert.fail('Expected INVALID_DUI');
-        } catch (Exception e) {
-            assertCode('INVALID_DUI', e);
+        // Salvadoran DUI only: passport-style and other ID numbers are rejected.
+        for (String invalid : new List<String>{ '12', ' x1234567 ', '97461396524856184984', '0123456789', 'ABCDEFGHI', null }) {
+            try {
+                OptimaPortalService.normalizeDui(invalid);
+                Assert.fail('Expected INVALID_DUI for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_DUI', e);
+            }
         }
 
         Assert.areEqual('ana.perez@example.com', OptimaPortalService.normalizeEmail(' Ana.Perez@Example.COM '));

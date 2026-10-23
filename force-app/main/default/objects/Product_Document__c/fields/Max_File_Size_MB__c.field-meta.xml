@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Max_File_Size_MB__c</fullName>
+    <description>Largest file (MB) applicants may pick for this document. PDFs are also capped by the portal setting Max File Size MB, because they are uploaded as-is.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Largest file, in MB, accepted for this document (up to 20). Photos are compressed before upload; PDFs are also limited by the portal&apos;s PDF limit.</inlineHelpText>
+    <label>Max File Size (MB)</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

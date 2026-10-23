@@ -3,12 +3,12 @@
     <label>Jefe de Agencia (hasta $5,000)</label>
     <protected>false</protected>
     <values>
-        <field>Max_Amount__c</field>
-        <value xsi:type="xsd:double">5000.0</value>
-    </values>
-    <values>
         <field>Approver_Type__c</field>
         <value xsi:type="xsd:string">Jefe de Agencia</value>
+    </values>
+    <values>
+        <field>Max_Amount__c</field>
+        <value xsi:type="xsd:double">5000.0</value>
     </values>
     <values>
         <field>Slack_Target__c</field>

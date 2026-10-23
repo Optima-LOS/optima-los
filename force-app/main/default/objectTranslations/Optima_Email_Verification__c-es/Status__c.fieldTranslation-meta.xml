@@ -3,19 +3,19 @@
     <label>Estado</label>
     <name>Status__c</name>
     <picklistValues>
-        <masterLabel>Pending</masterLabel>
-        <translation>Pendiente</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Verified</masterLabel>
-        <translation>Verificado</translation>
-    </picklistValues>
-    <picklistValues>
         <masterLabel>Expired</masterLabel>
         <translation>Vencido</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Locked</masterLabel>
         <translation>Bloqueado</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pending</masterLabel>
+        <translation>Pendiente</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Verified</masterLabel>
+        <translation>Verificado</translation>
     </picklistValues>
 </CustomFieldTranslation>

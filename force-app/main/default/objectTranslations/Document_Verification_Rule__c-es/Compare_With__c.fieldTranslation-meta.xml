@@ -4,6 +4,18 @@
     <label>Comparar con</label>
     <name>Compare_With__c</name>
     <picklistValues>
+        <masterLabel>Address</masterLabel>
+        <translation>Dirección</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Date of Birth</masterLabel>
+        <translation>Fecha de nacimiento del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Email</masterLabel>
+        <translation>Correo del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
         <masterLabel>Applicant First Name</masterLabel>
         <translation>Nombre del solicitante</translation>
     </picklistValues>
@@ -12,12 +24,36 @@
         <translation>Apellido del solicitante</translation>
     </picklistValues>
     <picklistValues>
-        <masterLabel>Applicant Date of Birth</masterLabel>
-        <translation>Fecha de nacimiento del solicitante</translation>
+        <masterLabel>Applicant Phone</masterLabel>
+        <translation>Teléfono del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Business or Company Name</masterLabel>
+        <translation>Nombre del negocio o empresa</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Customer Segment</masterLabel>
+        <translation>Segmento de cliente</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>DUI Number</masterLabel>
         <translation>Número de DUI</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Department</masterLabel>
+        <translation>Departamento</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Economic Activity</masterLabel>
+        <translation>Actividad económica</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Monthly Sales / Income</masterLabel>
+        <translation>Ventas / ingreso mensual</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Municipality</masterLabel>
+        <translation>Municipio</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>NIT Number</masterLabel>
@@ -28,63 +64,7 @@
         <translation>Nacionalidad</translation>
     </picklistValues>
     <picklistValues>
-        <masterLabel>Address</masterLabel>
-        <translation>Dirección</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Municipality</masterLabel>
-        <translation>Municipio</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Department</masterLabel>
-        <translation>Departamento</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Monthly Sales / Income</masterLabel>
-        <translation>Ventas / ingreso mensual</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Customer Segment</masterLabel>
-        <translation>Segmento de cliente</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Business or Company Name</masterLabel>
-        <translation>Nombre del negocio o empresa</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Economic Activity</masterLabel>
-        <translation>Actividad económica</translation>
-    </picklistValues>
-    <picklistValues>
         <masterLabel>Years in Business</masterLabel>
         <translation>Años en el negocio</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Applicant Email</masterLabel>
-        <translation>Correo del solicitante</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Applicant Phone</masterLabel>
-        <translation>Teléfono del solicitante</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Date_of_Birth__c</masterLabel>
-        <translation>Fecha de nacimiento</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Email__c</masterLabel>
-        <translation>Correo electrónico</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>First_Name__c</masterLabel>
-        <translation>Nombre</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Last_Name__c</masterLabel>
-        <translation>Apellido</translation>
-    </picklistValues>
-    <picklistValues>
-        <masterLabel>Mobile_Phone__c</masterLabel>
-        <translation>Celular</translation>
     </picklistValues>
 </CustomFieldTranslation>

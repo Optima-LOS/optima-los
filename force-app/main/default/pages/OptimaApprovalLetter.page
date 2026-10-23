@@ -6,74 +6,99 @@
 <style type="text/css">
     @page {
         size: letter;
-        margin: 0 0 26mm 0;
-        @bottom-left { content: element(footer); }
+        margin: 16mm 20mm 24mm 20mm;
+        @bottom-center { content: element(footer); }
     }
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #1a1a2e; line-height: 1.5; margin: 0; }
-    .footer { position: running(footer); margin: 0 20mm; border-top: 1px solid #dcdde6; padding-top: 6pt; font-size: 8pt; color: #7a7a8c; }
-    .band { background-color: #0A0045; color: #ffffff; padding: 14pt 20mm 12pt 20mm; }
-    .band td { color: #ffffff; vertical-align: middle; }
-    .tagline { font-size: 8.5pt; color: #c9c6ec; }
-    .meta { text-align: right; font-size: 9pt; color: #ffffff; }
-    .accent { height: 4pt; background-color: #8DC63F; }
-    .content { padding: 22pt 20mm 0 20mm; }
-    h1 { font-size: 15pt; color: #0A0045; margin: 0 0 14pt 0; font-weight: bold; }
-    p { margin: 0 0 10pt 0; }
-    table.details { width: 100%; border-collapse: collapse; margin: 6pt 0 16pt 0; }
-    table.details td { padding: 7pt 10pt; border-bottom: 1px solid #e6e7ee; font-size: 10.5pt; }
-    table.details td.label { width: 42%; background-color: #f3f4f8; color: #4a4a5c; }
-    table.details td.amount { font-weight: bold; color: #0A0045; font-size: 12pt; }
-    .signature { margin-top: 34pt; }
-    .line { width: 240pt; border-top: 1px solid #1a1a2e; padding-top: 4pt; }
-    .muted { color: #6a6a7c; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 9.6pt; color: #1f1f2b; line-height: 1.42; margin: 0; }
+    .footer { position: running(footer); text-align: center; border-top: 0.6pt solid #c9c9d3; padding-top: 5pt; font-size: 7.2pt; color: #5f5f6e; }
+    .footer .sample { color: #9a9aa8; margin-top: 2pt; }
+    table.head { width: 100%; border-collapse: collapse; border-bottom: 1.4pt solid #0A0045; }
+    table.head td { vertical-align: bottom; padding-bottom: 6pt; }
+    .legal { text-align: right; font-size: 7.6pt; color: #4f4f5e; line-height: 1.35; }
+    .legal b { color: #0A0045; font-size: 8.4pt; }
+    table.meta { width: 100%; border-collapse: collapse; margin-top: 12pt; }
+    table.meta td { vertical-align: top; font-size: 9.6pt; }
+    .right { text-align: right; }
+    .subject { font-weight: bold; margin: 12pt 0 8pt 0; }
+    p { margin: 0 0 6pt 0; }
+    .section { font-size: 8.6pt; font-weight: bold; color: #0A0045; text-transform: uppercase; letter-spacing: 0.4pt; margin: 8pt 0 4pt 0; }
+    table.terms { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+    table.terms td { border: 0.6pt solid #c9c9d3; padding: 4pt 7pt; font-size: 9.3pt; vertical-align: top; }
+    table.terms td.label { width: 34%; background-color: #f4f5f9; color: #3f3f4e; }
+    table.terms td.strong { font-weight: bold; color: #0A0045; }
+    ol { margin: 0 0 6pt 0; padding-left: 15pt; }
+    ol li { margin-bottom: 2pt; }
+    .note { font-size: 8.4pt; color: #4f4f5e; }
+    .signature { margin-top: 26pt; }
+    .sigline { width: 190pt; border-top: 0.6pt solid #1f1f2b; padding-top: 3pt; font-size: 9.2pt; }
+    .muted { color: #5f5f6e; }
 </style>
 </head>
 <body>
-    <div class="footer">{!L['footer']}</div>
+    <div class="footer">
+        <div>{!L['footerContact']}</div>
+        <div class="sample">{!L['footerSample']}</div>
+    </div>
 
-    <div class="band">
-        <table width="100%" cellpadding="0" cellspacing="0">
+    <table class="head" cellpadding="0" cellspacing="0">
+        <tr>
+            <td><apex:image url="{!$Resource.OptimaLetterLogo}" height="46" /></td>
+            <td class="legal"><b>{!L['legalName']}</b><br />{!L['authorized']}</td>
+        </tr>
+    </table>
+
+    <apex:outputPanel layout="none" rendered="{!found}">
+        <table class="meta" cellpadding="0" cellspacing="0">
             <tr>
                 <td>
-                    <apex:image url="{!URLFOR($Resource.OptimaAssets, 'img/optima-sac.png')}" height="40" />
-                    <div class="tagline">{!L['tagline']}</div>
+                    <apex:outputText value="{!recipientTitle}" rendered="{!NOT(ISBLANK(recipientTitle))}" /><apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(recipientTitle))}"><br /></apex:outputPanel>
+                    <b>{!customerName}</b><br />
+                    <apex:repeat value="{!addressLines}" var="line">{!line}<br /></apex:repeat>
+                    <apex:outputText value="{!L['present']}" rendered="{!NOT(ISBLANK(L['present']))}" />
                 </td>
-                <td class="meta">
-                    {!letterDate}<br />
-                    {!L['reference']}: {!applicationNumber}
-                </td>
+                <td class="right">{!letterDate}<br />{!reference}</td>
             </tr>
         </table>
-    </div>
-    <div class="accent"></div>
 
-    <div class="content">
-        <apex:outputPanel layout="none" rendered="{!found}">
-            <h1>{!L['title']}</h1>
-            <p>{!L['dear']} {!customerName}:</p>
-            <p>{!L['intro1']} <b>{!applicationNumber}</b> {!L['intro2']}</p>
+        <div class="subject">{!IF(isLoan, L['subject'], L['subjectOther'])}</div>
+        <p>{!salutation}</p>
+        <p>{!intro}</p>
 
-            <table class="details">
-                <tr><td class="label">{!L['customer']}</td><td>{!customerName}</td></tr>
-                <tr><td class="label">{!L['number']}</td><td>{!applicationNumber}</td></tr>
-                <tr><td class="label">{!L['product']}</td><td>{!productName}</td></tr>
-                <tr><td class="label">{!L['amount']}</td><td class="amount">{!approvedAmount}</td></tr>
-            </table>
+        <div class="section">{!L['details']}</div>
+        <table class="terms" cellpadding="0" cellspacing="0">
+            <apex:repeat value="{!rows}" var="row">
+                <tr>
+                    <td class="label">{!row.label}</td>
+                    <td class="{!IF(row.strong, 'strong', '')}">{!row.value}</td>
+                </tr>
+            </apex:repeat>
+        </table>
 
-            <p>{!L['next']}</p>
+        <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(conditions))}">
+            <p><b>{!L['conditionsLabel']}</b> {!conditions}</p>
+        </apex:outputPanel>
+        <p>{!validity}</p>
 
-            <div class="signature">
-                <p class="muted">{!L['regards']}</p>
-                <div class="line">
-                    <b>{!L['signature']}</b><br />
-                    <span class="muted">Optima, {!L['tagline']}</span>
-                </div>
+        <div class="section">{!L['stepsTitle']}</div>
+        <ol>
+            <apex:repeat value="{!steps}" var="step"><li>{!step}</li></apex:repeat>
+        </ol>
+
+        <p class="note">{!L['subjectTo']}</p>
+        <p>{!L['thanks']}</p>
+        <p>{!L['regards']}</p>
+
+        <div class="signature">
+            <div class="sigline">
+                <b>{!L['signName']}</b><br />
+                {!L['signTitle']}<br />
+                <span class="muted">{!L['signOrg']}</span>
             </div>
-        </apex:outputPanel>
-        <apex:outputPanel layout="none" rendered="{!NOT(found)}">
-            <p>{!L['missing']}</p>
-        </apex:outputPanel>
-    </div>
+        </div>
+    </apex:outputPanel>
+    <apex:outputPanel layout="none" rendered="{!NOT(found)}">
+        <p style="margin-top: 16pt;">{!L['missing']}</p>
+    </apex:outputPanel>
 </body>
 </html>
 </apex:page>

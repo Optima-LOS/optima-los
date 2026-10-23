@@ -5,10 +5,11 @@ import verifyExistingCustomer from '@salesforce/apex/OptimaPortalController.veri
 import resendOtp from '@salesforce/apex/OptimaPortalController.resendOtp';
 import { LABELS, getLang, subscribe } from 'c/optimaI18n';
 import {
-    DUI_PATTERN,
+    DUI_NUMBER_PATTERN,
     EMAIL_PATTERN,
     asset,
     errorMessage,
+    formatDuiNumber,
     getParam,
     localizeProduct,
     navigate,
@@ -19,7 +20,7 @@ import {
 } from 'c/optimaShared';
 
 /**
- * Existing customers applying again: email + ID number + product. After the emailed code is verified,
+ * Existing customers applying again: email + DUI + product. After the emailed code is verified,
  * a new application is created with the customer's details prefilled and the application form opens.
  */
 export default class OptimaExistingCustomer extends LightningElement {
@@ -107,6 +108,9 @@ export default class OptimaExistingCustomer extends LightningElement {
 
     handleInput(event) {
         const field = event.target.dataset.field;
+        if (field === 'idNumber') {
+            event.target.value = formatDuiNumber(event.target.value);
+        }
         this[field] = event.target.value;
         if (this.errors[field]) {
             const next = { ...this.errors };
@@ -128,7 +132,7 @@ export default class OptimaExistingCustomer extends LightningElement {
         }
         if (!this.idNumber.trim()) {
             errors.idNumber = this.L.errRequired;
-        } else if (!DUI_PATTERN.test(this.idNumber.trim().toUpperCase())) {
+        } else if (!DUI_NUMBER_PATTERN.test(this.idNumber.trim())) {
             errors.idNumber = this.L.errDui;
         }
         this.errors = errors;
@@ -144,7 +148,7 @@ export default class OptimaExistingCustomer extends LightningElement {
         try {
             const challenge = await startExistingCustomer({
                 email: this.email.trim().toLowerCase(),
-                idNumber: this.idNumber.trim().toUpperCase(),
+                idNumber: this.idNumber.trim(),
                 productCode: this.productCode,
                 language: this.lang,
                 siteUrl: siteRootUrl(),

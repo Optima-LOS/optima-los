@@ -5,6 +5,7 @@
     <name>Manager Approval</name>
     <queueMembers>
         <users>
+            <user>gustavo.leon@optima.poc</user>
             <user>jayapratap.kothapalli@optima.poc</user>
             <user>khateeja.k@optima.poc</user>
         </users>

@@ -2,9 +2,8 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Action__c</fullName>
     <description>Continuar = proceed, Referir = needs committee, Rechazar = decline.</description>
-    <label>Action</label>
-    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Action</label>
     <required>false</required>
     <type>Picklist</type>
     <valueSet>

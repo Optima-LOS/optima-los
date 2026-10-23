@@ -9,4 +9,16 @@
         <value>Verificaciones de correo</value>
     </caseValues>
     <gender>Feminine</gender>
+    <layouts>
+        <layout>Email Verification Layout</layout>
+        <sections>
+            <label><!-- Timing --></label>
+            <section>Timing</section>
+        </sections>
+        <sections>
+            <label><!-- Verification --></label>
+            <section>Verification</section>
+        </sections>
+    </layouts>
+    <nameFieldLabel><!-- Verification Number --></nameFieldLabel>
 </CustomObjectTranslation>

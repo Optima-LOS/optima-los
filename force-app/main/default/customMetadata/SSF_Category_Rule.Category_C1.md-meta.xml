@@ -3,11 +3,11 @@
     <label>Categoría C1</label>
     <protected>false</protected>
     <values>
-        <field>Category__c</field>
-        <value xsi:type="xsd:string">C1</value>
-    </values>
-    <values>
         <field>Action__c</field>
         <value xsi:type="xsd:string">Rechazar</value>
+    </values>
+    <values>
+        <field>Category__c</field>
+        <value xsi:type="xsd:string">C1</value>
     </values>
 </CustomMetadata>

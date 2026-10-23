@@ -18,6 +18,10 @@ public class OptimaPortalException extends Exception {
     public static final String ALREADY_SUBMITTED = 'ALREADY_SUBMITTED';
     public static final String FILE_TOO_LARGE = 'FILE_TOO_LARGE';
     public static final String INVALID_FILE_TYPE = 'INVALID_FILE_TYPE';
+    // Per-document upload rules (Product Document) and the application's total upload allowance.
+    public static final String EMPTY_FILE = 'EMPTY_FILE';
+    public static final String FILE_TOO_SMALL = 'FILE_TOO_SMALL';
+    public static final String TOTAL_SIZE_EXCEEDED = 'TOTAL_SIZE_EXCEEDED';
     public static final String PERSONAL_INFO_INCOMPLETE = 'PERSONAL_INFO_INCOMPLETE';
     public static final String DOCUMENTS_MISSING = 'DOCUMENTS_MISSING';
     public static final String DECLARATION_REQUIRED = 'DECLARATION_REQUIRED';

@@ -35,6 +35,24 @@
                 <default>false</default>
                 <label>Campaign</label>
             </value>
+            <value>
+                <fullName>Branch</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Branch</label>
+            </value>
+            <value>
+                <fullName>Call Center</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Call Center</label>
+            </value>
+            <value>
+                <fullName>Digital Portal</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Digital Portal</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -61,7 +61,37 @@
         <label>Optima Credit Grade Rules V1</label>
         <rank>1</rank>
         <startDate>2026-10-22T00:00:00.000Z</startDate>
-        <status>Active</status>
+        <status>Draft</status>
         <versionNumber>1</versionNumber>
+    </versions>
+    <versions>
+        <fullName>Optima_Credit_Grade_Rules_V3</fullName>
+        <columns>
+            <columnType>Input</columnType>
+            <dataType>Text</dataType>
+            <displaySequence>1</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>RuleGrade</name>
+        </columns>
+        <columns>
+            <columnType>Output</columnType>
+            <dataType>Text</dataType>
+            <displaySequence>2</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>RuleActive</name>
+        </columns>
+        <columns>
+            <columnType>Output</columnType>
+            <dataType>Text</dataType>
+            <displaySequence>3</displaySequence>
+            <isWildcardColumn>false</isWildcardColumn>
+            <name>RuleDescription</name>
+        </columns>
+        <decisionMatrixDefinition>Optima_Credit_Grade_Rules</decisionMatrixDefinition>
+        <label>Optima Credit Grade Rules V3</label>
+        <rank>3</rank>
+        <startDate>2026-10-22T00:00:00.000Z</startDate>
+        <status>Active</status>
+        <versionNumber>3</versionNumber>
     </versions>
 </DecisionMatrixDefinition>

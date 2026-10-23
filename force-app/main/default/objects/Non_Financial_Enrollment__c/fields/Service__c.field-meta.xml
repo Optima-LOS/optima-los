@@ -9,9 +9,21 @@
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
-            <value><fullName>Taller de Educación Financiera</fullName><default>false</default><label>Taller de Educación Financiera</label></value>
-            <value><fullName>Asesoría Empresarial</fullName><default>false</default><label>Asesoría Empresarial</label></value>
-            <value><fullName>Pagos Digitales</fullName><default>false</default><label>Pagos Digitales</label></value>
+            <value>
+                <fullName>Taller de Educación Financiera</fullName>
+                <default>false</default>
+                <label>Taller de Educación Financiera</label>
+            </value>
+            <value>
+                <fullName>Asesoría Empresarial</fullName>
+                <default>false</default>
+                <label>Asesoría Empresarial</label>
+            </value>
+            <value>
+                <fullName>Pagos Digitales</fullName>
+                <default>false</default>
+                <label>Pagos Digitales</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

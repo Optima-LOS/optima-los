@@ -5,36 +5,90 @@ import { LABELS, format, getLang, subscribe } from 'c/optimaI18n';
 import { MAX_FILE_MB, errorMessage } from 'c/optimaShared';
 
 const DONE = ['Uploaded', 'Verified'];
-// Largest file the applicant may pick (any accepted type). Photos are re-encoded in the browser so
-// phone pictures stay under the Apex payload limit; PDFs are sent as-is, so they also have MAX_FILE_MB.
+// Largest file the applicant may pick when a document sets no maximum. Photos are re-encoded in the browser
+// so phone pictures stay under the Apex payload limit; PDFs are sent as-is, so they also have a PDF limit.
 const MAX_PICK_MB = 20;
+// Everything uploaded to one application together (the server enforces the same allowance).
+const TOTAL_LIMIT_MB = 100;
+const MB = 1024 * 1024;
 const MAX_IMAGE_EDGE = 1800;
 const JPEG_QUALITY = 0.82;
+const ALL_FORMATS = ['PDF', 'JPG', 'PNG'];
+const ACCEPT_BY_FORMAT = {
+    PDF: '.pdf,application/pdf',
+    JPG: '.jpg,.jpeg,image/jpeg',
+    PNG: '.png,image/png'
+};
 
-function isImage(file) {
-    return /^image\/(jpeg|png)$/.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
+/** PDF, JPG or PNG from the file name (the server matches the extension to the content), else null. */
+function formatOf(file) {
+    const match = /\.(pdf|jpe?g|png)$/i.exec(file.name || '');
+    if (!match) {
+        return null;
+    }
+    const ext = match[1].toLowerCase();
+    return ext === 'pdf' ? 'PDF' : ext === 'png' ? 'PNG' : 'JPG';
 }
 
-// The server matches the extension to the type, so a PDF must be named .pdf (photos are renamed .jpg).
-function isPdf(file) {
-    return /\.pdf$/i.test(file.name);
+function formatsOf(doc) {
+    return doc && doc.allowedFormats && doc.allowedFormats.length ? doc.allowedFormats : ALL_FORMATS;
+}
+
+/** Largest original file for the document, in bytes. */
+function maxBytesOf(doc) {
+    return (doc && doc.maxSizeMb ? Math.min(doc.maxSizeMb, MAX_PICK_MB) : MAX_PICK_MB) * MB;
+}
+
+/** Largest file the server accepts for the document: PDFs as picked, photos after compression. */
+function uploadLimitBytesOf(doc) {
+    const pdfMb = doc && doc.pdfMaxSizeMb ? doc.pdfMaxSizeMb : MAX_FILE_MB;
+    return pdfMb * MB;
+}
+
+/** "850 KB", "1.5 MB". */
+export function formatSize(bytes) {
+    const value = Number(bytes) || 0;
+    if (value < MB) {
+        return `${Math.max(1, Math.round(value / 1024))} KB`;
+    }
+    const mb = value / MB;
+    return `${mb >= 10 ? Math.round(mb) : Math.round(mb * 10) / 10} MB`;
 }
 
 /**
- * Why a picked file cannot be uploaded, as { key, values } for the i18n dictionary, or null when it is fine.
- * Only PDF, JPG and PNG are accepted; anything over MAX_PICK_MB is refused, and PDFs over MAX_FILE_MB.
+ * Why a picked file cannot be uploaded for this document, as { key, values } for the i18n dictionary,
+ * or null when it is fine: empty file, format not allowed, below the minimum or above the maximum size,
+ * PDF above the PDF limit, or the application's total allowance used up (usedBytes = already uploaded).
  */
-export function fileProblem(file) {
+export function fileProblem(file, doc, usedBytes = 0) {
     const name = file.name;
-    const image = isImage(file);
-    if (!image && !isPdf(file)) {
-        return { key: 'errFileType', values: { name } };
+    if (!file.size) {
+        return { key: 'errEmptyFile', values: { name } };
     }
-    if (file.size > MAX_PICK_MB * 1024 * 1024) {
-        return { key: 'errFileSize', values: { name, size: MAX_PICK_MB } };
+    const formats = formatsOf(doc);
+    const format = formatOf(file);
+    if (!format || !formats.includes(format)) {
+        return { key: 'errFormatNotAllowed', values: { name, formats: formats.join(', ') } };
     }
-    if (!image && file.size > MAX_FILE_MB * 1024 * 1024) {
-        return { key: 'errPdfSize', values: { name, size: MAX_FILE_MB } };
+    if (doc && doc.minSizeKb && file.size < doc.minSizeKb * 1024) {
+        return { key: 'errTooSmall', values: { name, size: formatSize(file.size), min: formatSize(doc.minSizeKb * 1024) } };
+    }
+    if (file.size > maxBytesOf(doc)) {
+        return { key: 'errTooLarge', values: { name, size: formatSize(file.size), max: formatSize(maxBytesOf(doc)) } };
+    }
+    if (format === 'PDF' && file.size > uploadLimitBytesOf(doc)) {
+        return { key: 'errPdfSize', values: { name, size: formatSize(uploadLimitBytesOf(doc)) } };
+    }
+    // Photos are compressed before upload, so their total is checked again on the compressed size.
+    if (format === 'PDF') {
+        return totalProblem(name, file.size, usedBytes);
+    }
+    return null;
+}
+
+function totalProblem(name, bytes, usedBytes) {
+    if (usedBytes + bytes > TOTAL_LIMIT_MB * MB) {
+        return { key: 'errTotalSize', values: { name, used: formatSize(usedBytes), total: `${TOTAL_LIMIT_MB} MB` } };
     }
     return null;
 }
@@ -100,13 +154,39 @@ export default class OptimaDocumentChecklist extends LightningElement {
     }
 
     get subtitle() {
-        return format(this.L.docsSubtitle, { size: MAX_FILE_MB });
+        return this.L.docsSubtitle;
     }
 
-    /** Tag shown next to each Upload button. */
-    get fileRules() {
-        return format(this.L.fileRules, { size: MAX_PICK_MB, pdfSize: MAX_FILE_MB });
+    /**
+     * Tag shown under each document, with images and PDFs apart (they have different limits),
+     * e.g. "Image (JPG, PNG): 20 KB – 10 MB · PDF: 20 KB – 2 MB".
+     */
+    fileRulesFor(doc) {
+        const formats = formatsOf(doc);
+        const range = (maxBytes) => {
+            const max = formatSize(maxBytes);
+            return doc.minSizeKb
+                ? format(this.L.fileRange, { min: formatSize(doc.minSizeKb * 1024), max })
+                : format(this.L.fileUpTo, { max });
+        };
+        const parts = [];
+        const imageFormats = formats.filter((f) => f !== 'PDF');
+        if (imageFormats.length) {
+            parts.push(format(this.L.fileImage, { formats: imageFormats.join(', '), range: range(maxBytesOf(doc)) }));
+        }
+        if (formats.includes('PDF')) {
+            parts.push(format(this.L.filePdf, { range: range(Math.min(maxBytesOf(doc), uploadLimitBytesOf(doc))) }));
+        }
+        return parts.join(' · ');
     }
+
+    /** Bytes uploaded to this application so far, leaving out one document (the one being replaced). */
+    usedBytes(exceptId) {
+        return (this.documents || [])
+            .filter((doc) => doc.fileName && doc.id !== exceptId)
+            .reduce((sum, doc) => sum + (Number(doc.fileSize) || 0), 0);
+    }
+
 
     get requiredDocs() {
         return (this.documents || []).filter((doc) => doc.required);
@@ -150,6 +230,9 @@ export default class OptimaDocumentChecklist extends LightningElement {
                 uploading,
                 removing: this.removingId === doc.id,
                 error: this.errorText(this.errorsById[doc.id]),
+                fileRules: this.fileRulesFor(doc),
+                accept: formatsOf(doc).map((f) => ACCEPT_BY_FORMAT[f]).join(','),
+                fileSizeLabel: doc.fileSize ? formatSize(doc.fileSize) : null,
                 // An uploaded file is taken back with Remove; Upload then appears again.
                 canUpload: editable && !hasFile,
                 canRemove: editable && hasFile,
@@ -179,13 +262,15 @@ export default class OptimaDocumentChecklist extends LightningElement {
             return;
         }
         this.setError(documentId, null);
-        const problem = fileProblem(file);
+        const doc = (this.documents || []).find((d) => d.id === documentId);
+        const usedBytes = this.usedBytes(documentId);
+        const problem = fileProblem(file, doc, usedBytes);
         if (problem) {
             this.setError(documentId, problem);
             return;
         }
-        const limitBytes = MAX_FILE_MB * 1024 * 1024;
-        const image = isImage(file);
+        const limitBytes = uploadLimitBytesOf(doc);
+        const image = formatOf(file) !== 'PDF';
         this.uploadingId = documentId;
         try {
             let dataUrl;
@@ -198,9 +283,24 @@ export default class OptimaDocumentChecklist extends LightningElement {
             } else {
                 dataUrl = await readAsDataUrl(file);
             }
-            const base64Data = dataUrl.split(',')[1];
-            if (base64Data.length * 0.75 > limitBytes) {
-                this.setError(documentId, { key: 'errFileSize', values: { name: file.name, size: MAX_FILE_MB } });
+            const base64Data = dataUrl.split(',')[1] || '';
+            const uploadBytes = Math.floor(base64Data.length * 0.75);
+            if (!uploadBytes) {
+                this.setError(documentId, { key: 'errEmptyFile', values: { name: file.name } });
+                this.uploadingId = null;
+                return;
+            }
+            if (uploadBytes > limitBytes) {
+                this.setError(documentId, {
+                    key: 'errTooLarge',
+                    values: { name: file.name, size: formatSize(uploadBytes), max: formatSize(limitBytes) }
+                });
+                this.uploadingId = null;
+                return;
+            }
+            const totalIssue = image ? totalProblem(file.name, uploadBytes, usedBytes) : null;
+            if (totalIssue) {
+                this.setError(documentId, totalIssue);
                 this.uploadingId = null;
                 return;
             }

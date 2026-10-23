@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Conditions_EN__c</fullName>
     <description>Default approval conditions in English.</description>
-    <label>Conditions (EN)</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Conditions (EN)</label>
     <length>255</length>
     <required>false</required>
     <type>Text</type>

@@ -2,12 +2,12 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Payments_Made__c</fullName>
     <description>Installments paid so far on a loan (out of Term). Customer 360 uses it for repayment progress and the renewal suggestion.</description>
+    <externalId>false</externalId>
     <inlineHelpText>Installments paid so far, out of the term.</inlineHelpText>
     <label>Payments Made</label>
     <precision>4</precision>
     <required>false</required>
     <scale>0</scale>
-    <trackFeedHistory>false</trackFeedHistory>
     <trackHistory>false</trackHistory>
     <type>Number</type>
     <unique>false</unique>

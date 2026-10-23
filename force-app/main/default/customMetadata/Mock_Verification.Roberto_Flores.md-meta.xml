@@ -3,6 +3,22 @@
     <label>Roberto Antonio Flores</label>
     <protected>false</protected>
     <values>
+        <field>AML_Result__c</field>
+        <value xsi:type="xsd:string">Sin coincidencias</value>
+    </values>
+    <values>
+        <field>Active_Credits__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Arrears_60_Plus__c</field>
+        <value xsi:type="xsd:double">2.0</value>
+    </values>
+    <values>
+        <field>Bureau_Debt_Payment__c</field>
+        <value xsi:type="xsd:double">310.0</value>
+    </values>
+    <values>
         <field>DUI__c</field>
         <value xsi:type="xsd:string">00000003-3</value>
     </values>
@@ -17,21 +33,5 @@
     <values>
         <field>SSF_Category__c</field>
         <value xsi:type="xsd:string">B</value>
-    </values>
-    <values>
-        <field>Bureau_Debt_Payment__c</field>
-        <value xsi:type="xsd:double">310.0</value>
-    </values>
-    <values>
-        <field>Active_Credits__c</field>
-        <value xsi:type="xsd:double">2.0</value>
-    </values>
-    <values>
-        <field>Arrears_60_Plus__c</field>
-        <value xsi:type="xsd:double">2.0</value>
-    </values>
-    <values>
-        <field>AML_Result__c</field>
-        <value xsi:type="xsd:string">Sin coincidencias</value>
     </values>
 </CustomMetadata>

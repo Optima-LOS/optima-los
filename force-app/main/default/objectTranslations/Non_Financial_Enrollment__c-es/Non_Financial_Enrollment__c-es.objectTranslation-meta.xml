@@ -9,4 +9,5 @@
         <value>Servicios no financieros</value>
     </caseValues>
     <gender>Masculine</gender>
+    <nameFieldLabel><!-- Enrollment Number --></nameFieldLabel>
 </CustomObjectTranslation>

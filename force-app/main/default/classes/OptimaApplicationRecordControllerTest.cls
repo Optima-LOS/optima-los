@@ -172,6 +172,21 @@ private class OptimaApplicationRecordControllerTest {
     }
 
     @IsTest
+    static void listsAndPreviewsEmails() {
+        Id appId = app().Id;
+        Id htmlId = OptimaEmailActivity.logSent(appId, 'a@example.com', 'Hello', '<p>Hi <b>there</b></p>', 'Hi there');
+        Id textId = OptimaEmailActivity.logSent(appId, 'a@example.com', 'Plain', null, 'Line <1>');
+
+        List<OptimaApplicationRecordController.EmailItem> emails = OptimaApplicationRecordController.getEmails(appId);
+        Assert.areEqual(2, emails.size());
+        Assert.areEqual('a@example.com', emails[0].toAddress);
+        Assert.areEqual('<p>Hi <b>there</b></p>', OptimaApplicationRecordController.getEmailBody(htmlId));
+        Assert.isTrue(OptimaApplicationRecordController.getEmailBody(textId).contains('Line &lt;1&gt;'), 'Plain text is escaped');
+        Assert.isNull(OptimaApplicationRecordController.getEmailBody(null));
+        Assert.areEqual(0, OptimaApplicationRecordController.getEmails(null).size());
+    }
+
+    @IsTest
     static void documentReviewByRole() {
         Id appId = app().Id;
         DocumentChecklistItem withFile = new DocumentChecklistItem(Name = 'Bank statement', ParentRecordId = appId,

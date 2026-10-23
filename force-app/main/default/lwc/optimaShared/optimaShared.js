@@ -189,13 +189,26 @@ export function isValidSvPhone(value) {
     return /^[267]\d{7}$/.test(formatSvPhone(value).replace('-', ''));
 }
 
-/** DUI format (also used for the NIT): 00000000-0. */
+/** DUI format: 00000000-0. */
 export const DUI_NUMBER_PATTERN = /^\d{8}-\d$/;
 
 /** While typing a DUI-format number: digits only, the hyphen added before the last digit. */
 export function formatDuiNumber(value) {
     const digits = (value || '').replace(/\D/g, '').slice(0, 9);
     return digits.length > 8 ? `${digits.slice(0, 8)}-${digits.slice(8)}` : digits;
+}
+
+/** NIT: the DUI format (00000000-0, Salvadoran adults since 2022) or the 14-digit NIT (0000-000000-000-0). */
+export const NIT_PATTERN = /^(\d{8}-\d|\d{4}-\d{6}-\d{3}-\d)$/;
+
+/** While typing a NIT: up to 9 digits look like a DUI; from the 10th digit on, the 14-digit NIT layout. */
+export function formatNit(value) {
+    const digits = (value || '').replace(/\D/g, '').slice(0, 14);
+    if (digits.length <= 9) {
+        return formatDuiNumber(digits);
+    }
+    const blocks = [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 13), digits.slice(13)];
+    return blocks.filter((block) => block).join('-');
 }
 
 export function ageFrom(isoDate) {

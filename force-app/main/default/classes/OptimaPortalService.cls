@@ -41,12 +41,15 @@ public without sharing class OptimaPortalService {
     private static final Integer DEFAULT_MAX_FILE_MB = 3;
     // Hard ceiling for one uploaded file, whatever Max_File_Size_MB__c says (the website shows "max 20 MB").
     private static final Integer MAX_UPLOAD_MB = 20;
+    // All files uploaded to one application together.
+    @TestVisible
+    private static final Integer MAX_TOTAL_UPLOAD_MB = 100;
+    // Formats a Product Document can allow; blank Allowed_Formats__c means all of them.
+    private static final List<String> ALL_FORMATS = new List<String>{ 'PDF', 'JPG', 'PNG' };
     // Nobody under 18 can apply on the website; a product's Min_Age__c can only raise this.
     private static final Integer LEGAL_MIN_AGE = 18;
 
     private static final String EMAIL_REGEX = '[A-Za-z0-9._%+\'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}';
-    // Any ID number (DUI, national ID, social security, passport): 4-20 letters, digits, spaces or hyphens.
-    private static final String DUI_REGEX = '[A-Z0-9][A-Z0-9 -]{3,19}';
     // Salvadoran number without country code (stored as +503 XXXX-XXXX).
     private static final String PHONE_REGEX = '[267]\\d{7}';
 
@@ -536,15 +539,19 @@ public without sharing class OptimaPortalService {
         if (!SIGNATURE_BY_MIME.containsKey(mimeType) || MIME_BY_EXTENSION.get(extension) != mimeType) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
         }
+        DocTemplate rules = templatesByCode(form.Product_Code__c).get(doc.Document_Code__c);
+        if (!formatAllowed(mimeType, rules)) {
+            throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
+        }
 
         String data = base64Data;
         if (data != null && data.startsWith('data:')) {
             data = data.substringAfter(',');
         }
         if (String.isBlank(data)) {
-            throw new OptimaPortalException(OptimaPortalException.REQUIRED_FIELDS);
+            throw new OptimaPortalException(OptimaPortalException.EMPTY_FILE);
         }
-        Long maxBytes = maxFileBytes();
+        Long maxBytes = documentMaxBytes(rules);
         // Reject oversized payloads before decoding them onto the heap.
         if (estimateDecodedSize(data) > maxBytes) {
             throw new OptimaPortalException(OptimaPortalException.FILE_TOO_LARGE);
@@ -559,8 +566,18 @@ public without sharing class OptimaPortalService {
             throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
         }
         data = null;
+        if (body.size() == 0) {
+            throw new OptimaPortalException(OptimaPortalException.EMPTY_FILE);
+        }
         if (body.size() > maxBytes) {
             throw new OptimaPortalException(OptimaPortalException.FILE_TOO_LARGE);
+        }
+        // Photos are re-encoded by the website, so the minimum is checked on PDFs (sent as-is) only.
+        if (mimeType == 'application/pdf' && rules?.minKb != null && body.size() < rules.minKb * 1024) {
+            throw new OptimaPortalException(OptimaPortalException.FILE_TOO_SMALL);
+        }
+        if (usedBytes(form.Id, doc.Id) + body.size() > MAX_TOTAL_UPLOAD_MB * 1024L * 1024L) {
+            throw new OptimaPortalException(OptimaPortalException.TOTAL_SIZE_EXCEEDED);
         }
 
         // A checklist item holds one file: clear links left by an earlier file (e.g. after Remove).
@@ -584,13 +601,14 @@ public without sharing class OptimaPortalService {
         doc.File_Name__c = safeName;
         doc.Content_Document_Id__c = contentDocumentId;
         doc.Uploaded_Date__c = Datetime.now();
+        doc.File_Size__c = body.size();
         doc.Comments = null;
         update doc;
 
         if (form.Status__c == STATUS_REGISTERED) {
             update new ApplicationForm(Id = form.Id, Status__c = STATUS_IN_PROGRESS);
         }
-        return toDocumentDto(doc, templatesByCode(form.Product_Code__c).get(doc.Document_Code__c));
+        return toDocumentDto(doc, rules);
     }
 
     /** Takes back an uploaded file (not once it is verified); the document goes back to "to upload". */
@@ -608,6 +626,7 @@ public without sharing class OptimaPortalService {
         doc.File_Name__c = null;
         doc.Content_Document_Id__c = null;
         doc.Uploaded_Date__c = null;
+        doc.File_Size__c = null;
         doc.Comments = null;
         update doc;
         releaseChecklistFile(doc.Id);
@@ -689,16 +708,13 @@ public without sharing class OptimaPortalService {
         return email;
     }
 
-    /** Any ID number: upper-cased, spaces collapsed; a 9-digit DUI is stored as 00000000-0. */
+    /** Salvadoran DUI only: 9 digits, with or without the hyphen, stored as 00000000-0. */
     public static String normalizeDui(String value) {
-        String dui = value == null ? '' : value.trim().toUpperCase().replaceAll('\\s+', ' ');
-        if (Pattern.matches('\\d{9}', dui)) {
-            dui = dui.left(8) + '-' + dui.right(1);
-        }
-        if (!Pattern.matches(DUI_REGEX, dui)) {
+        String digits = value == null ? '' : value.replaceAll('[\\s\\-]', '');
+        if (!Pattern.matches('\\d{9}', digits)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_DUI);
         }
-        return dui;
+        return digits.left(8) + '-' + digits.right(1);
     }
 
     /**
@@ -723,18 +739,22 @@ public without sharing class OptimaPortalService {
     }
 
     /**
-     * NIT in DUI format: since 2022 a Salvadoran's NIT is their DUI number. 9 digits, stored as 00000000-0;
-     * blank means no NIT.
+     * NIT in either format: since 2022 a Salvadoran adult's NIT is their DUI number (9 digits, stored as 00000000-0);
+     * companies, foreigners and permanent residents keep the 14-digit NIT (stored as 0000-000000-000-0).
+     * Blank means no NIT.
      */
     public static String normalizeNit(String value) {
         if (String.isBlank(value)) {
             return null;
         }
         String digits = value.replaceAll('[\\s\\-]', '');
-        if (!Pattern.matches('\\d{9}', digits)) {
-            throw new OptimaPortalException(OptimaPortalException.INVALID_NIT);
+        if (Pattern.matches('\\d{9}', digits)) {
+            return digits.left(8) + '-' + digits.right(1);
         }
-        return digits.left(8) + '-' + digits.right(1);
+        if (Pattern.matches('\\d{14}', digits)) {
+            return digits.left(4) + '-' + digits.mid(4, 6) + '-' + digits.mid(10, 3) + '-' + digits.right(1);
+        }
+        throw new OptimaPortalException(OptimaPortalException.INVALID_NIT);
     }
 
     /** Accepts AF-00001001, af-1001, APP-1001 or 1001 and returns the stored Name format (AF-00001001). */
@@ -930,6 +950,9 @@ public without sharing class OptimaPortalService {
         public Boolean required;
         public Decimal sortOrder;
         public Id productDocumentId;
+        public List<String> formats;
+        public Decimal minKb;
+        public Decimal maxMb;
     }
 
     private static List<DocumentChecklistItem> buildDocumentChecklist(Id formId, Id applicantId, Optima_Product__mdt product) {
@@ -970,7 +993,8 @@ public without sharing class OptimaPortalService {
             return templates;
         }
         for (Product_Document__c pd : [
-            SELECT Id, Document_Code__c, Name, Name_EN__c, Name_ES__c, Help_EN__c, Help_ES__c, Required__c, Sort_Order__c
+            SELECT Id, Document_Code__c, Name, Name_EN__c, Name_ES__c, Help_EN__c, Help_ES__c, Required__c, Sort_Order__c,
+                Allowed_Formats__c, Min_File_Size_KB__c, Max_File_Size_MB__c
             FROM Product_Document__c
             WHERE Product__r.ProductCode = :product.DeveloperName AND Active__c = TRUE
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
@@ -984,6 +1008,11 @@ public without sharing class OptimaPortalService {
             t.required = pd.Required__c;
             t.sortOrder = pd.Sort_Order__c;
             t.productDocumentId = pd.Id;
+            t.formats = parseFormats(pd.Allowed_Formats__c);
+            t.minKb = pd.Min_File_Size_KB__c != null && pd.Min_File_Size_KB__c > 0 ? pd.Min_File_Size_KB__c : null;
+            t.maxMb = pd.Max_File_Size_MB__c != null && pd.Max_File_Size_MB__c > 0
+                ? Math.min(pd.Max_File_Size_MB__c, Decimal.valueOf(MAX_UPLOAD_MB))
+                : null;
             templates.add(t);
         }
         return templates;
@@ -1173,7 +1202,7 @@ public without sharing class OptimaPortalService {
         }
         List<DocumentChecklistItem> docs = [
             SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c,
-                Content_Document_Id__c, Comments
+                Content_Document_Id__c, Comments, File_Size__c
             FROM DocumentChecklistItem
             WHERE Id = :docId AND ParentRecordId = :formId
             LIMIT 1
@@ -1214,6 +1243,56 @@ public without sharing class OptimaPortalService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** PDF, JPG, PNG in that order; all three when the multi-select is blank. */
+    @TestVisible
+    private static List<String> parseFormats(String value) {
+        if (String.isBlank(value)) {
+            return ALL_FORMATS.clone();
+        }
+        Set<String> picked = new Set<String>(value.toUpperCase().split(';'));
+        List<String> formats = new List<String>();
+        for (String f : ALL_FORMATS) {
+            if (picked.contains(f)) {
+                formats.add(f);
+            }
+        }
+        return formats.isEmpty() ? ALL_FORMATS.clone() : formats;
+    }
+
+    /** The website converts photos to JPG, so a JPG upload is fine for a document that allows JPG or PNG. */
+    @TestVisible
+    private static Boolean formatAllowed(String mimeType, DocTemplate rules) {
+        List<String> formats = rules?.formats == null ? ALL_FORMATS : rules.formats;
+        if (mimeType == 'application/pdf') {
+            return formats.contains('PDF');
+        }
+        if (mimeType == 'image/png') {
+            return formats.contains('PNG');
+        }
+        return formats.contains('JPG') || formats.contains('PNG');
+    }
+
+    /** The document's own maximum, never above the portal's upload limit (Max_File_Size_MB__c). */
+    @TestVisible
+    private static Long documentMaxBytes(DocTemplate rules) {
+        Long portalMax = maxFileBytes();
+        if (rules?.maxMb == null) {
+            return portalMax;
+        }
+        return Math.min(portalMax, (rules.maxMb * 1024 * 1024).longValue());
+    }
+
+    /** Bytes already uploaded to the application, leaving out the document being replaced. */
+    private static Long usedBytes(Id formId, Id exceptDocumentId) {
+        AggregateResult total = [
+            SELECT SUM(File_Size__c) bytes
+            FROM DocumentChecklistItem
+            WHERE ParentRecordId = :formId AND Id != :exceptDocumentId AND File_Name__c != NULL
+        ];
+        Decimal bytes = (Decimal) total.get('bytes');
+        return bytes == null ? 0 : bytes.longValue();
     }
 
     @TestVisible
@@ -1385,7 +1464,8 @@ public without sharing class OptimaPortalService {
 
     private static List<DocumentChecklistItem> loadDocuments(Id formId) {
         return [
-            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c, Comments
+            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c, Comments,
+                File_Size__c
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :formId
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
@@ -1501,6 +1581,13 @@ public without sharing class OptimaPortalService {
         dto.sortOrder = toInteger(doc.Sort_Order__c);
         // The reviewer's reason, so the applicant knows what to fix.
         dto.reviewNote = doc.Status == 'Rejected' ? doc.Comments : null;
+        dto.allowedFormats = template?.formats == null ? ALL_FORMATS.clone() : template.formats;
+        dto.minSizeKb = template?.minKb;
+        dto.maxSizeMb = template?.maxMb;
+        Decimal portalMaxMb = Decimal.valueOf(maxFileBytes()) / (1024 * 1024);
+        dto.pdfMaxSizeMb = dto.maxSizeMb == null ? portalMaxMb : Math.min(dto.maxSizeMb, portalMaxMb);
+        dto.fileSize = doc.File_Name__c == null || doc.File_Size__c == null ? null : doc.File_Size__c.longValue();
+        dto.totalLimitMb = MAX_TOTAL_UPLOAD_MB;
         return dto;
     }
 

@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Demo_Data__c</fullName>
+    <defaultValue>false</defaultValue>
     <description>Marks PoC demo records so list views and reports can hide the English sample data that ships with the org.</description>
     <label>Dato de Demo</label>
-    <defaultValue>false</defaultValue>
     <trackFeedHistory>false</trackFeedHistory>
-    <trackHistory>false</trackHistory>
     <type>Checkbox</type>
 </CustomField>

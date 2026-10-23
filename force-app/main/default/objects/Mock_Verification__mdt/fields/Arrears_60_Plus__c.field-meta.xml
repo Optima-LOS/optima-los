@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Arrears_60_Plus__c</fullName>
     <description>Times more than 60 days late in the last 12 months.</description>
-    <label>Arrears 60+ Days (12 m)</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Arrears 60+ Days (12 m)</label>
     <precision>3</precision>
     <required>false</required>
     <scale>0</scale>

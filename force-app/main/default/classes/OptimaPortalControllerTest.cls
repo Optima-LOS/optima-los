@@ -596,7 +596,7 @@ private class OptimaPortalControllerTest {
 
         assertSaveFails(token, new Map<String, Object>{ 'dui' => 'abc' }, 'INVALID_DUI');
         assertSaveFails(token, new Map<String, Object>{ 'mobilePhone' => '123' }, 'INVALID_PHONE');
-        assertSaveFails(token, new Map<String, Object>{ 'nit' => '0614-150590-101-2' }, 'INVALID_NIT');
+        assertSaveFails(token, new Map<String, Object>{ 'nit' => '0614-150590-10' }, 'INVALID_NIT');
 
         // A number saved before the El Salvador-only rule is kept when it comes back unchanged (read-only on the form).
         Id applicantId = [SELECT Id FROM Applicant WHERE Email = :EMAIL].Id;
@@ -672,7 +672,7 @@ private class OptimaPortalControllerTest {
         assertUploadFails(token, firstDoc.id, 'scan.png', PDF_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
         assertUploadFails(token, firstDoc.id, 'scan.pdf', PNG_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
         assertUploadFails(token, firstDoc.id, 'tiny.pdf', 'JVB', 'application/pdf', 'INVALID_FILE_TYPE');
-        assertUploadFails(token, firstDoc.id, 'scan.pdf', '', 'application/pdf', 'REQUIRED_FIELDS');
+        assertUploadFails(token, firstDoc.id, 'scan.pdf', '', 'application/pdf', 'EMPTY_FILE');
         assertUploadFails(token, otherApp.documents[0].id, 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
         assertUploadFails(token, 'not-an-id', 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
         assertUploadFails(token, UserInfo.getUserId(), 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
@@ -699,6 +699,57 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('dui-front', version.Title);
         Assert.areEqual('dui-front.pdf', version.PathOnClient);
         Assert.areEqual('In Progress', formByNumber(result.applicationNumber).Status__c);
+    }
+
+    @IsTest
+    static void uploadDocumentEnforcesPerDocumentRules() {
+        register(payload(LOAN_CODE, EMAIL));
+        String token = OptimaTokenService.lastIssuedToken;
+        OptimaPortalModels.ApplicationDTO app = OptimaPortalController.getApplication(token);
+        Assert.isTrue(app.documents.size() >= 3, 'the loan product needs at least three documents for this test');
+        OptimaPortalModels.DocumentDTO photoDoc = app.documents[0];
+        OptimaPortalModels.DocumentDTO pdfDoc = app.documents[1];
+        OptimaPortalModels.DocumentDTO otherDoc = app.documents[2];
+        // Defaults: every format, no own size range, 100 MB in total.
+        Assert.areEqual(new List<String>{ 'PDF', 'JPG', 'PNG' }, photoDoc.allowedFormats);
+        Assert.isNull(photoDoc.minSizeKb);
+        Assert.areEqual((Decimal) 100, photoDoc.totalLimitMb);
+
+        Map<Id, DocumentChecklistItem> items = new Map<Id, DocumentChecklistItem>([
+            SELECT Id, Product_Document__c FROM DocumentChecklistItem WHERE Id IN :new List<Id>{ photoDoc.id, pdfDoc.id }
+        ]);
+        update new List<Product_Document__c>{
+            new Product_Document__c(Id = items.get(photoDoc.id).Product_Document__c, Allowed_Formats__c = 'PNG;JPG',
+                Min_File_Size_KB__c = 1, Max_File_Size_MB__c = 0.1),
+            new Product_Document__c(Id = items.get(pdfDoc.id).Product_Document__c, Allowed_Formats__c = 'PDF',
+                Min_File_Size_KB__c = 1)
+        };
+
+        Test.startTest();
+        app = OptimaPortalController.getApplication(token);
+        photoDoc = app.documents[0];
+        Assert.areEqual(new List<String>{ 'JPG', 'PNG' }, photoDoc.allowedFormats);
+        Assert.areEqual((Decimal) 1, photoDoc.minSizeKb);
+        Assert.areEqual(0.1, photoDoc.maxSizeMb);
+        Assert.areEqual(0.1, photoDoc.pdfMaxSizeMb);
+
+        assertUploadFails(token, photoDoc.id, 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
+        assertUploadFails(token, pdfDoc.id, 'photo.png', PNG_BASE64, 'image/png', 'INVALID_FILE_TYPE');
+        assertUploadFails(token, pdfDoc.id, 'tiny.pdf', PDF_BASE64, 'application/pdf', 'FILE_TOO_SMALL');
+        assertUploadFails(token, photoDoc.id, 'big.png', 'iVBORw0K' + 'A'.repeat(200000), 'image/png', 'FILE_TOO_LARGE');
+
+        // Photos are checked against the maximum only (the website re-encodes them).
+        OptimaPortalModels.DocumentDTO png = OptimaPortalController.uploadDocument(token, photoDoc.id, 'photo.png', PNG_BASE64, 'image/png');
+        Assert.areEqual('Uploaded', png.status);
+        Assert.isTrue(png.fileSize > 0);
+
+        // The application already holds 100 MB: nothing more fits.
+        update new DocumentChecklistItem(Id = photoDoc.id, File_Size__c = 100 * 1024 * 1024);
+        assertUploadFails(token, otherDoc.id, 'more.pdf', PDF_BASE64, 'application/pdf', 'TOTAL_SIZE_EXCEEDED');
+        Test.stopTest();
+
+        Assert.areEqual(new List<String>{ 'PDF', 'PNG' }, OptimaPortalService.parseFormats('png;pdf'));
+        Assert.areEqual(3, OptimaPortalService.parseFormats(null).size());
     }
 
     // ------------------------------------------------------------------ submission

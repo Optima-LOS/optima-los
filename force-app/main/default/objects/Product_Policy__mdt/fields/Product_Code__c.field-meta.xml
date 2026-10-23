@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Product_Code__c</fullName>
     <description>Optima_Product__mdt DeveloperName (ApplicationForm.Product_Code__c) this policy applies to.</description>
-    <label>Product Code</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Product Code</label>
     <length>80</length>
     <required>false</required>
     <type>Text</type>

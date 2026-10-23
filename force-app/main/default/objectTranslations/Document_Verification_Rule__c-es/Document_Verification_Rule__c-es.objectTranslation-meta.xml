@@ -9,4 +9,16 @@
         <value>Reglas de verificación de documentos</value>
     </caseValues>
     <gender>Feminine</gender>
+    <layouts>
+        <layout>Document Verification Rule Layout</layout>
+        <sections>
+            <label><!-- Check --></label>
+            <section>Check</section>
+        </sections>
+        <sections>
+            <label><!-- System Information --></label>
+            <section>System Information</section>
+        </sections>
+    </layouts>
+    <nameFieldLabel><!-- Check Label --></nameFieldLabel>
 </CustomObjectTranslation>

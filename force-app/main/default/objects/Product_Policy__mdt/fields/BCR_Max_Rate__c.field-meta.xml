@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>BCR_Max_Rate__c</fullName>
     <description>Maximum annual rate published by BCR for the segment (placeholder).</description>
-    <label>BCR Max Rate %</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>BCR Max Rate %</label>
     <precision>6</precision>
     <required>false</required>
     <scale>2</scale>

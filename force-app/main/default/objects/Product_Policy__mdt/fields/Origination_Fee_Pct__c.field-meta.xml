@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Origination_Fee_Pct__c</fullName>
     <description>Origination fee as a percent of the approved amount.</description>
-    <label>Origination Fee %</label>
     <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Origination Fee %</label>
     <precision>5</precision>
     <required>false</required>
     <scale>2</scale>
