@@ -41,7 +41,7 @@ public without sharing class OptimaMoreInfoNotifier implements Queueable {
     /** Issues a new link and sends the email for each application. Returns how many were sent. */
     public static Integer send(Set<Id> ids) {
         Map<Id, ApplicationForm> forms = new Map<Id, ApplicationForm>([
-            SELECT Id, Name, Status__c, Product_Name__c, Preferred_Language__c, Information_Requested__c,
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Preferred_Language__c, Information_Requested__c,
                 Link_Sent_Count__c, Primary_Applicant__r.Email, Primary_Applicant__r.FirstName
             FROM ApplicationForm
             WHERE Id IN :ids AND Status__c = :OptimaPortalService.STATUS_MORE_INFO
@@ -99,7 +99,7 @@ public without sharing class OptimaMoreInfoNotifier implements Queueable {
                 form.Primary_Applicant__r.Email,
                 form.Primary_Applicant__r.FirstName,
                 form.Name,
-                form.Product_Name__c,
+                language == 'es' && String.isNotBlank(form.Product__r?.Name_ES__c) ? form.Product__r.Name_ES__c : form.Product_Name__c,
                 form.Information_Requested__c,
                 lines == null ? new List<String>() : lines,
                 link,

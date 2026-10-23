@@ -49,7 +49,7 @@ public with sharing class OptimaApplicantRecordController {
                 Address_Line__c, Municipality__c, Department__c, toLabel(Employment_Type__c), Employer_Business_Name__c,
                 Occupation__c, Monthly_Income__c, Years_In_Business__c, Personal_Info_Completed__c,
                 DUI_Number__c, NIT_Number__c, ApplicationFormId, ApplicationForm.Name,
-                ApplicationForm.Status__c, ApplicationForm.Product_Name__c
+                ApplicationForm.Status__c, ApplicationForm.Product_Name__c, ApplicationForm.Product__r.Name_ES__c
             FROM Applicant WHERE Id = :recordId WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
@@ -93,7 +93,7 @@ public with sharing class OptimaApplicantRecordController {
         v.applicationId = a.ApplicationFormId;
         v.applicationName = a.ApplicationForm?.Name;
         v.applicationStatus = a.ApplicationForm?.Status__c;
-        v.productName = a.ApplicationForm?.Product_Name__c;
+        v.productName = OptimaLosI18n.productName(a.ApplicationForm?.Product_Name__c, a.ApplicationForm?.Product__r?.Name_ES__c);
         v.currencyCode = 'USD'; // El Salvador uses US dollars
 
         v.documents = new List<OptimaApplicationRecordController.DocumentItem>();

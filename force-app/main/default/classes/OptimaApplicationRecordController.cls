@@ -149,7 +149,7 @@ public with sharing class OptimaApplicationRecordController {
     @AuraEnabled
     public static ApplicationView getApplication(Id recordId) {
         List<ApplicationForm> rows = [
-            SELECT Id, Name, Status__c, Product_Name__c, Product_Type__c, Requested_Amount__c, Approved_Amount__c,
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Product_Type__c, Requested_Amount__c, Approved_Amount__c,
                 Term_Months__c, Registration_Date__c, Submitted_Date__c, Channel__c, Preferred_Language__c,
                 Current_Step__c, Owner.Name,
                 Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName,
@@ -178,7 +178,7 @@ public with sharing class OptimaApplicationRecordController {
         v.id = app.Id;
         v.name = app.Name;
         v.status = app.Status__c;
-        v.productName = app.Product_Name__c;
+        v.productName = OptimaLosI18n.productName(app.Product_Name__c, app.Product__r?.Name_ES__c);
         v.productType = app.Product_Type__c;
         v.productCode = app.Product_Code__c;
         v.productId = productFor(app.Product__c, app.Product_Code__c);

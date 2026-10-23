@@ -214,7 +214,7 @@ public with sharing class OptimaAccountRecordController {
         }
 
         for (ApplicationForm app : [
-            SELECT Id, Name, Product_Name__c, Status__c, Requested_Amount__c, Approved_Amount__c, Term_Months__c,
+            SELECT Id, Name, Product_Name__c, Product__r.Name_ES__c, Status__c, Requested_Amount__c, Approved_Amount__c, Term_Months__c,
                 Submitted_Date__c, CreatedDate, Manager_Reviewed_Date__c
             FROM ApplicationForm
             WHERE AccountId = :recordId
@@ -225,7 +225,7 @@ public with sharing class OptimaAccountRecordController {
             ApplicationRow r = new ApplicationRow();
             r.id = app.Id;
             r.name = app.Name;
-            r.product = app.Product_Name__c;
+            r.product = OptimaLosI18n.productName(app.Product_Name__c, app.Product__r?.Name_ES__c);
             r.status = app.Status__c;
             r.amount = app.Requested_Amount__c;
             r.approvedAmount = app.Approved_Amount__c;
@@ -237,7 +237,7 @@ public with sharing class OptimaAccountRecordController {
             if (app.Submitted_Date__c != null) {
                 v.timeline.add(new TimelineRow('sub' + app.Id, app.Submitted_Date__c.date(), 'application',
                     app.Product_Name__c == null ? OptimaLosI18n.t('Applied for a loan', 'Solicitó un préstamo')
-                        : OptimaLosI18n.t('Applied for {0}', 'Solicitó {0}', new List<Object>{ app.Product_Name__c }),
+                        : OptimaLosI18n.t('Applied for {0}', 'Solicitó {0}', new List<Object>{ r.product }),
                     app.Name + (app.Requested_Amount__c == null ? '' : ' · $' + app.Requested_Amount__c.format())));
             }
             if (app.Manager_Reviewed_Date__c != null && (app.Status__c == 'Approved' || app.Status__c == 'Rejected')) {

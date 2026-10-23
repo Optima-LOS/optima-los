@@ -19,6 +19,7 @@ private class OptimaLeadRecordControllerTest {
 
     @IsTest
     static void loadsProfileApplicationsAndJourney() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English text
         Lead l = [SELECT Id FROM Lead LIMIT 1];
         OptimaLeadRecordController.LeadView v = OptimaLeadRecordController.getLead(l.Id);
         Assert.areEqual('Ana Lopez', v.name);

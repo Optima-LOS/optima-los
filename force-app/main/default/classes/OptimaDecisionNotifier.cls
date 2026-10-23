@@ -50,7 +50,7 @@ public without sharing class OptimaDecisionNotifier implements Queueable, Databa
     public static Integer send(Set<Id> ids) {
         Integer sent = 0;
         List<ApplicationForm> forms = [
-            SELECT Id, Name, Status__c, Product_Name__c, Product_Code__c, Preferred_Language__c,
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Product_Code__c, Preferred_Language__c,
                 Requested_Amount__c, Approved_Amount__c, Term_Months__c,
                 Primary_Applicant__r.Email, Primary_Applicant__r.FirstName
             FROM ApplicationForm
@@ -75,11 +75,13 @@ public without sharing class OptimaDecisionNotifier implements Queueable, Databa
             if (String.isBlank(email)) {
                 continue;
             }
+            String product = language == 'es' && String.isNotBlank(form.Product__r?.Name_ES__c)
+                ? form.Product__r.Name_ES__c : form.Product_Name__c;
             Boolean ok = form.Status__c == STATUS_APPROVED
                 ? OptimaEmailService.sendApprovalNotice(email, form.Primary_Applicant__r.FirstName, form.Name,
-                    form.Product_Name__c, terms(form, language), language, letter)
+                    product, terms(form, language), language, letter)
                 : OptimaEmailService.sendRejectionNotice(email, form.Primary_Applicant__r.FirstName, form.Name,
-                    form.Product_Name__c, language);
+                    product, language);
             if (ok) {
                 sent++;
             }

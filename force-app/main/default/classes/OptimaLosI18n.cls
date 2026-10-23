@@ -20,6 +20,11 @@ public with sharing class OptimaLosI18n {
         return isSpanish() && spanish != null ? spanish : english;
     }
 
+    /** Product name for the user: the product's Spanish name for Spanish users, when it has one. */
+    public static String productName(String english, String spanish) {
+        return isSpanish() && String.isNotBlank(spanish) ? spanish : english;
+    }
+
     /** t() plus {0}, {1}… substitution (String.format semantics; single quotes are kept as typed). */
     public static String t(String english, String spanish, List<Object> args) {
         String template = t(english, spanish);

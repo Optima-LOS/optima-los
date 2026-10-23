@@ -91,7 +91,7 @@ public with sharing class OptimaHomeController {
 
         Map<Id, WorkItem> items = new Map<Id, WorkItem>();
         for (ApplicationForm app : [
-            SELECT Id, Name, Status__c, Product_Name__c, Requested_Amount__c, Term_Months__c, OwnerId, Owner.Name,
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Requested_Amount__c, Term_Months__c, OwnerId, Owner.Name,
                 Submitted_Date__c, LastModifiedDate, Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName
             FROM ApplicationForm
             WHERE Status__c IN :IN_REVIEW
@@ -140,7 +140,7 @@ public with sharing class OptimaHomeController {
         Datetime now = Datetime.now();
         List<WorkItem> result = new List<WorkItem>();
         for (ApplicationForm app : [
-            SELECT Id, Name, Status__c, Product_Name__c, Requested_Amount__c, Term_Months__c, OwnerId, Owner.Name,
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Requested_Amount__c, Term_Months__c, OwnerId, Owner.Name,
                 Submitted_Date__c, LastModifiedDate, Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName
             FROM ApplicationForm
             WHERE Name LIKE :numberPattern
@@ -317,7 +317,7 @@ public with sharing class OptimaHomeController {
         String first = app.Primary_Applicant__r?.FirstName;
         String last = app.Primary_Applicant__r?.LastName;
         w.applicant = ((first == null ? '' : first) + ' ' + (last == null ? '' : last)).trim();
-        w.product = app.Product_Name__c;
+        w.product = OptimaLosI18n.productName(app.Product_Name__c, app.Product__r?.Name_ES__c);
         w.status = app.Status__c;
         w.amount = app.Requested_Amount__c;
         w.termMonths = app.Term_Months__c;

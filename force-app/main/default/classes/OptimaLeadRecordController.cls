@@ -146,7 +146,7 @@ public with sharing class OptimaLeadRecordController {
 
         v.applications = new List<ApplicationRow>();
         for (ApplicationForm app : [
-            SELECT Id, Name, Status__c, Product_Name__c, Requested_Amount__c, Term_Months__c, CreatedDate, Submitted_Date__c
+            SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Requested_Amount__c, Term_Months__c, CreatedDate, Submitted_Date__c
             FROM ApplicationForm WHERE Lead__c = :l.Id
             WITH USER_MODE
             ORDER BY CreatedDate DESC
@@ -155,7 +155,7 @@ public with sharing class OptimaLeadRecordController {
             ApplicationRow row = new ApplicationRow();
             row.id = app.Id;
             row.name = app.Name;
-            row.product = app.Product_Name__c;
+            row.product = OptimaLosI18n.productName(app.Product_Name__c, app.Product__r?.Name_ES__c);
             row.status = app.Status__c;
             row.amount = app.Requested_Amount__c;
             row.termMonths = app.Term_Months__c;

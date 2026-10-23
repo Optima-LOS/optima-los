@@ -34,6 +34,7 @@ private class OptimaAccountRecordControllerTest {
 
     @IsTest
     static void customer360ShowsCoreAccountsServicesAndNextBestAction() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English text
         Id personType = [SELECT Id FROM RecordType WHERE SobjectType = 'Account' AND IsPersonType = true LIMIT 1].Id;
         Account customer = new Account(RecordTypeId = personType, FirstName = 'María Elena', LastName = 'Hernández López',
             Customer_Since__c = Date.newInstance(2023, 5, 15), Core_Segment__c = 'Microempresa Informal',
@@ -85,6 +86,7 @@ private class OptimaAccountRecordControllerTest {
 
     @IsTest
     static void customer360AlertsForLateAndDuePayments() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English text
         Id personType = [SELECT Id FROM RecordType WHERE SobjectType = 'Account' AND IsPersonType = true LIMIT 1].Id;
         Account customer = new Account(RecordTypeId = personType, FirstName = 'Nelson', LastName = 'Ayala');
         Database.insert(customer, AccessLevel.SYSTEM_MODE);
@@ -142,6 +144,7 @@ private class OptimaAccountRecordControllerTest {
 
     @IsTest
     static void nextBestActionRules() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English text
         OptimaAccountRecordController.AccountView v = view(18, 12, 18, 0);
         Assert.areEqual('Cuenta de Ahorro', v.nextBestAction, 'active loan without savings');
 
