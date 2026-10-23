@@ -360,7 +360,12 @@ export default class OptimaPersonalInfo extends LightningElement {
             return;
         }
         const previousType = this.activeProduct ? this.activeProduct.productType : null;
+        const previousSegment = this.segment;
         this.selectedCode = code;
+        // A business type that doesn't fit the new product's category is dropped: its business details go with it.
+        if (previousSegment && this.segment !== previousSegment) {
+            this.values = { ...this.values, employmentType: this.segment, employerName: '', yearsInBusiness: '' };
+        }
         const next = { ...this.errors };
         ['productCode', 'requestedAmount', 'termMonths', 'initialDeposit', 'dateOfBirth'].forEach((name) => delete next[name]);
         this.errors = next;

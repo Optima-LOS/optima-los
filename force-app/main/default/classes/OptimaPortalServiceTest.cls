@@ -307,4 +307,14 @@ private class OptimaPortalServiceTest {
         Assert.areEqual('es', OptimaPortalService.normalizeLanguage(null));
         Assert.areEqual('es', OptimaPortalService.normalizeLanguage('fr'));
     }
+
+    @IsTest
+    static void customerTypeCarriesOverOnlyWithinItsCategory() {
+        Assert.isTrue(OptimaPortalService.customerTypeFits('Micro-business', 'Business'));
+        Assert.isTrue(OptimaPortalService.customerTypeFits('Individual', 'Personal'));
+        Assert.isFalse(OptimaPortalService.customerTypeFits('Micro-business', 'Personal'), 'business type, personal product');
+        Assert.isFalse(OptimaPortalService.customerTypeFits('Individual', 'Business'), 'individual, business product');
+        Assert.isFalse(OptimaPortalService.customerTypeFits(null, 'Business'));
+        Assert.isTrue(OptimaPortalService.customerTypeFits('SME - Company', null), 'no category: keep it');
+    }
 }

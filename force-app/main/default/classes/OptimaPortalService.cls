@@ -46,6 +46,8 @@ public without sharing class OptimaPortalService {
     private static final Integer MAX_TOTAL_UPLOAD_MB = 100;
     // Formats a Product Document can allow; blank Allowed_Formats__c means all of them.
     private static final List<String> ALL_FORMATS = new List<String>{ 'PDF', 'JPG', 'PNG' };
+    // Customer types (Applicant.Employment_Type__c) of the Business category; Individual is Personal.
+    private static final Set<String> BUSINESS_CUSTOMER_TYPES = new Set<String>{ 'Micro-business', 'SME - Individual', 'SME - Company' };
     // Nobody under 18 can apply on the website; a product's Min_Age__c can only raise this.
     private static final Integer LEGAL_MIN_AGE = 18;
 
@@ -347,10 +349,14 @@ public without sharing class OptimaPortalService {
             applicant.Department__c = previous.Department__c;
             applicant.Municipality__c = previous.Municipality__c;
             applicant.Occupation__c = previous.Occupation__c;
-            applicant.Employment_Type__c = previous.Employment_Type__c;
-            applicant.Employer_Business_Name__c = previous.Employer_Business_Name__c;
             applicant.Monthly_Income__c = previous.Monthly_Income__c;
-            applicant.Years_In_Business__c = previous.Years_In_Business__c;
+            // Customer type and business details carry over only when they fit this product's category
+            // (a micro-business applying for a personal savings account starts these fresh).
+            if (customerTypeFits(previous.Employment_Type__c, product.Category__c)) {
+                applicant.Employment_Type__c = previous.Employment_Type__c;
+                applicant.Employer_Business_Name__c = previous.Employer_Business_Name__c;
+                applicant.Years_In_Business__c = previous.Years_In_Business__c;
+            }
         }
         insert applicant;
 
@@ -706,6 +712,18 @@ public without sharing class OptimaPortalService {
             throw new OptimaPortalException(OptimaPortalException.INVALID_EMAIL);
         }
         return email;
+    }
+
+    /** True when a customer type belongs to the product's catalog category (Business or Personal); blank never fits. */
+    @TestVisible
+    private static Boolean customerTypeFits(String customerType, String productCategory) {
+        if (String.isBlank(customerType)) {
+            return false;
+        }
+        if (String.isBlank(productCategory)) {
+            return true;
+        }
+        return BUSINESS_CUSTOMER_TYPES.contains(customerType) == (productCategory == 'Business');
     }
 
     /** Salvadoran DUI only: 9 digits, with or without the hyphen, stored as 00000000-0. */
