@@ -76,16 +76,16 @@ public with sharing class OptimaReviewDraftService {
     /**
      * Drafts the message sent to the applicant with a request for more information.
      * items are the lines the reviewer's screen built: one per document, e.g. "Proof of income: Blurry (please upload again)".
-     * Written in the applicant's language, because the message goes into their email.
+     * Written in the reviewer's language (their Salesforce language setting), so they can read and edit it.
      */
     @AuraEnabled
     public static Draft draftInformationRequest(Id applicationId, List<String> items) {
-        // Throws if the reviewer can't see the application; the two fields are then read in system mode.
+        // Throws if the reviewer can't see the application; the product name is then read in system mode.
         Id visibleId = [SELECT Id FROM ApplicationForm WHERE Id = :applicationId WITH USER_MODE].Id;
         ApplicationForm a = [
-            SELECT Product_Name__c, Preferred_Language__c FROM ApplicationForm WHERE Id = :visibleId WITH SYSTEM_MODE
+            SELECT Product_Name__c FROM ApplicationForm WHERE Id = :visibleId WITH SYSTEM_MODE
         ];
-        Boolean spanish = a.Preferred_Language__c == null || a.Preferred_Language__c.startsWith('es');
+        Boolean spanish = UserInfo.getLanguage().startsWith('es');
         List<String> lines = items == null ? new List<String>() : items;
 
         Draft d = new Draft();

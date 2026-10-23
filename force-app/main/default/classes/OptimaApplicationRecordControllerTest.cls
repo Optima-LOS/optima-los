@@ -35,7 +35,7 @@ private class OptimaApplicationRecordControllerTest {
     private static User newUser(String alias) {
         return new User(Alias = alias.left(8), Email = alias + '@example.com', EmailEncodingKey = 'UTF-8', LastName = alias,
             LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US', TimeZoneSidKey = 'America/El_Salvador',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
+            ProfileId = [SELECT Id FROM Profile WHERE Name IN ('Standard User', 'Usuario estándar') LIMIT 1].Id,
             UserName = 'optima.' + alias + '.' + Datetime.now().getTime() + '@example.com');
     }
 
@@ -159,10 +159,12 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void historyAndLabels() {
+        OptimaLosI18n.languageOverride = 'en';
         Assert.areEqual(0, OptimaApplicationRecordController.getHistory(app().Id).size(), 'Field history is not written in tests');
         OptimaApplicationRecordController.FieldChange c = OptimaApplicationRecordController.toChange(
             'x', 'Status__c', 'In Progress', 'Submitted', 'Guest', Datetime.now());
-        Assert.areEqual('Status', c.fieldLabel);
+        // Field labels follow the running user's Salesforce language, so compare with the describe label.
+        Assert.areEqual(Schema.SObjectType.ApplicationForm.fields.Status__c.getLabel(), c.fieldLabel);
         Assert.areEqual('Submitted', c.newValue);
         Assert.areEqual('Record created', OptimaApplicationRecordController.labelFor('created'));
         Assert.areEqual('Unknown__c', OptimaApplicationRecordController.labelFor('Unknown__c'));

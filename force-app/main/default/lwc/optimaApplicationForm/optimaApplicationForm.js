@@ -117,8 +117,38 @@ export default class OptimaApplicationForm extends LightningElement {
         return this.lang === 'es' ? `Hola, ${name} 👋` : `Hi, ${name} 👋`;
     }
 
+    /** Product picked in "Your request" but not saved yet; the summary shows it straight away. */
+    previewProduct = null;
+    /** Amount, term and deposit on the form, not saved yet; shown in the summary with the previewed product. */
+    previewRequest = null;
+
+    get summaryProduct() {
+        return this.previewProduct || (this.app ? this.app.product : null);
+    }
+
+    /** The form's amount, term and deposit while they're being edited; otherwise the saved ones. */
+    get summaryRequest() {
+        return this.previewRequest || this.app || {};
+    }
+
+    get summaryIsLoan() {
+        return Boolean(this.summaryProduct && this.summaryProduct.productType === 'Loan');
+    }
+
+    get summaryShowsDeposit() {
+        return !this.summaryIsLoan && Boolean(this.initialDepositLabel);
+    }
+
+    handleProductPreview(event) {
+        const detail = event.detail || {};
+        this.previewProduct = detail.product || null;
+        this.previewRequest = detail.product
+            ? { requestedAmount: detail.requestedAmount, termMonths: detail.termMonths, initialDeposit: detail.initialDeposit }
+            : null;
+    }
+
     get productView() {
-        return this.app ? localizeProduct(this.app.product, this.lang) : null;
+        return this.summaryProduct ? localizeProduct(this.summaryProduct, this.lang) : null;
     }
 
     get productName() {
@@ -152,15 +182,18 @@ export default class OptimaApplicationForm extends LightningElement {
     }
 
     get requestedAmountLabel() {
-        return formatCurrency(this.app.requestedAmount, this.lang);
+        const amount = this.summaryRequest.requestedAmount;
+        return amount !== null && amount !== undefined ? formatCurrency(amount, this.lang) : '';
     }
 
     get termLabel() {
-        return this.app.termMonths ? `${this.app.termMonths} ${this.L.months}` : '';
+        const term = this.summaryRequest.termMonths;
+        return term ? `${term} ${this.L.months}` : '';
     }
 
     get initialDepositLabel() {
-        return this.app.initialDeposit ? formatCurrency(this.app.initialDeposit, this.lang, 2) : null;
+        const deposit = this.summaryRequest.initialDeposit;
+        return deposit ? formatCurrency(deposit, this.lang, 2) : null;
     }
 
     get statusLabel() {
@@ -326,6 +359,9 @@ export default class OptimaApplicationForm extends LightningElement {
         try {
             const payload = { ...event.detail.applicant, ...(event.detail.request || {}) };
             this.app = await savePersonalInfo({ token: this.token, applicantJson: JSON.stringify(payload) });
+            // The saved application now carries the chosen product.
+            this.previewProduct = null;
+            this.previewRequest = null;
             this.step = 'documents';
             this.scrollTop();
         } catch (error) {

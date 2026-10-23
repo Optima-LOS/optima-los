@@ -9,13 +9,16 @@
  * - Rules A, B, C and D can each be switched on or off (decision matrix Optima Grade Rules, Active = Yes/No).
  *   A switched-off rule is skipped and the next active one applies; Grade is None when none does.
  *
- * The bureau score comes from a mock bureau until a real one is connected (see bureauScore).
+ * The bureau score comes from a mock bureau until a real one is connected (see bureauScore). The mock follows
+ * the application's own repayment capacity, so a strong application always grades well and a weak one poorly.
  */
 public with sharing class CreditGradeService {
 
     public static final String EXPRESSION_SET = 'Optima_Credit_Grade';
     public static final List<String> CATEGORIES = new List<String>{ 'A1', 'A2', 'A3', 'B1' };
-    // One mock score per category band in Optima Bureau Category (750+, 700-749, 650-699, below 650).
+    // Mock bureau: the capacity (%) up to which each score is given, one score per category band in
+    // Optima Bureau Category (750+, 700-749, 650-699, below 650). Above the last limit the score is 620 (B1).
+    private static final List<Decimal> MOCK_CAPACITY_LIMITS = new List<Decimal>{ 30, 40, 50 };
     private static final List<Integer> MOCK_SCORES = new List<Integer>{ 780, 720, 670, 620 };
     private static final Decimal MAX_CAPACITY = 999.99; // Repayment_Capacity__c is Percent(5,2)
 
@@ -58,7 +61,7 @@ public with sharing class CreditGradeService {
             'RequestedAmount' => requestedAmount,
             'TermMonths' => termMonths,
             'MonthlyIncome' => monthlyIncome,
-            'BureauScore' => bureauScore()
+            'BureauScore' => bureauScore(requestedAmount / termMonths / monthlyIncome * 100)
         });
         Evaluation ev = new Evaluation();
         ev.grade = (String) out.get('Grade');
@@ -106,8 +109,14 @@ public with sharing class CreditGradeService {
         }
     }
 
-    /** Mock bureau. Replace with the real bureau callout when it is available. */
-    private static Integer bureauScore() {
-        return MOCK_SCORES[Math.mod(Math.abs(Crypto.getRandomInteger()), MOCK_SCORES.size())];
+    /** Mock bureau: the lower the repayment capacity, the better the score. Replace with the real bureau callout. */
+    @TestVisible
+    private static Integer bureauScore(Decimal capacity) {
+        for (Integer i = 0; i < MOCK_CAPACITY_LIMITS.size(); i++) {
+            if (capacity <= MOCK_CAPACITY_LIMITS[i]) {
+                return MOCK_SCORES[i];
+            }
+        }
+        return MOCK_SCORES[MOCK_SCORES.size() - 1];
     }
 }

@@ -116,7 +116,7 @@ export default {
         dlgInfoConfirm: 'Send Request',
 
         draftNothingOutstanding: 'Nothing is outstanding in the document review. Write what you need from the applicant.',
-        draftAiApplicant: "Drafted by AI in the applicant's language. Review and edit before sending.",
+        draftAiApplicant: 'Drafted by AI in your language. Review and edit before sending.',
         draftAiInternal: 'Drafted by AI from this application. Review and edit before submitting.',
         draftBuiltApplicant: 'Built from the document review. Review and edit before sending.',
         draftBuiltInternal: 'Suggested from this application. Review and edit before submitting.',
@@ -150,7 +150,6 @@ export default {
         finalApproval: 'Final approval',
         notDecided: 'Not decided',
         gradeNotFetched: 'Not fetched',
-        gradeCategory: 'Category {category}',
         gradeCapacity: ' · {n}% capacity',
         gradeFetched: 'Fetched',
         gradeFetchedBy: ' by {name}',
@@ -281,7 +280,7 @@ export default {
         dlgInfoConfirm: 'Enviar solicitud',
 
         draftNothingOutstanding: 'No hay pendientes en la revisión de documentos. Escriba lo que necesita del solicitante.',
-        draftAiApplicant: 'Redactado por IA en el idioma del solicitante. Revíselo y edítelo antes de enviarlo.',
+        draftAiApplicant: 'Redactado por IA en su idioma. Revíselo y edítelo antes de enviarlo.',
         draftAiInternal: 'Redactado por IA a partir de esta solicitud. Revíselo y edítelo antes de enviarlo.',
         draftBuiltApplicant: 'Generado a partir de la revisión de documentos. Revíselo y edítelo antes de enviarlo.',
         draftBuiltInternal: 'Sugerido a partir de esta solicitud. Revíselo y edítelo antes de enviarlo.',
@@ -315,7 +314,6 @@ export default {
         finalApproval: 'Aprobación final',
         notDecided: 'Sin decidir',
         gradeNotFetched: 'No consultada',
-        gradeCategory: 'Categoría {category}',
         gradeCapacity: ' · {n}% de capacidad',
         gradeFetched: 'Consultada',
         gradeFetchedBy: ' por {name}',

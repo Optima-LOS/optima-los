@@ -30,6 +30,8 @@ const WAITING_WARN_DAYS = 3;
 // Fetch Credit Grade is available only at this status.
 const CREDIT_GRADE_STATUS = 'Under Review';
 const GRADE_TONES = { A: 'success', B: 'info', C: 'warning', D: 'danger' };
+// Bureau bands, best to worst.
+const CATEGORY_TONES = { A1: 'success', A2: 'info', A3: 'warning', B1: 'danger' };
 
 // The path button says what will actually happen next.
 const NEXT_LABELS = {
@@ -572,14 +574,18 @@ export default class OptimaApplicationRecord extends NavigationMixin(LightningEl
         return 'badge badge-' + (GRADE_TONES[this.app.creditGrade] || 'neutral');
     }
 
-    get creditGradeTextClass() {
-        return 'grade grade-' + (GRADE_TONES[this.app.creditGrade] || 'neutral');
+    get creditCategoryValue() {
+        return dash(this.app.creditCategory);
+    }
+
+    get creditCategoryTextClass() {
+        return 'grade grade-' + (CATEGORY_TONES[this.app.creditCategory] || 'neutral');
     }
 
     get creditGradeHint() {
         if (!this.hasCreditGrade) return t('gradeNotFetched');
         const capacity = this.app.repaymentCapacity;
-        return t('gradeCategory', { category: dash(this.app.creditCategory) })
+        return t('gradeBadge', { grade: this.app.creditGrade })
             + (capacity !== null && capacity !== undefined ? t('gradeCapacity', { n: capacity }) : '');
     }
 

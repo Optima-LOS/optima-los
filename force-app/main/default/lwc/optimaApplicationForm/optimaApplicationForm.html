@@ -91,7 +91,7 @@
 
                         <template lwc:if={isPersonalStep}>
                             <h2 class="o-h3 step-title">{L.stepPersonal}</h2>
-                            <c-optima-personal-info applicant={app.applicant} product={app.product} request={requestDetails} product-detail-path={productDetailPath} saving={saving} onsave={handleSavePersonal}></c-optima-personal-info>
+                            <c-optima-personal-info applicant={app.applicant} product={app.product} request={requestDetails} product-detail-path={productDetailPath} saving={saving} onsave={handleSavePersonal} onproductpreview={handleProductPreview}></c-optima-personal-info>
                         </template>
 
                         <template lwc:if={isDocumentsStep}>
@@ -177,14 +177,12 @@
                                 <h2 class="o-h3">{productName}</h2>
                                 <dl>
                                     <div><dt>{L.applicationNumber}</dt><dd>{app.applicationNumber}</dd></div>
-                                    <template lwc:if={isLoan}>
+                                    <template lwc:if={summaryIsLoan}>
                                         <div><dt>{L.amount}</dt><dd>{requestedAmountLabel}</dd></div>
                                         <div><dt>{L.term}</dt><dd>{termLabel}</dd></div>
                                     </template>
-                                    <template lwc:else>
-                                        <template lwc:if={initialDepositLabel}>
-                                            <div><dt>{L.initialDeposit}</dt><dd>{initialDepositLabel}</dd></div>
-                                        </template>
+                                    <template lwc:elseif={summaryShowsDeposit}>
+                                        <div><dt>{L.initialDeposit}</dt><dd>{initialDepositLabel}</dd></div>
                                     </template>
                                     <div><dt>{L.status}</dt><dd>{statusLabel}</dd></div>
                                 </dl>

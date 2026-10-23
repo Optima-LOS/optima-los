@@ -549,6 +549,8 @@ private class OptimaOtpServiceTest {
             AccountId = accountId, FirstName = 'Rosa', LastName = 'Lopez', Email = EMAIL, Phone = '+503 7012-3456',
             DUI_Number__c = dui, NIT_Number__c = '0614-150590-101-1', BirthDate = Date.newInstance(1990, 5, 15),
             Address_Line__c = 'Calle 1', Municipality__c = 'Santa Tecla', Occupation__c = 'Cook',
+            // A personal customer type: it fits the personal savings product, so the business details carry over.
+            Employment_Type__c = 'Individual',
             Employer_Business_Name__c = 'Pupuseria Rosa', Monthly_Income__c = 900, Years_In_Business__c = 4,
             Personal_Info_Completed__c = true));
     }
@@ -624,8 +626,8 @@ private class OptimaOtpServiceTest {
 
         Applicant applicant = [
             SELECT AccountId, FirstName, LastName, Email, Phone, DUI_Number__c, NIT_Number__c, BirthDate, Address_Line__c,
-                Municipality__c, Occupation__c, Employer_Business_Name__c, Monthly_Income__c, Years_In_Business__c,
-                Personal_Info_Completed__c
+                Municipality__c, Occupation__c, Employment_Type__c, Employer_Business_Name__c, Monthly_Income__c,
+                Years_In_Business__c, Personal_Info_Completed__c
             FROM Applicant
             WHERE Id = :form.Primary_Applicant__c
         ];
@@ -640,6 +642,7 @@ private class OptimaOtpServiceTest {
         Assert.areEqual('Calle 1', applicant.Address_Line__c);
         Assert.areEqual('Santa Tecla', applicant.Municipality__c);
         Assert.areEqual('Cook', applicant.Occupation__c);
+        Assert.areEqual('Individual', applicant.Employment_Type__c);
         Assert.areEqual('Pupuseria Rosa', applicant.Employer_Business_Name__c);
         Assert.areEqual(900, applicant.Monthly_Income__c);
         Assert.areEqual(4, applicant.Years_In_Business__c);

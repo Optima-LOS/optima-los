@@ -140,6 +140,42 @@ private class OptimaApprovalLetterTest {
     }
 
     @IsTest
+    static void emailWithTheLetterIsShort() {
+        ApplicationForm form = new ApplicationForm(Product_Code__c = 'Loan_Working_Capital', Requested_Amount__c = 3500,
+            Approved_Amount__c = 3000, Term_Months__c = 12);
+        OptimaEmailService.ApprovalTerms terms = OptimaDecisionNotifier.terms(form, 'en');
+
+        String html = OptimaEmailService.buildApprovedWithLetterHtml('Wade', 'AF-0001', 'Working Capital Loan', terms,
+            'Approval letter AF-0001.pdf', false);
+        for (String expected : new List<String>{ 'Your loan has been approved!', 'Hello Wade, great news: your Working Capital Loan application AF-0001',
+                '$3,000.00', '12 months', '$283.68 per month', 'Approval letter AF-0001.pdf', 'Next steps',
+                'Your loan officer will contact you.', 'This offer is valid for 30 days.' }) {
+            Assert.isTrue(html.contains(expected), 'Short email shows ' + expected);
+        }
+        for (String detail : new List<String>{ 'Nominal annual rate', 'TEA', 'Total interest', 'Origination fee', '$3,500.00' }) {
+            Assert.isFalse(html.contains(detail), 'Left to the letter: ' + detail);
+        }
+
+        String text = OptimaEmailService.buildApprovedWithLetterText('Ana', 'AF-0001', 'Capital de trabajo', terms,
+            'Carta de aprobación AF-0001.pdf', true);
+        for (String expected : new List<String>{ '¡Tu crédito ha sido aprobado!', 'Tu solicitud AF-0001 de Capital de trabajo fue aprobada.',
+                'Monto aprobado: $3,000.00', '12 meses · $283.68 al mes', '(Carta de aprobación AF-0001.pdf)',
+                '1. Tu asesor de crédito te contactará.', '3. Recibe tus fondos.', 'válida por 30 días' }) {
+            Assert.isTrue(text.contains(expected), 'Spanish text shows ' + expected);
+        }
+    }
+
+    @IsTest
+    static void emailWithoutScheduleShowsTheAmountOnly() {
+        OptimaEmailService.ApprovalTerms terms = new OptimaEmailService.ApprovalTerms();
+        terms.approvedAmount = 1500;
+        String text = OptimaEmailService.buildApprovedWithLetterText(null, 'AF-0002', null, terms, null, false);
+        Assert.isTrue(text.contains('Hello, great news: your application AF-0002 has been approved.'));
+        Assert.isTrue(text.contains('Approved amount: $1,500.00\n\n'), 'No empty term line');
+        Assert.isTrue(text.contains('Your approval letter is attached to this email.'));
+    }
+
+    @IsTest
     static void rejectionHasNoLetter() {
         ApplicationForm form = app();
         OptimaEmailService.sendResultOverride = true;

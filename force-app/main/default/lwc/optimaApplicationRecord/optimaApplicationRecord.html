@@ -167,7 +167,7 @@
                             <p class="label">{L.creditGrade}</p>
                             <p class="snap-value">
                                 <template lwc:if={hasCreditGrade}>
-                                    <span class={creditGradeTextClass}>{app.creditGrade}</span>
+                                    <span class={creditCategoryTextClass}>{creditCategoryValue}</span>
                                     <span class="snap-sub">{creditOutcomeLabel}</span>
                                 </template>
                                 <template lwc:else><span class="dash">—</span></template>

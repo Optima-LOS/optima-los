@@ -43,7 +43,8 @@ public without sharing class OptimaDocumentChecklistService {
     public static List<DocumentChecklistItem> itemsForApplication(Id applicationId) {
         return [
             SELECT Id, Name, Status, IsRequired, Document_Code__c, Sort_Order__c, File_Name__c, Content_Document_Id__c,
-                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, ValidatedBy.Name, ValidationDateTime
+                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, Product_Document__r.Name_ES__c,
+                ValidatedBy.Name, ValidationDateTime
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :applicationId
             WITH SYSTEM_MODE
@@ -73,7 +74,8 @@ public without sharing class OptimaDocumentChecklistService {
     public static List<DocumentChecklistItem> itemsForApplicant(Id applicantId) {
         return [
             SELECT Id, Name, Status, IsRequired, Document_Code__c, Sort_Order__c, File_Name__c, Content_Document_Id__c,
-                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, ValidatedBy.Name, ValidationDateTime
+                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, Product_Document__r.Name_ES__c,
+                ValidatedBy.Name, ValidationDateTime
             FROM DocumentChecklistItem
             WHERE Application_Applicant__c = :applicantId
             WITH SYSTEM_MODE

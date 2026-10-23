@@ -21,6 +21,7 @@ private class OptimaApplicantRecordControllerTest {
 
     @IsTest
     static void loadsMaskedProfile() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English labels
         OptimaApplicantRecordController.ApplicantView v = OptimaApplicantRecordController.getApplicant(applicant().Id);
         Assert.areEqual('Suraj L', v.name);
         Assert.areEqual(30, v.age);
@@ -54,7 +55,7 @@ private class OptimaApplicantRecordControllerTest {
         System.runAs(new User(Id = UserInfo.getUserId())) {
             noAccess = new User(Alias = 'noid', Email = 'noid@example.com', EmailEncodingKey = 'UTF-8', LastName = 'NoId',
                 LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US', TimeZoneSidKey = 'America/El_Salvador',
-                ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
+                ProfileId = [SELECT Id FROM Profile WHERE Name IN ('Standard User', 'Usuario estándar') LIMIT 1].Id,
                 UserName = 'optima.noid.' + Datetime.now().getTime() + '@example.com');
             insert noAccess;
         }

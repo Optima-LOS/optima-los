@@ -26,8 +26,18 @@ private class CreditGradeServiceTest {
         Assert.areEqual(25000, (Decimal) inputs.get('RequestedAmount'));
         Assert.areEqual(12, (Decimal) inputs.get('TermMonths'));
         Assert.areEqual(6700, (Decimal) inputs.get('MonthlyIncome'));
-        Integer score = (Integer) inputs.get('BureauScore');
-        Assert.isTrue(new Set<Integer>{ 780, 720, 670, 620 }.contains(score), 'got ' + score);
+        // 25000 / 12 / 6700 = 31.09% capacity -> 720 (A2 band).
+        Assert.areEqual(720, (Integer) inputs.get('BureauScore'));
+    }
+
+    @IsTest
+    static void mockBureauScoreFollowsCapacity() {
+        Assert.areEqual(780, CreditGradeService.bureauScore(1.87));
+        Assert.areEqual(780, CreditGradeService.bureauScore(30));
+        Assert.areEqual(720, CreditGradeService.bureauScore(35));
+        Assert.areEqual(670, CreditGradeService.bureauScore(50));
+        Assert.areEqual(620, CreditGradeService.bureauScore(50.01));
+        Assert.areEqual(620, CreditGradeService.bureauScore(900));
     }
 
     @IsTest
@@ -48,6 +58,7 @@ private class CreditGradeServiceTest {
 
     @IsTest
     static void noActiveRuleIsAnError() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English messages
         stubRuleEngine('None', 'A1', 75);
         try {
             CreditGradeService.evaluate(1000, 1, 1000);
@@ -59,6 +70,7 @@ private class CreditGradeServiceTest {
 
     @IsTest
     static void missingFiguresAreRejected() {
+        OptimaLosI18n.languageOverride = 'en'; // the assertions check the English messages
         for (List<Decimal> args : new List<List<Decimal>>{
             new List<Decimal>{ null, 12, 1000 },
             new List<Decimal>{ 1000, 0, 1000 },

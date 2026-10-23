@@ -106,7 +106,11 @@ public without sharing class OptimaEmailService {
         return sendApprovalNotice(toAddress, firstName, applicationNumber, productName, terms, language, null);
     }
 
-    /** Same approval email, with the approval letter PDF attached when one is given. */
+    /**
+     * Same approval email, with the approval letter PDF attached when one is given. With the letter the
+     * email is short (amount, term, installment, next steps) and the PDF carries the details; without it
+     * (the PDF failed) the full terms table is sent instead.
+     */
     public static Boolean sendApprovalNotice(
         String toAddress,
         String firstName,
@@ -120,12 +124,17 @@ public without sharing class OptimaEmailService {
         String subject = spanish
             ? 'Tu crédito ha sido aprobado – solicitud ' + applicationNumber + ' | Optima'
             : 'Your loan has been approved – application ' + applicationNumber + ' | Optima';
+        Boolean withLetter = letter != null;
         return send(
             toAddress,
             subject,
-            buildApprovalHtml(firstName, applicationNumber, productName, terms, spanish),
-            buildApprovalText(firstName, applicationNumber, productName, terms, spanish),
-            letter == null ? null : new List<Messaging.EmailFileAttachment>{ letter },
+            withLetter
+                ? buildApprovedWithLetterHtml(firstName, applicationNumber, productName, terms, letter.getFileName(), spanish)
+                : buildApprovalHtml(firstName, applicationNumber, productName, terms, spanish),
+            withLetter
+                ? buildApprovedWithLetterText(firstName, applicationNumber, productName, terms, letter.getFileName(), spanish)
+                : buildApprovalText(firstName, applicationNumber, productName, terms, spanish),
+            withLetter ? new List<Messaging.EmailFileAttachment>{ letter } : null,
             applicationNumber
         );
     }
@@ -685,6 +694,122 @@ public without sharing class OptimaEmailService {
         return text + '\n' +
             detailsText(applicationNumber, productName, spanish) + '\n\n' +
             validityNote(terms, spanish) + '\n' +
+            illustrativeNote(spanish) + '\n\n' +
+            footerText(spanish);
+    }
+
+    private static String approvedHeading(Boolean spanish) {
+        return spanish ? '✅ ¡Tu crédito ha sido aprobado!' : '✅ Your loan has been approved!';
+    }
+
+    /** "Hello Ana, great news: your Working Capital Loan application AF-… has been approved." */
+    private static String approvedIntro(String firstName, String applicationNumber, String productName, Boolean spanish) {
+        if (spanish) {
+            return greeting(firstName, true) + ' ¡buenas noticias! Tu solicitud ' + applicationNumber +
+                (String.isBlank(productName) ? '' : ' de ' + productName) + ' fue aprobada.';
+        }
+        return greeting(firstName, false) + ' great news: your ' +
+            (String.isBlank(productName) ? '' : productName + ' ') + 'application ' + applicationNumber + ' has been approved.';
+    }
+
+    /** "12 months · $189.12 per month"; only the parts that are known. */
+    private static String paymentLine(ApprovalTerms terms, Boolean spanish) {
+        List<String> parts = new List<String>();
+        Integer months = terms.termMonths != null ? terms.termMonths : (terms.schedule != null ? terms.schedule.termMonths : null);
+        if (months != null) {
+            parts.add(months + (spanish ? ' meses' : ' months'));
+        }
+        if (terms.schedule != null && terms.schedule.installment != null) {
+            parts.add(money(terms.schedule.installment) + (spanish ? ' al mes' : ' per month'));
+        }
+        return String.join(parts, ' · ');
+    }
+
+    private static List<String> approvedNextSteps(Boolean spanish) {
+        return spanish
+            ? new List<String>{ 'Tu asesor de crédito te contactará.', 'Firma el contrato y el pagaré.', 'Recibe tus fondos.' }
+            : new List<String>{ 'Your loan officer will contact you.', 'Sign the contract and promissory note.', 'Receive your funds.' };
+    }
+
+    private static String approvedValidity(ApprovalTerms terms, Boolean spanish) {
+        Integer days = terms.validityDays == null || terms.validityDays < 1 ? 30 : terms.validityDays;
+        return spanish ? 'Esta oferta es válida por ' + days + ' días.' : 'This offer is valid for ' + days + ' days.';
+    }
+
+    private static String letterAttachedNote(Boolean spanish) {
+        return spanish ? 'Tu carta de aprobación está adjunta a este correo' : 'Your approval letter is attached to this email';
+    }
+
+    /** Short approval email sent with the approval letter PDF: the letter carries the details. */
+    @TestVisible
+    private static String buildApprovedWithLetterHtml(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        ApprovalTerms terms,
+        String letterName,
+        Boolean spanish
+    ) {
+        String payment = paymentLine(terms, spanish);
+        String figures =
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;background-color:' + PAGE_BACKGROUND + ';border-left:4px solid ' + GREEN + ';">' +
+            '<tr><td style="padding:16px 20px;font-family:' + FONT + ';color:' + TEXT_COLOR + ';">' +
+            '<span style="font-size:12px;line-height:18px;letter-spacing:1px;color:' + MUTED_COLOR + ';">' + (spanish ? 'MONTO APROBADO' : 'APPROVED AMOUNT') + '</span>' +
+            '<br><strong style="font-size:30px;line-height:40px;color:' + NAVY + ';">' + esc(money(terms.approvedAmount)) + '</strong>' +
+            (String.isBlank(payment) ? '' : '<br><span style="font-size:15px;line-height:24px;color:' + TEXT_COLOR + ';">' + esc(payment) + '</span>') +
+            '</td></tr></table>';
+        String attached =
+            '<p style="margin:0 0 24px;font-family:' + FONT + ';font-size:15px;line-height:24px;color:' + TEXT_COLOR + ';">' +
+            '📎 ' + esc(letterAttachedNote(spanish)) +
+            (String.isBlank(letterName) ? '.' : ' (<strong>' + esc(letterName) + '</strong>).') +
+            '</p>';
+        String steps = '';
+        Integer stepNumber = 1;
+        for (String step : approvedNextSteps(spanish)) {
+            steps += '<tr><td width="34" valign="top" style="padding:0 0 10px;">' +
+                '<span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:12px;background-color:' + NAVY + ';color:#FFFFFF;font-family:' + FONT + ';font-size:13px;font-weight:bold;text-align:center;">' + stepNumber + '</span></td>' +
+                '<td valign="top" style="padding:2px 0 10px;font-family:' + FONT + ';font-size:15px;line-height:20px;color:' + TEXT_COLOR + ';">' + esc(step) + '</td></tr>';
+            stepNumber++;
+        }
+        String content =
+            heading(approvedHeading(spanish)) +
+            paragraph(approvedIntro(firstName, applicationNumber, productName, spanish)) +
+            figures +
+            attached +
+            '<h2 style="margin:0 0 12px;font-family:' + FONT + ';font-size:16px;line-height:22px;color:' + NAVY + ';">' + (spanish ? 'Próximos pasos' : 'Next steps') + '</h2>' +
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;">' + steps + '</table>' +
+            paragraph(approvedValidity(terms, spanish)) +
+            '<p style="margin:0;font-family:' + FONT + ';font-size:12px;line-height:18px;color:' + MUTED_COLOR + ';">' +
+            esc(illustrativeNote(spanish)) + '</p>';
+        String preheader = spanish
+            ? 'Tu crédito por ' + money(terms.approvedAmount) + ' fue aprobado. Tu carta de aprobación va adjunta.'
+            : 'Your ' + money(terms.approvedAmount) + ' loan was approved. Your approval letter is attached.';
+        return layout(preheader, content, spanish);
+    }
+
+    @TestVisible
+    private static String buildApprovedWithLetterText(
+        String firstName,
+        String applicationNumber,
+        String productName,
+        ApprovalTerms terms,
+        String letterName,
+        Boolean spanish
+    ) {
+        String payment = paymentLine(terms, spanish);
+        String text = approvedHeading(spanish) + '\n\n' +
+            approvedIntro(firstName, applicationNumber, productName, spanish) + '\n\n' +
+            (spanish ? 'Monto aprobado: ' : 'Approved amount: ') + money(terms.approvedAmount) + '\n' +
+            (String.isBlank(payment) ? '' : payment + '\n') + '\n' +
+            letterAttachedNote(spanish) + (String.isBlank(letterName) ? '.' : ' (' + letterName + ').') + '\n\n' +
+            (spanish ? 'Próximos pasos' : 'Next steps') + '\n';
+        Integer stepNumber = 1;
+        for (String step : approvedNextSteps(spanish)) {
+            text += stepNumber + '. ' + step + '\n';
+            stepNumber++;
+        }
+        return text + '\n' +
+            approvedValidity(terms, spanish) + '\n' +
             illustrativeNote(spanish) + '\n\n' +
             footerText(spanish);
     }

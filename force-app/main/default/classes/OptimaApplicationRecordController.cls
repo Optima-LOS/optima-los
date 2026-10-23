@@ -252,7 +252,7 @@ public with sharing class OptimaApplicationRecordController {
                     v.documentsUploaded++;
                 }
                 if (d.status == 'Pending' || d.status == 'Rejected') {
-                    v.missingDocuments.add(doc.Name + (d.status == 'Rejected' ? OptimaLosI18n.t(' (rejected)', ' (rechazado)') : ''));
+                    v.missingDocuments.add(d.name + (d.status == 'Rejected' ? OptimaLosI18n.t(' (rejected)', ' (rechazado)') : ''));
                 }
             }
         }
@@ -752,7 +752,7 @@ public with sharing class OptimaApplicationRecordController {
     public static DocumentItem toDocumentItem(DocumentChecklistItem doc, List<OptimaDocumentChecklistService.CheckItem> checks) {
         DocumentItem d = new DocumentItem();
         d.id = doc.Id;
-        d.name = doc.Name;
+        d.name = OptimaLosI18n.t(doc.Name, doc.Product_Document__r?.Name_ES__c); // Spanish name from the product document, when set
         d.code = doc.Document_Code__c;
         d.status = OptimaDocumentChecklistService.uiStatus(doc.Status);
         d.required = doc.IsRequired;

@@ -17,6 +17,9 @@ import {
 // Nobody under 18 can apply on the website; a product can only raise this.
 const LEGAL_MIN_AGE = 18;
 
+// Prefilled when the applicant has none saved yet; the customer can change it.
+const DEFAULT_NATIONALITY = 'El Salvador';
+
 // Order on screen: identity, contact, address, employment — "Your request" (product + amounts) comes last.
 const SECTIONS = [
     {
@@ -76,13 +79,14 @@ export default class OptimaPersonalInfo extends LightningElement {
     @api productDetailPath = '/product';
 
     lang = 'en';
-    values = {};
+    values = { nationality: DEFAULT_NATIONALITY };
     errors = {};
     products = [];
     selectedCode;
     _product;
     _applicant;
     _request;
+    _requestSignature;
 
     /** ProductDTO currently on the application (the customer can switch it in "Your request"). */
     @api
@@ -102,7 +106,16 @@ export default class OptimaPersonalInfo extends LightningElement {
     }
 
     set request(value) {
+        // The page hands over a new object every time it re-renders (e.g. after each summary preview):
+        // only reset the form when the saved values really changed, or the customer's edits are lost and
+        // a loan with no saved amount keeps re-rendering forever.
+        const previous = this._request;
+        const unchanged = previous !== undefined
+            && ['requestedAmount', 'termMonths', 'loanPurpose', 'initialDeposit'].every((name) => (previous || {})[name] === (value || {})[name]);
         this._request = value;
+        if (unchanged) {
+            return;
+        }
         const data = value || {};
         const orBlank = (v) => (v === null || v === undefined ? '' : v);
         this.values = {
@@ -124,6 +137,9 @@ export default class OptimaPersonalInfo extends LightningElement {
         const data = { ...(value || {}) };
         if (data.mobilePhone) {
             data.mobilePhone = normalizePhone(data.mobilePhone);
+        }
+        if (!data.nationality) {
+            data.nationality = DEFAULT_NATIONALITY;
         }
         this.values = { ...this.values, ...data };
     }
@@ -335,6 +351,7 @@ export default class OptimaPersonalInfo extends LightningElement {
 
     /** A slider always has a value: start loans at a sensible amount and term when none is saved yet. */
     renderedCallback() {
+        this.notifyRequestChange();
         const product = this.activeProduct;
         if (!this.isLoan || !product) {
             return;
@@ -351,6 +368,23 @@ export default class OptimaPersonalInfo extends LightningElement {
                 requestedAmount: v.requestedAmount === '' || v.requestedAmount == null ? amount : v.requestedAmount,
                 termMonths: v.termMonths === '' || v.termMonths == null ? term : v.termMonths
             };
+        }
+    }
+
+    /** Tells the page the product, amount, term or deposit on the form changed, so the summary can follow before saving. */
+    notifyRequestChange() {
+        const v = this.values;
+        const toNumber = (value) => (value === '' || value === null || value === undefined ? null : Number(value));
+        const detail = {
+            product: this.activeProduct,
+            requestedAmount: toNumber(v.requestedAmount),
+            termMonths: toNumber(v.termMonths),
+            initialDeposit: toNumber(v.initialDeposit)
+        };
+        const signature = JSON.stringify([this.selectedCode, detail.requestedAmount, detail.termMonths, detail.initialDeposit]);
+        if (signature !== this._requestSignature) {
+            this._requestSignature = signature;
+            this.dispatchEvent(new CustomEvent('productpreview', { detail }));
         }
     }
 
