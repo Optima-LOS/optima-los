@@ -5,9 +5,9 @@
     <name>Manager Approval</name>
     <queueMembers>
         <users>
-            <user>gustavo.leon@optima.poc</user>
-            <user>jayapratap.kothapalli@optima.poc</user>
-            <user>khateeja.k@optima.poc</user>
+            <user>gustavo.leon@theksquaregroup.com.demo</user>
+            <user>jayapratap.kothapalli@fsctksg.com</user>
+            <user>khateeja.k@theksquaregroup.com</user>
         </users>
     </queueMembers>
     <queueRoutingConfig>Optima_Loan_Routing</queueRoutingConfig>

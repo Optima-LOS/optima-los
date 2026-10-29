@@ -4,7 +4,7 @@
   "contentBody" : {
     "trustedSites" : [ {
       "isActive" : true,
-      "source" : "https://fsc258learnorg.my.salesforce-scrt.com",
+      "source" : "https://ksquaresolutionsllc-a.my.salesforce-scrt.com",
       "sourceName" : "Messaging for Web host"
     } ]
   },

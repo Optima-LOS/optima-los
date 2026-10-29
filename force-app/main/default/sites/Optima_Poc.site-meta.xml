@@ -24,8 +24,8 @@
     <referrerPolicyOriginWhenCrossOrigin>true</referrerPolicyOriginWhenCrossOrigin>
     <selfRegPage>CommunitiesSelfReg</selfRegPage>
     <serverIsDown>SNA_FFSke_sf_default_cdn_Optima_Poc1</serverIsDown>
-    <siteAdmin>arnav.gaddam@optima.poc</siteAdmin>
-    <siteGuestRecordDefaultOwner>arnav.gaddam@optima.poc</siteGuestRecordDefaultOwner>
+    <siteAdmin>arnav.gaddam@theksquaregroup.com.demo</siteAdmin>
+    <siteGuestRecordDefaultOwner>arnav.gaddam@theksquaregroup.com.demo</siteGuestRecordDefaultOwner>
     <siteType>ChatterNetwork</siteType>
     <urlPathPrefix>OptimaPoCvforcesite</urlPathPrefix>
 </CustomSite>

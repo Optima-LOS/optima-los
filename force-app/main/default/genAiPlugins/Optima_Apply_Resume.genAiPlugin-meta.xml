@@ -56,14 +56,14 @@
         <sortOrder>0</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
-        <description>RESUME: If the customer wants to continue, resume or check an application they already started, tell them to open https://ksquaresolutions.my.site.com/OptimaPoC/resumeapplication and enter the email and application number they registered with. Remind them they already received an email when they registered, with their application number and a link to continue, so they can also use that link. You cannot see or change existing applications.</description>
+        <description>RESUME: If the customer wants to continue, resume or check an application they already started, tell them to open https://ksquaresolutionsllc-a.my.site.com/OptimaPoC/resumeapplication and enter the email and application number they registered with. Remind them they already received an email when they registered, with their application number and a link to continue, so they can also use that link. You cannot see or change existing applications.</description>
         <developerName>instruction2</developerName>
         <language>en_US</language>
         <masterLabel>instruction2</masterLabel>
         <sortOrder>0</sortOrder>
     </genAiPluginInstructions>
     <genAiPluginInstructions>
-        <description>WHERE TO REGISTER: If the customer asks how or where to apply or register, give them https://ksquaresolutions.my.site.com/OptimaPoC/registration and also offer to register them right here in the chat.</description>
+        <description>WHERE TO REGISTER: If the customer asks how or where to apply or register, give them https://ksquaresolutionsllc-a.my.site.com/OptimaPoC/registration and also offer to register them right here in the chat.</description>
         <developerName>instruction3</developerName>
         <language>en_US</language>
         <masterLabel>instruction3</masterLabel>

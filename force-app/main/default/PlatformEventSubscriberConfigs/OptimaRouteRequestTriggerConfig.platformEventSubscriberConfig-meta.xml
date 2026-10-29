@@ -5,5 +5,5 @@
     <numPartitions>1</numPartitions>
     <partitionKey>EventUuid</partitionKey>
     <platformEventConsumer>OptimaRouteRequestTrigger</platformEventConsumer>
-    <user>mahesh.cheegiti@optima.poc</user>
+    <user>mahesh.cheegiti@theksquaregroup.com.demo</user>
 </PlatformEventSubscriberConfig>

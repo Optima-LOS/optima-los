@@ -112,13 +112,6 @@
     </layoutSections>
     <relatedLists>
         <fields>Name</fields>
-        <fields>Status</fields>
-        <fields>PurposeType</fields>
-        <fields>FinalAppraisalValue</fields>
-        <relatedList>Appraisals</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>Name</fields>
         <fields>ProductFee</fields>
         <fields>FeeType</fields>
         <fields>FeeAmount</fields>
@@ -126,18 +119,10 @@
     </relatedLists>
     <relatedLists>
         <fields>Name</fields>
-        <relatedList>ApplicationFormProductDevs</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>Name</fields>
         <fields>Status</fields>
         <fields>PartyFinancialAsset</fields>
         <fields>PledgedValue</fields>
         <relatedList>ApplicationFormProductCollaterals</relatedList>
-    </relatedLists>
-    <relatedLists>
-        <fields>Name</fields>
-        <relatedList>ApplicationFormEvaluations</relatedList>
     </relatedLists>
     <relatedLists>
         <fields>Name</fields>

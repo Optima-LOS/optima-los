@@ -4,7 +4,7 @@
     <canAccessMicrophone>false</canAccessMicrophone>
     <context>All</context>
     <description>Embedded Messaging (Optima website chat).</description>
-    <endpointUrl>https://ksquaresolutions.my.site.com</endpointUrl>
+    <endpointUrl>https://ksquaresolutionsllc-a.my.site.com</endpointUrl>
     <isActive>true</isActive>
     <isApplicableToConnectSrc>true</isApplicableToConnectSrc>
     <isApplicableToFontSrc>true</isApplicableToFontSrc>

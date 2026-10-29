@@ -6,7 +6,7 @@
  */
 public with sharing class OptimaRegisterApplicantAction {
 
-    public static final String SITE_URL = 'https://ksquaresolutions.my.site.com/OptimaPoC';
+    public static final String SITE_URL = 'https://ksquaresolutionsllc-a.my.site.com/OptimaPoC';
     public static final String APPLICATION_PATH = '/applicationform';
     public static final String EXISTING_CUSTOMER_PATH = '/existingcustomer';
 

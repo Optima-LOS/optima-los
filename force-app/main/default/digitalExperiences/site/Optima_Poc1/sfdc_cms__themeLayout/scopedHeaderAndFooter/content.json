@@ -92,8 +92,8 @@
                 },
                 "hideChatButtonOnLoad" : "Visible",
                 "isExpSiteAuthMode" : false,
-                "scrtUrl" : "https://ksquaresolutions.my.salesforce-scrt.com",
-                "siteEndpoint" : "https://ksquaresolutions.my.site.com/ESWMIAWChannel1759656140823"
+                "scrtUrl" : "https://ksquaresolutionsllc-a.my.salesforce-scrt.com",
+                "siteEndpoint" : "https://ksquaresolutionsllc-a.my.site.com/ESWMIAWChannel1759656140823"
               },
               "definition" : "experience_messaging:embeddedMessaging",
               "id" : "c8697336-06c9-435d-8f05-a0206ca8cd64",
