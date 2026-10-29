@@ -88,7 +88,7 @@
                 "clientVersion" : "WebV1",
                 "deploymentName" : "MIAW_Channel",
                 "dxpStyle" : {
-                  "isVisible" : false
+                  "isVisible" : true
                 },
                 "hideChatButtonOnLoad" : "Visible",
                 "isExpSiteAuthMode" : false,

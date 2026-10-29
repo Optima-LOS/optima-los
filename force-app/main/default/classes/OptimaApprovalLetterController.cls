@@ -1,9 +1,10 @@
 /**
  * Approval letter (PDF) for an approved application, laid out like a formal Optima letter: letterhead, recipient,
  * reference, subject, the approved terms taken from the application (customer, DUI, business, product, requested and
- * approved amount in figures and words, term, payment, purpose), conditions, next steps and a signature, in the
- * applicant's language. The footer carries Optima's contact line and a "sample document" note. No interest rates:
- * those would be illustrative. Laid out by the Visualforce page OptimaApprovalLetter (renderAs pdf);
+ * approved amount in figures and words, term, nominal interest rate and TEA, payment, purpose), conditions, next steps
+ * and a signature, in the applicant's language. The rates come from the product policy through LoanScheduleService, the
+ * same calculation as the approval email. The footer carries Optima's contact line and a "sample document" note.
+ * Laid out by the Visualforce page OptimaApprovalLetter (renderAs pdf);
  * OptimaDecisionNotifier attaches it to the approval email and saves a copy in the application's files.
  * Without sharing: the reviewer who approves may not see the applicant record.
  */
@@ -163,6 +164,12 @@ public without sharing class OptimaApprovalLetterController {
             }
             addRow(L.get('rowApproved'), approved == null ? null : approvedAmount + ' (' + amountInWords(approved, spanish) + ')', true);
             addRow(L.get('rowTerm'), form.Term_Months__c == null ? null : form.Term_Months__c.intValue() + ' ' + L.get('months'), false);
+            LoanScheduleService.Schedule schedule = scheduleFor(form.Product_Code__c, approved, form.Term_Months__c);
+            if (schedule != null) {
+                String nominal = percent(schedule.nominalAnnualRatePct, spanish);
+                addRow(L.get('rowRate'), nominal == null ? null : format(L.get('rateNominal'), nominal), false);
+                addRow(L.get('rowTea'), percent(schedule.teaPct, spanish), false);
+            }
             addRow(L.get('rowPayment'), form.Term_Months__c == null ? null : L.get('payment'), false);
             addRow(L.get('rowPurpose'), form.Loan_Purpose__c, false);
         } else {
@@ -191,6 +198,21 @@ public without sharing class OptimaApprovalLetterController {
         if (String.isNotBlank(value)) {
             rows.add(new Row(label, value, strong));
         }
+    }
+
+    /** The product's rates for this amount and term; none when the product has no rate policy. */
+    private static LoanScheduleService.Schedule scheduleFor(String productCode, Decimal amount, Decimal termMonths) {
+        try {
+            return LoanScheduleService.forProduct(productCode, amount, termMonths == null ? null : termMonths.intValue());
+        } catch (LoanScheduleService.ScheduleException e) {
+            return null;
+        }
+    }
+
+    /** 24.00 % in Spanish, 24.00% in English. */
+    @TestVisible
+    private static String percent(Decimal value, Boolean spanish) {
+        return value == null ? null : value.setScale(2, RoundingMode.HALF_UP).toPlainString() + (spanish ? ' %' : '%');
     }
 
     // ------------------------------------------------------------------ formatting
@@ -370,6 +392,9 @@ public without sharing class OptimaApprovalLetterController {
                 'rowApproved' => 'Monto aprobado',
                 'rowTerm' => 'Plazo',
                 'months' => 'meses',
+                'rowRate' => 'Tasa de interés',
+                'rateNominal' => '{0} nominal anual',
+                'rowTea' => 'Tasa Efectiva Anual (TEA)',
                 'rowPayment' => 'Forma de pago',
                 'payment' => 'Cuotas mensuales y consecutivas',
                 'rowPurpose' => 'Destino del crédito',
@@ -415,6 +440,9 @@ public without sharing class OptimaApprovalLetterController {
                 'rowApproved' => 'Approved amount',
                 'rowTerm' => 'Term',
                 'months' => 'months',
+                'rowRate' => 'Interest rate',
+                'rateNominal' => '{0} nominal per year',
+                'rowTea' => 'Effective annual rate (TEA)',
                 'rowPayment' => 'Repayment',
                 'payment' => 'Consecutive monthly installments',
                 'rowPurpose' => 'Purpose of the loan',

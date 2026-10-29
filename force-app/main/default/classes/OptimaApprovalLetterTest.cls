@@ -63,7 +63,15 @@ private class OptimaApprovalLetterTest {
         Assert.areEqual('$3,500.00', rows.get('Monto solicitado'), 'Shown because it differs from the approved amount');
         Assert.areEqual('$3,000.00 (tres mil 00/100 dólares)', rows.get('Monto aprobado'));
         Assert.areEqual('12 meses', rows.get('Plazo'));
+        Assert.areEqual('24.00 % nominal anual', rows.get('Tasa de interés'), 'Rate from the product policy, as in the email');
+        Assert.areEqual('26.82 %', rows.get('Tasa Efectiva Anual (TEA)'));
         Assert.areEqual('Compra de inventario', rows.get('Destino del crédito'));
+        List<String> order = new List<String>();
+        for (OptimaApprovalLetterController.Row row : letter.rows) {
+            order.add(row.label);
+        }
+        Assert.areEqual(order.indexOf('Plazo') + 1, order.indexOf('Tasa de interés'), 'Rates follow the term');
+        Assert.areEqual(order.indexOf('Plazo') + 2, order.indexOf('Tasa Efectiva Anual (TEA)'));
 
         Assert.areEqual('Firma de contrato y pagaré; fiador.', letter.conditions, 'Conditions from the product policy');
         Assert.isTrue(letter.validity.contains('30 días'), letter.validity);
@@ -88,6 +96,8 @@ private class OptimaApprovalLetterTest {
         Assert.areEqual('$3,500.00 (three thousand five hundred and 00/100 US dollars)', rows.get('Approved amount'),
             'Requested amount when none was approved');
         Assert.isFalse(rows.containsKey('Requested amount'), 'Not repeated when it equals the approved amount');
+        Assert.areEqual('24.00% nominal per year', rows.get('Interest rate'));
+        Assert.areEqual('26.82%', rows.get('Effective annual rate (TEA)'));
         Assert.isTrue(letter.L.get('footerSample').startsWith('Sample document'));
         Assert.areEqual('Approval letter ' + form.Name + '.pdf', OptimaApprovalLetterController.fileName(form.Name, 'en'));
     }
@@ -105,8 +115,23 @@ private class OptimaApprovalLetterTest {
         Assert.isFalse(letter.isLoan);
         Assert.areEqual('$50.00', rows.get('Depósito inicial'));
         Assert.isFalse(rows.containsKey('Plazo'));
+        Assert.isFalse(rows.containsKey('Tasa de interés'), 'No rates on a savings approval');
         Assert.isNull(letter.conditions);
         Assert.areEqual(3, letter.steps.size());
+    }
+
+    @IsTest
+    static void loanWithoutTermHasNoRateRows() {
+        // Without a term there is no schedule (an unknown product still gets the Default policy's rates).
+        ApplicationForm form = app();
+        Database.update(new ApplicationForm(Id = form.Id, Term_Months__c = null), AccessLevel.SYSTEM_MODE);
+
+        Map<String, String> rows = rowsOf(controllerFor(form.Id));
+
+        Assert.isFalse(rows.containsKey('Plazo'));
+        Assert.isFalse(rows.containsKey('Tasa de interés'));
+        Assert.isFalse(rows.containsKey('Tasa Efectiva Anual (TEA)'));
+        Assert.isNull(OptimaApprovalLetterController.percent(null, true));
     }
 
     @IsTest

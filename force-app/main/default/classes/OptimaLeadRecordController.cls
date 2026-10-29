@@ -145,9 +145,10 @@ public with sharing class OptimaLeadRecordController {
         }
 
         v.applications = new List<ApplicationRow>();
+        Id leadId = l.Id;
         for (ApplicationForm app : [
             SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Requested_Amount__c, Term_Months__c, CreatedDate, Submitted_Date__c
-            FROM ApplicationForm WHERE Lead__c = :l.Id
+            FROM ApplicationForm WHERE Lead__c = :leadId
             WITH USER_MODE
             ORDER BY CreatedDate DESC
             LIMIT 20

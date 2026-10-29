@@ -90,11 +90,12 @@ public with sharing class OptimaHomeController {
         addDecisions(s, me, now);
 
         Map<Id, WorkItem> items = new Map<Id, WorkItem>();
+        Set<String> inReview = IN_REVIEW;
         for (ApplicationForm app : [
             SELECT Id, Name, Status__c, Product_Name__c, Product__r.Name_ES__c, Requested_Amount__c, Term_Months__c, OwnerId, Owner.Name,
                 Submitted_Date__c, LastModifiedDate, Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName
             FROM ApplicationForm
-            WHERE Status__c IN :IN_REVIEW
+            WHERE Status__c IN :inReview
             WITH USER_MODE
             ORDER BY Submitted_Date__c ASC NULLS LAST
             LIMIT 200
@@ -219,11 +220,12 @@ public with sharing class OptimaHomeController {
         Date weekStart = Date.today().toStartOfWeek();
         Decimal totalDays = 0;
         Integer decided = 0;
+        Datetime since = now.addDays(-90);
         for (ApplicationForm app : [
             SELECT Status__c, Approved_Amount__c, Requested_Amount__c, Submitted_Date__c, Manager_Reviewed_Date__c,
                 LastModifiedDate
             FROM ApplicationForm
-            WHERE Status__c IN ('Approved', 'Rejected') AND LastModifiedDate >= :now.addDays(-90)
+            WHERE Status__c IN ('Approved', 'Rejected') AND LastModifiedDate >= :since
             WITH USER_MODE
             LIMIT 2000
         ]) {
@@ -241,10 +243,11 @@ public with sharing class OptimaHomeController {
         s.avgDecisionDays = decided == 0 ? null : (totalDays / decided).setScale(1);
 
         // My decisions this week: as officer (sent to manager / rejected / info requested) or as manager.
+        Datetime weekStartAt = Datetime.newInstance(weekStart, Time.newInstance(0, 0, 0, 0));
         s.myDecisionsWeek = [
             SELECT COUNT() FROM ApplicationForm
-            WHERE (Officer_Reviewed_By__c = :me AND Officer_Reviewed_Date__c >= :Datetime.newInstance(weekStart, Time.newInstance(0, 0, 0, 0)))
-                OR (Manager_Reviewed_By__c = :me AND Manager_Reviewed_Date__c >= :Datetime.newInstance(weekStart, Time.newInstance(0, 0, 0, 0)))
+            WHERE (Officer_Reviewed_By__c = :me AND Officer_Reviewed_Date__c >= :weekStartAt)
+                OR (Manager_Reviewed_By__c = :me AND Manager_Reviewed_Date__c >= :weekStartAt)
             WITH USER_MODE
         ];
     }
@@ -253,10 +256,11 @@ public with sharing class OptimaHomeController {
         if (items.isEmpty()) {
             return;
         }
+        Set<Id> itemIds = items.keySet();
         for (AggregateResult ar : [
             SELECT ParentRecordId parent, Status status, IsRequired required, COUNT(Id) n
             FROM DocumentChecklistItem
-            WHERE ParentRecordId IN :items.keySet()
+            WHERE ParentRecordId IN :itemIds
             WITH SYSTEM_MODE
             GROUP BY ParentRecordId, Status, IsRequired
         ]) {

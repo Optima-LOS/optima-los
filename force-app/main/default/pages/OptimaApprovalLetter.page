@@ -6,30 +6,31 @@
 <style type="text/css">
     @page {
         size: letter;
-        margin: 16mm 20mm 24mm 20mm;
+        margin: 12mm 20mm 24mm 20mm;
         @bottom-center { content: element(footer); }
     }
-    body { font-family: Arial, Helvetica, sans-serif; font-size: 9.6pt; color: #1f1f2b; line-height: 1.42; margin: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 9.4pt; color: #1f1f2b; line-height: 1.32; margin: 0; }
     .footer { position: running(footer); text-align: center; border-top: 0.6pt solid #c9c9d3; padding-top: 5pt; font-size: 7.2pt; color: #5f5f6e; }
     .footer .sample { color: #9a9aa8; margin-top: 2pt; }
     table.head { width: 100%; border-collapse: collapse; border-bottom: 1.4pt solid #0A0045; }
     table.head td { vertical-align: bottom; padding-bottom: 6pt; }
     .legal { text-align: right; font-size: 7.6pt; color: #4f4f5e; line-height: 1.35; }
     .legal b { color: #0A0045; font-size: 8.4pt; }
-    table.meta { width: 100%; border-collapse: collapse; margin-top: 12pt; }
-    table.meta td { vertical-align: top; font-size: 9.6pt; }
+    table.meta { width: 100%; border-collapse: collapse; margin-top: 8pt; }
+    table.meta td { vertical-align: top; font-size: 9.4pt; }
     .right { text-align: right; }
-    .subject { font-weight: bold; margin: 12pt 0 8pt 0; }
+    .subject { font-weight: bold; margin: 8pt 0 5pt 0; }
     p { margin: 0 0 6pt 0; }
     .section { font-size: 8.6pt; font-weight: bold; color: #0A0045; text-transform: uppercase; letter-spacing: 0.4pt; margin: 8pt 0 4pt 0; }
     table.terms { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
-    table.terms td { border: 0.6pt solid #c9c9d3; padding: 4pt 7pt; font-size: 9.3pt; vertical-align: top; }
+    table.terms td { border: 0.6pt solid #c9c9d3; padding: 2.5pt 7pt; font-size: 9.1pt; vertical-align: top; }
     table.terms td.label { width: 34%; background-color: #f4f5f9; color: #3f3f4e; }
     table.terms td.strong { font-weight: bold; color: #0A0045; }
     ol { margin: 0 0 6pt 0; padding-left: 15pt; }
-    ol li { margin-bottom: 2pt; }
+    ol li { margin-bottom: 1pt; }
     .note { font-size: 8.4pt; color: #4f4f5e; }
-    .signature { margin-top: 26pt; }
+    .closing { page-break-inside: avoid; }
+    .signature { margin-top: 16pt; }
     .sigline { width: 190pt; border-top: 0.6pt solid #1f1f2b; padding-top: 3pt; font-size: 9.2pt; }
     .muted { color: #5f5f6e; }
 </style>
@@ -86,13 +87,15 @@
 
         <p class="note">{!L['subjectTo']}</p>
         <p>{!L['thanks']}</p>
-        <p>{!L['regards']}</p>
-
-        <div class="signature">
-            <div class="sigline">
-                <b>{!L['signName']}</b><br />
-                {!L['signTitle']}<br />
-                <span class="muted">{!L['signOrg']}</span>
+        <!-- The sign-off and the signature always stay on the same page. -->
+        <div class="closing">
+            <p>{!L['regards']}</p>
+            <div class="signature">
+                <div class="sigline">
+                    <b>{!L['signName']}</b><br />
+                    {!L['signTitle']}<br />
+                    <span class="muted">{!L['signOrg']}</span>
+                </div>
             </div>
         </div>
     </apex:outputPanel>
