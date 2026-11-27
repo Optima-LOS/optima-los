@@ -3,6 +3,8 @@ private class OptimaCopilotServiceTest {
 
     private static final String OFFICER_EMAIL = 'copilot.officer@example.com';
     private static String parentNumber = 'AF-00000000';
+    private static String fileInfo = '{"ok":true,"file":{"id":"F1","mimetype":"audio/webm","transcription":'
+        + '{"status":"complete","preview":{"content":"what is on my plate","has_more":false}}}}';
 
     private class SlackMock implements HttpCalloutMock {
         public HttpResponse respond(HttpRequest req) {
@@ -11,6 +13,8 @@ private class OptimaCopilotServiceTest {
             String endpoint = req.getEndpoint();
             if (endpoint.contains('users.info')) {
                 res.setBody('{"ok":true,"user":{"id":"U1","profile":{"email":"' + OFFICER_EMAIL + '"}}}');
+            } else if (endpoint.contains('files.info')) {
+                res.setBody(fileInfo);
             } else if (endpoint.contains('conversations.replies')) {
                 res.setBody('{"ok":true,"messages":[{"text":"Ready for manager approval: ' + parentNumber + '","ts":"9.9"}]}');
             } else {
@@ -171,6 +175,74 @@ private class OptimaCopilotServiceTest {
         Assert.areEqual(officer().Id, decide.get('userId'));
         Assert.areEqual('111.1', decide.get('thread'), 'mentions are answered in a thread');
         Assert.areEqual('what is on my plate?', decide.get('text'));
+    }
+
+    @IsTest
+    static void understandsVoiceClips() {
+        Test.setMock(HttpCalloutMock.class, new SlackMock());
+        OptimaCopilotService.fakeModelResponse = '{"intent":"my_queue","language":"en"}';
+        String raw = JSON.serialize(new Map<String, Object>{
+            'type' => 'event_callback',
+            'event' => new Map<String, Object>{ 'type' => 'message', 'subtype' => 'file_share', 'channel_type' => 'im',
+                'user' => 'U1', 'channel' => 'D1', 'ts' => '222.1', 'text' => '',
+                'files' => new List<Object>{ new Map<String, Object>{ 'id' => 'F1', 'mimetype' => 'audio/webm' } } }
+        });
+        Test.startTest();
+        System.enqueueJob(new OptimaCopilotService.Understand(raw));
+        Test.stopTest();
+
+        Assert.areEqual(1, OptimaCopilotService.lastDecideEvents.size());
+        Map<String, Object> decide = OptimaCopilotService.lastDecideEvents[0];
+        Assert.areEqual('what is on my plate', decide.get('text'));
+        Assert.areEqual('what is on my plate', decide.get('heard'));
+
+        decide.put('intent', new Map<String, Object>{ 'intent' => 'help', 'language' => 'en' });
+        OptimaCopilotService.Reply reply = OptimaCopilotService.decide((Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(decide)));
+        Assert.areEqual('what is on my plate', reply.heard);
+
+        decide.put('intent', new Map<String, Object>{ 'intent' => 'status', 'application' => 'AF-99999999', 'language' => 'en' });
+        OptimaCopilotService.Reply warning = OptimaCopilotService.decide((Map<String, Object>) JSON.deserializeUntyped(JSON.serialize(decide)));
+        Assert.areEqual('what is on my plate', warning.heard, 'warnings show what was heard too');
+
+        List<Object> card = new List<Object>{ new Map<String, Object>{ 'type' => 'section' } };
+        String out = OptimaCopilotService.withHeard('status of AF6', 'AF-00000006 summary', card);
+        Assert.isTrue(out.startsWith(':studio_microphone: _Heard:_ "status of AF6"\n\nAF-00000006'), out);
+        Assert.areEqual('context', ((Map<String, Object>) card[0]).get('type'), 'the card starts with the Heard line');
+        Assert.areEqual('typed', OptimaCopilotService.withHeard(null, 'typed', null));
+    }
+
+    private static String voiceEvent() {
+        return JSON.serialize(new Map<String, Object>{
+            'type' => 'event_callback',
+            'event' => new Map<String, Object>{ 'type' => 'message', 'subtype' => 'file_share', 'channel_type' => 'im',
+                'user' => 'U1', 'channel' => 'D1', 'ts' => '333.1', 'text' => '',
+                'files' => new List<Object>{ new Map<String, Object>{ 'id' => 'F1', 'mimetype' => 'audio/mp4' } } }
+        });
+    }
+
+    @IsTest
+    static void acknowledgesVoiceClipsWhileSlackTranscribes() {
+        Test.setMock(HttpCalloutMock.class, new SlackMock());
+        fileInfo = '{"ok":true,"file":{"id":"F1","mimetype":"audio/mp4","transcription":{"status":"none"}}}';
+        Test.startTest();
+        new OptimaCopilotService.Understand(voiceEvent()).execute(null);
+        new OptimaCopilotService.Understand(voiceEvent(), 4).execute(null);
+        Test.stopTest();
+
+        Assert.areEqual(0, OptimaCopilotService.lastDecideEvents.size(), 'nothing to answer without a transcript');
+        Assert.areEqual(2, OptimaCopilotService.lastReplies.size());
+        Assert.isTrue(OptimaCopilotService.lastReplies[0].text.contains('Got your voice note'), OptimaCopilotService.lastReplies[0].text);
+        Assert.isTrue(OptimaCopilotService.lastReplies[1].text.contains('couldn\'t make out'), 'gives up after the last check');
+    }
+
+    @IsTest
+    static void explainsAMissingFilesScope() {
+        Test.setMock(HttpCalloutMock.class, new SlackMock());
+        fileInfo = '{"ok":false,"error":"missing_scope"}';
+        Test.startTest();
+        new OptimaCopilotService.Understand(voiceEvent()).execute(null);
+        Test.stopTest();
+        Assert.isTrue(OptimaCopilotService.lastReplies[0].text.contains('files:read'), OptimaCopilotService.lastReplies[0].text);
     }
 
     @IsTest

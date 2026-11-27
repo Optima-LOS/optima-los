@@ -14,15 +14,38 @@
             </nav>
 
             <div class="actions">
-                <button class="lang" type="button" onclick={toggleLanguage} title={L.switchLanguage} aria-label={L.switchLanguage}>
-                    <svg class="globe" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path>
-                    </svg>
-                    <span class={enClass}>EN</span>
-                    <span class="lang-divider">|</span>
-                    <span class={esClass}>ES</span>
-                </button>
+                <!-- EN | ES switch; the arrow opens the Spanish variants (read-aloud voice): ES or ES-419. -->
+                <div class="lang-group" onclick={stopClick}>
+                    <button class="lang" type="button" onclick={toggleLanguage} title={L.switchLanguage} aria-label={L.switchLanguage}>
+                        <svg class="globe" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"></path>
+                        </svg>
+                        <span class={enClass}>EN</span>
+                        <span class="lang-divider">|</span>
+                        <span class={esClass}>{esCode}</span>
+                    </button>
+                    <button class="lang-caret" type="button" onclick={toggleVariants} title={L.esVoiceLabel}
+                        aria-label={L.esVoiceLabel} aria-haspopup="listbox" aria-expanded={variantsExpanded}>
+                        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"></path></svg>
+                    </button>
+                    <template lwc:if={variantsOpen}>
+                        <ul class="lang-menu" role="listbox" aria-label={L.esVoiceLabel}>
+                            <li class="lang-menu-title" role="presentation">{L.esVoiceLabel}</li>
+                            <template for:each={voiceOptions} for:item="opt">
+                                <li key={opt.value} role="option" aria-selected={opt.ariaSelected}>
+                                    <button type="button" class={opt.className} data-value={opt.value} onclick={pickVariant}>
+                                        <span class="variant-code">{opt.code}</span>
+                                        <span class="variant-name">{opt.label}</span>
+                                        <template lwc:if={opt.selected}>
+                                            <svg class="variant-check" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5l2.2 2.2 4.8-5"></path></svg>
+                                        </template>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
                 <template lwc:if={showApplyButton}>
                     <a class="o-btn o-btn-primary apply" href={registerUrl}>{L.applyNow}</a>
                 </template>

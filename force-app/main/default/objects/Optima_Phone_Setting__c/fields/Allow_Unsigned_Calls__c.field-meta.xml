@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allow_Unsigned_Calls__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Troubleshooting only: skips the Twilio signature check, so anyone could call the web service. Keep unticked.</description>
+    <label>Allow Unsigned Calls</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

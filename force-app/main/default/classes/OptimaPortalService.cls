@@ -5,6 +5,9 @@
  * is authorised solely by its link token (see OptimaTokenService).
  */
 public without sharing class OptimaPortalService {
+    public static final String CHANNEL_PHONE = 'Phone';
+    /** Channels a registration payload may carry (kept through the email-code step). */
+    private static final Set<String> PAYLOAD_CHANNELS = new Set<String>{ CHANNEL_PHONE };
     public static final String STATUS_REGISTERED = 'Registered';
     public static final String STATUS_IN_PROGRESS = 'In Progress';
     public static final String STATUS_SUBMITTED = 'Submitted';
@@ -111,6 +114,9 @@ public without sharing class OptimaPortalService {
         public String language;
         public String siteUrl;
         public String applicationPath;
+        /** Where the registration came from: the website by default; OptiAsistente (Slack) sets 'Slack'. */
+        public String leadSource;
+        public String channel;
 
         /** Normalised payload; validateRegistration() accepts it again unchanged (used for OTP storage). */
         public String toJson() {
@@ -130,7 +136,8 @@ public without sharing class OptimaPortalService {
                     'privacyConsent' => true,
                     'language' => language,
                     'siteUrl' => siteUrl,
-                    'applicationPath' => applicationPath
+                    'applicationPath' => applicationPath,
+                    'channel' => channel
                 }
             );
         }
@@ -183,7 +190,11 @@ public without sharing class OptimaPortalService {
         request.lastName = lastName;
         request.email = normalizeEmail(emailInput);
         request.dui = String.isBlank(duiInput) ? null : normalizeDui(duiInput);
-        request.mobile = normalizePhone(mobileInput);
+        // Only channels a payload may claim; anything else stays the default (Website).
+        String channel = str(payload, 'channel');
+        request.channel = PAYLOAD_CHANNELS.contains(channel) ? channel : null;
+        // On a phone call the mobile is the number the customer is calling from, which may be international.
+        request.mobile = request.channel == CHANNEL_PHONE ? normalizeCallerPhone(mobileInput) : normalizePhone(mobileInput);
         if (String.isNotBlank(dobInput)) {
             request.dateOfBirth = parseDate(dobInput);
             checkAge(request.dateOfBirth, request.product);
@@ -310,7 +321,7 @@ public without sharing class OptimaPortalService {
             Loan_Purpose__c = request.loanPurpose,
             Initial_Deposit__c = request.initialDeposit,
             Status__c = STATUS_REGISTERED,
-            Channel__c = 'Website',
+            Channel__c = firstNonBlank(request.channel, 'Website'),
             Privacy_Consent__c = true,
             Preferred_Language__c = request.language,
             Registration_Date__c = Datetime.now(),
@@ -739,6 +750,23 @@ public without sharing class OptimaPortalService {
      * Salvadoran phone numbers only: 8 digits starting with 2 (landline), 6 or 7 (mobile), with or without
      * the 503 country code. Stored as +503 XXXX-XXXX.
      */
+    /**
+     * Phone-call registrations: a Salvadoran number is stored as usual; any other number in international
+     * format (+ and 8 to 15 digits, as Twilio gives the caller ID) is kept as +digits.
+     */
+    public static String normalizeCallerPhone(String value) {
+        try {
+            return normalizePhone(value);
+        } catch (OptimaPortalException e) {
+            String text = value == null ? '' : value.trim();
+            String digits = text.replaceAll('\\D', '');
+            if (text.startsWith('+') && Pattern.matches('\\+?[\\d\\s\\-.()]+', text) && digits.length() >= 8 && digits.length() <= 15) {
+                return '+' + digits;
+            }
+            throw e;
+        }
+    }
+
     public static String normalizePhone(String value) {
         String text = value == null ? '' : value.trim();
         if (!Pattern.matches('\\+?[\\d\\s\\-.()]+', text)) {
@@ -843,7 +871,7 @@ public without sharing class OptimaPortalService {
             LIMIT 1
         ];
         // Existing leads keep their Status, Owner and LeadSource; only contact details are refreshed.
-        Lead lead = existing.isEmpty() ? new Lead(Email = email, LeadSource = 'Web') : existing[0];
+        Lead lead = existing.isEmpty() ? new Lead(Email = email, LeadSource = firstNonBlank(request.leadSource, 'Web')) : existing[0];
         lead.FirstName = request.firstName.left(40);
         lead.LastName = request.lastName;
         lead.MobilePhone = request.mobile;
@@ -1353,6 +1381,17 @@ public without sharing class OptimaPortalService {
             sortCatalog(productCache);
         }
         return productCache;
+    }
+
+    /** The active products customers can apply for on the website, in website order (also used by Slack leads). */
+    public static List<Optima_Product__mdt> activePortalProducts() {
+        List<Optima_Product__mdt> active = new List<Optima_Product__mdt>();
+        for (Optima_Product__mdt product : allProducts()) {
+            if (product.Active__c == true) {
+                active.add(product);
+            }
+        }
+        return active;
     }
 
     /** Keeps the website order (Portal Sort Order, then name) after building entries from a map. */

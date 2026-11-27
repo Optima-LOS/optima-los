@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Optima_Manager_Approval_ApplicationForm1</fullName>
+    <filterScope>Queue</filterScope>
+    <label>Manager Approval</label>
+    <queue>Optima_Manager_Approval</queue>
+    <sharedTo>
+        <allInternalUsers></allInternalUsers>
+    </sharedTo>
+</ListView>

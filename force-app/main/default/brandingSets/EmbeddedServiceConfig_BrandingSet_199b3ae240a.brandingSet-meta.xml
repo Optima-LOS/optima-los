@@ -116,6 +116,10 @@
         <propertyName>conversationBodyBackground</propertyName>
         <propertyValue>#FFFFFF</propertyValue>
     </brandingSetProperty>
+    <brandingSetProperty>
+        <propertyName>voiceButtonImage</propertyName>
+        <propertyValue></propertyValue>
+    </brandingSetProperty>
     <masterLabel>EmbeddedServiceConfig_BrandingSet_199b3ae240a</masterLabel>
     <type>es-messaging</type>
 </BrandingSet>

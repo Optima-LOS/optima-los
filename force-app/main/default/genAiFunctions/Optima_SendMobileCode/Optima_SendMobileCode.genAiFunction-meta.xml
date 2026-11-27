@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Step 3, only for sensitive questions (payoff amount, payment history, overdue amounts and fees): texts a code to the mobile number Optima has on file for a customer already verified with the email code. Never ask the customer for a phone number.</description>
+    <developerName>Optima_SendMobileCode</developerName>
+    <invocationTarget>OptimaSendMobileCodeAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_SendMobileCode</localDeveloperName>
+    <masterLabel>Send Optima Mobile Code</masterLabel>
+    <progressIndicatorMessage>Sending a code to your mobile</progressIndicatorMessage>
+</GenAiFunction>

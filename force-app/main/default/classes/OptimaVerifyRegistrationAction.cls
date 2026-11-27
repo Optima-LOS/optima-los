@@ -13,6 +13,8 @@ public with sharing class OptimaVerifyRegistrationAction {
         public Boolean resend;
         @InvocableVariable(label='Language' description='en for English, es for Spanish.')
         public String language;
+        @InvocableVariable(label='Phone Call ID' description='Only on a phone call: the Call ID from the [Phone call] note at the start of the conversation. Leave empty in chat.')
+        public String phoneCallId;
     }
 
     public class Response {
@@ -48,7 +50,9 @@ public with sharing class OptimaVerifyRegistrationAction {
             OptimaPortalModels.OtpVerifyResult result = OptimaOtpService.verifyRegistration(r.verificationKey, code);
             if (result.success == true) {
                 res.success = true;
-                res.message = OptimaRegisterApplicantAction.createdText(result.registration, l);
+                res.message = OptimaRegisterApplicantAction.created(
+                    result.registration, l, OptimaPhoneApplicationText.cleanCallSid(r.phoneCallId)
+                );
                 return res;
             }
             res.message = OptimaRegisterApplicantAction.errorText(result.errorCode, l);

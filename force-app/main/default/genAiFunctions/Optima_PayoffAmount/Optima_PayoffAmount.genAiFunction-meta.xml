@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Estimated amount to pay off one of the verified customer&apos;s own loans today: outstanding balance, interest to date and unpaid fees. Only after the mobile code check.</description>
+    <developerName>Optima_PayoffAmount</developerName>
+    <invocationTarget>OptimaPayoffAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_PayoffAmount</localDeveloperName>
+    <masterLabel>Get Optima Payoff Amount</masterLabel>
+    <progressIndicatorMessage>Calculating your payoff amount</progressIndicatorMessage>
+</GenAiFunction>

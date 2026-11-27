@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Survey_Enabled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>On = after each call the caller gets a text message with a short feedback survey link.</description>
+    <label>Survey Enabled</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

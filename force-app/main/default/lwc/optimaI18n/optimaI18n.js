@@ -64,6 +64,63 @@ export function subscribe(callback) {
     return () => window.removeEventListener(CHANGE_EVENT, handler);
 }
 
+/*
+ * Spanish read-aloud voice for the Opti chat, chosen in the header when the site is in Spanish.
+ * 'standard' = the original read-aloud behaviour (unchanged); 'latam' = a Latin American Spanish voice.
+ * The header (site page) saves the choice and the chat bubble (chat window, same web address) reads it
+ * fresh on every click. The site page runs Lightning Locker, which saves keys as 'LSKey[c]<key>', so both
+ * spellings are read, then a cookie as a last resort.
+ */
+export const ES_VOICE_STANDARD = 'standard';
+export const ES_VOICE_LATAM = 'latam';
+const ES_VOICES = [ES_VOICE_STANDARD, ES_VOICE_LATAM];
+const ES_VOICE_KEY = 'optima.esVoice';
+const ES_VOICE_COOKIE = 'optima_es_voice';
+const ES_VOICE_EVENT = 'optimaesvoicechange';
+
+function readStored(key) {
+    try {
+        return window.localStorage.getItem(key);
+    } catch (e) {
+        return null;
+    }
+}
+
+function readCookie(name) {
+    try {
+        const match = document.cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith(name + '='));
+        return match ? match.slice(name.length + 1) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function getSpanishVoice() {
+    const saved = [readStored(ES_VOICE_KEY), readStored('LSKey[c]' + ES_VOICE_KEY), readCookie(ES_VOICE_COOKIE)];
+    return saved.find((value) => ES_VOICES.includes(value)) || ES_VOICE_STANDARD;
+}
+
+export function setSpanishVoice(value) {
+    const next = ES_VOICES.includes(value) ? value : ES_VOICE_STANDARD;
+    try {
+        window.localStorage.setItem(ES_VOICE_KEY, next);
+    } catch (e) {
+        // storage blocked (private mode) - the cookie below still carries the choice
+    }
+    try {
+        document.cookie = `${ES_VOICE_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+    } catch (e) {
+        // ignore
+    }
+    window.dispatchEvent(new CustomEvent(ES_VOICE_EVENT, { detail: { voice: next } }));
+}
+
+export function subscribeSpanishVoice(callback) {
+    const handler = (event) => callback(event.detail.voice);
+    window.addEventListener(ES_VOICE_EVENT, handler);
+    return () => window.removeEventListener(ES_VOICE_EVENT, handler);
+}
+
 export function format(template, values) {
     if (!template) {
         return '';
@@ -80,6 +137,9 @@ const EN = {
     applyNow: 'Apply now',
     menu: 'Menu',
     switchLanguage: 'Cambiar a español',
+    esVoiceLabel: 'Spanish voice for read aloud',
+    esVoiceStandard: 'Spanish',
+    esVoiceLatam: 'Latin American Spanish',
     footerTagline: 'Financial products and services for micro, small and medium businesses in El Salvador.',
     footerContact: 'Contact us',
     footerCallCenter: 'Call center',
@@ -417,6 +477,9 @@ const ES = {
     applyNow: 'Solicitar ahora',
     menu: 'Menú',
     switchLanguage: 'Switch to English',
+    esVoiceLabel: 'Voz para leer en voz alta',
+    esVoiceStandard: 'Español',
+    esVoiceLatam: 'Español latinoamericano',
     footerTagline: 'Productos y servicios financieros para la micro, pequeña y mediana empresa en El Salvador.',
     footerContact: 'Contáctanos',
     footerCallCenter: 'Call center',

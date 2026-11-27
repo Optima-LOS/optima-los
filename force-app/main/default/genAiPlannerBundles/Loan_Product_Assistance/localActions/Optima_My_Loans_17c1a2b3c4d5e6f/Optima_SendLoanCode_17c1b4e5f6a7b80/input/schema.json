@@ -1,0 +1,29 @@
+{
+  "required" : [ "email", "idNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "email" : {
+      "title" : "email",
+      "description" : "The email address the customer registered with Optima, exactly as they typed it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "idNumber" : {
+      "title" : "idNumber",
+      "description" : "The customer's DUI (ID document number), exactly as they typed it, e.g. 01234567-8.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer writes in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

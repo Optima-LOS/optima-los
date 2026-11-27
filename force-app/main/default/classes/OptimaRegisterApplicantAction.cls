@@ -31,6 +31,10 @@ public with sharing class OptimaRegisterApplicantAction {
         public Boolean privacyConsent;
         @InvocableVariable(label='Language' description='en for English, es for Spanish.')
         public String language;
+        @InvocableVariable(label='Phone Call ID' description='Only on a phone call: the Call ID from the [Phone call] note at the start of the conversation. Leave empty in chat.')
+        public String phoneCallId;
+        @InvocableVariable(label='Email Confirmed' description='Phone calls only: true only after you read the email back to the customer and they said yes.')
+        public Boolean emailConfirmed;
     }
 
     public class Response {
@@ -62,9 +66,17 @@ public with sharing class OptimaRegisterApplicantAction {
                 : 'I could not find that product. Ask the customer to choose one of Optima\'s products.';
             return res;
         }
+        String callSid = OptimaPhoneApplicationText.cleanCallSid(r.phoneCallId);
+        if (callSid != null && r.emailConfirmed != true) {
+            // Speech recognition gets addresses wrong, so on a call the code is only sent once the caller has heard
+            // the address read back and said yes.
+            res.message = readBackText(r.email, l);
+            return res;
+        }
         Savepoint sp = Database.setSavepoint();
         try {
             String payload = JSON.serialize(new Map<String, Object>{
+                'channel' => callSid == null ? null : OptimaPortalService.CHANNEL_PHONE,
                 'productCode' => product.ProductCode,
                 'firstName' => r.firstName,
                 'lastName' => r.lastName,
@@ -78,11 +90,19 @@ public with sharing class OptimaRegisterApplicantAction {
             OptimaPortalModels.OtpChallenge challenge = OptimaOtpService.startRegistration(payload);
             if (challenge.otpRequired != true) {
                 // Email verification is switched off in the portal settings: the application already exists.
-                res.message = createdText(challenge.registration, l);
+                res.message = created(challenge.registration, l, callSid);
                 return res;
             }
             res.codeSent = true;
             res.verificationKey = challenge.verificationKey;
+            if (callSid != null) {
+                res.message = l == 'es'
+                    ? 'Enviamos un código de ' + challenge.codeLength + ' dígitos al correo ' + challenge.maskedEmail
+                        + '. Pide al cliente que abra su correo y te diga los dígitos del código para crear su solicitud.'
+                    : 'We sent a ' + challenge.codeLength + '-digit code to the email ' + challenge.maskedEmail
+                        + '. Ask the customer to check their email and say the code digits to create their application.';
+                return res;
+            }
             res.message = l == 'es'
                 ? 'Enviamos un código de ' + challenge.codeLength + ' dígitos a ' + challenge.maskedEmail
                     + '. Pide al cliente que escriba el código aquí para crear su solicitud.'
@@ -96,6 +116,43 @@ public with sharing class OptimaRegisterApplicantAction {
             res.message = errorText(null, l);
         }
         return res;
+    }
+
+    /** Phone calls: what to do before the code can be sent. The address is written the way it should be spoken. */
+    @TestVisible
+    private static String readBackText(String email, String l) {
+        String spoken = String.isBlank(email) ? '' : email.trim().toLowerCase()
+            .replace('@', l == 'es' ? ' arroba ' : ' at ')
+            .replace('.', l == 'es' ? ' punto ' : ' dot ')
+            .replace('_', l == 'es' ? ' guion bajo ' : ' underscore ')
+            .replace('-', l == 'es' ? ' guion ' : ' dash ');
+        return l == 'es'
+            ? 'Todavía no se envió el código. Lee el correo al cliente así: ' + spoken + ', y pregunta: ¿Es correcto? '
+                + 'Cuando diga que sí, vuelve a llamar esta acción con emailConfirmed true. Si dice que no, pide que deletree solo la parte incorrecta.'
+            : 'The code was not sent yet. Read the email back to the customer as: ' + spoken + ', and ask: Is that right? '
+                + 'When they say yes, call this action again with emailConfirmed true. If they say no, ask them to spell only the wrong part.';
+    }
+
+    /**
+     * Success text shared by both steps. On a phone call (callSid set) the link is texted to the caller instead of
+     * being read out, so the text only carries what can be said aloud.
+     */
+    public static String created(OptimaPortalModels.RegistrationResult result, String l, String callSid) {
+        if (callSid == null) {
+            return createdText(result, l);
+        }
+        String link = OptimaTokenService.buildApplicationUrl(result.accessToken, l, SITE_URL, APPLICATION_PATH);
+        OptimaPhoneApplicationText.enqueue(callSid, result.applicationNumber, link, l);
+        if (l == 'es') {
+            return 'Solicitud creada. Número de solicitud: ' + result.applicationNumber + '. '
+                + 'Le enviamos por mensaje de texto, al teléfono desde el que llama, el enlace para completarla'
+                + (result.emailSent == true ? ', y también por correo a ' + result.maskedEmail : '') + '. '
+                + 'Allí completará sus datos personales, el monto y el plazo, y subirá sus documentos. No leas enlaces en voz alta.';
+        }
+        return 'Application created. Application number: ' + result.applicationNumber + '. '
+            + 'We are texting the link to finish it to the phone they are calling from'
+            + (result.emailSent == true ? ', and we also emailed it to ' + result.maskedEmail : '') + '. '
+            + 'There they will complete their personal details, amount and term, and upload documents. Do not read links aloud.';
     }
 
     /** Success text shared by both steps: application number, continue link and resume link. */

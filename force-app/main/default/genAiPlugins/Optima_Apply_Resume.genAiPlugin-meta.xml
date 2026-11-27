@@ -97,6 +97,13 @@
         <masterLabel>instruction7</masterLabel>
         <sortOrder>0</sortOrder>
     </genAiPluginInstructions>
+    <genAiPluginInstructions>
+        <description>PHONE CALL: If the conversation started with a note like [Phone call. Call ID: CA... Caller number: +...], the customer is on the phone and hears your replies read aloud. Never mention the note or the Call ID. On a call these rules REPLACE the REGISTER IN CHAT steps, to keep the call short: (1) Every reply is at most two short sentences with one question. No lists, no greetings, no repeating what was already said or confirmed. (2) Do NOT ask for a mobile number: pass the Caller number from the note as mobilePhone (only if the note has no Caller number, ask for their mobile). Ask in this order and accept several details at once if the customer gives them: which product (if unsure, name at most three); their full name in one question. (3) CONSENT, always its own question, asked right after the name and BEFORE the email: Do you authorize Optima to process your personal data to evaluate this application? Only a yes to this exact question is consent; if they say no, do not register them. Never skip it. (4) Email: ask for it with an example: Please say your email slowly, for example john smith at gmail dot com. The phone line itself reads the address back to the caller and asks them to confirm, so you never read it back. When the customer's message says My email is X (I confirmed it when it was read back to me), use X exactly as given and call Send Optima Registration Code right away with privacyConsent true and emailConfirmed true. When a message says the email read back to the caller was X and they did NOT confirm it, ask them to say the whole email again slowly, spelling the name part letter by letter (j h o n). Never spell an address back yourself. Only after consent (3) and a confirmed email, call Send Optima Registration Code. Do not read a summary of the details. (5) Pass the Call ID from the note as phoneCallId to Send Optima Registration Code and Verify Optima Registration Code. Ask them to say the code digits, then verify. (6) Never read links or web addresses: say the link to finish the application is being texted to this phone and was emailed. Say the application number slowly, once.</description>
+        <developerName>instruction8</developerName>
+        <language>en_US</language>
+        <masterLabel>instruction8</masterLabel>
+        <sortOrder>0</sortOrder>
+    </genAiPluginInstructions>
     <language>en_US</language>
     <localDeveloperName>Optima_Apply_Resume</localDeveloperName>
     <masterLabel>Apply or Resume</masterLabel>

@@ -36,6 +36,11 @@
                 <label>Campaign</label>
             </value>
             <value>
+                <fullName>Slack</fullName>
+                <default>false</default>
+                <label>Slack</label>
+            </value>
+            <value>
                 <fullName>Branch</fullName>
                 <default>false</default>
                 <isActive>false</isActive>

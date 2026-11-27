@@ -49,11 +49,15 @@ global without sharing class OptimaSlackEventsResource {
         }
     }
 
-    /** A person's new message to the bot (mention in a channel or a direct message), or opening its Home tab. */
+    /** A person's new message or voice clip to the bot (mention in a channel or a direct message), or opening its Home tab. */
     @TestVisible
     private static Boolean isUserMessage(Map<String, Object> payload) {
         Map<String, Object> event = (Map<String, Object>) payload.get('event');
-        if (event == null || event.get('bot_id') != null || event.get('subtype') != null || event.get('user') == null) {
+        if (event == null || event.get('bot_id') != null || event.get('user') == null) {
+            return false;
+        }
+        Object subtype = event.get('subtype');
+        if (subtype != null && !(subtype == 'file_share' && OptimaVoiceTranscriber.hasClip(event))) {
             return false;
         }
         String type = (String) event.get('type');

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Escalón</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Address__c</field>
+        <value xsi:type="xsd:string">75 Avenida Norte y 9a Calle Poniente No. 536, Colonia Escalón, San Salvador</value>
+    </values>
+    <values>
+        <field>Department__c</field>
+        <value xsi:type="xsd:string">San Salvador</value>
+    </values>
+    <values>
+        <field>Hours_EN__c</field>
+        <value xsi:type="xsd:string">Monday to Friday 8:30 am to 4:30 pm (open at midday), Saturday 8:30 am to 12:00 pm</value>
+    </values>
+    <values>
+        <field>Hours_ES__c</field>
+        <value xsi:type="xsd:string">Lunes a viernes de 8:30 a. m. a 4:30 p. m. (sin cerrar al mediodía), sábado de 8:30 a. m. a 12:00 m.</value>
+    </values>
+    <values>
+        <field>Image_Url__c</field>
+        <value xsi:type="xsd:string">https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Desde_la_azotea_de_Plaza_Villavicencio_-_Colonia_Escal%C3%B3n_-_panoramio.jpg/960px-Desde_la_azotea_de_Plaza_Villavicencio_-_Colonia_Escal%C3%B3n_-_panoramio.jpg</value>
+    </values>
+    <values>
+        <field>Latitude__c</field>
+        <value xsi:type="xsd:double">13.7032</value>
+    </values>
+    <values>
+        <field>Longitude__c</field>
+        <value xsi:type="xsd:double">-89.2398</value>
+    </values>
+    <values>
+        <field>Municipality__c</field>
+        <value xsi:type="xsd:string">San Salvador</value>
+    </values>
+    <values>
+        <field>Phone__c</field>
+        <value xsi:type="xsd:string">(503) 2121-0606</value>
+    </values>
+    <values>
+        <field>Search_Terms__c</field>
+        <value xsi:type="xsd:string">Escalón, Colonia Escalón, San Benito, Maquilishuat, Zona Rosa</value>
+    </values>
+</CustomMetadata>

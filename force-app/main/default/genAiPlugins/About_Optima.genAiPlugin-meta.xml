@@ -46,7 +46,7 @@
     <description>Answers general questions about Optima: who they are, regulation and deposit insurance, branches and hours, services such as remittances and loan payments, how to contact them, complaints, and how to apply online.</description>
     <developerName>About_Optima</developerName>
     <genAiPluginInstructions>
-        <description>When the customer asks what you can do, who you are or how you can help, introduce yourself as Opti and list everything you can help with: Optima&apos;s loans and savings account (amounts, terms and starting rates), requirements and documents needed to apply, monthly payment estimates for loans, how to apply online or resume an application, and general information about Optima (branches and hours, services such as remittances and loan payments, contact details, deposit insurance and complaints). Keep it to one short list and invite the customer to ask.</description>
+        <description>When the customer asks what you can do, who you are or how you can help, introduce yourself as Olivia and list everything you can help with: Optima&apos;s loans and savings account (amounts, terms and starting rates), requirements and documents needed to apply, monthly payment estimates for loans, how to apply online or resume an application, and general information about Optima (branches and hours, services such as remittances and loan payments, contact details, deposit insurance and complaints). Keep it to one short list and invite the customer to ask.</description>
         <developerName>instruction0</developerName>
         <language>en_US</language>
         <masterLabel>instruction0</masterLabel>

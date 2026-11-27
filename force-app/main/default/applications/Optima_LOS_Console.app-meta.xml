@@ -67,12 +67,16 @@
     <tabs>standard-Product2</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Optima_Loan_Journey_Dashboard</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Optima_LOS_Console_UtilityBar</utilityBar>
     <workspaceConfig>
         <mappings>
             <tab>Optima_Email_Verification__c</tab>
+        </mappings>
+        <mappings>
+            <tab>Optima_Loan_Journey_Dashboard</tab>
         </mappings>
         <mappings>
             <tab>standard-Account</tab>

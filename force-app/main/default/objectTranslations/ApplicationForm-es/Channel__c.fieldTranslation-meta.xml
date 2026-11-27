@@ -15,6 +15,10 @@
         <translation>Teléfono</translation>
     </picklistValues>
     <picklistValues>
+        <masterLabel>Slack</masterLabel>
+        <translation><!-- Slack --></translation>
+    </picklistValues>
+    <picklistValues>
         <masterLabel>WalkIn</masterLabel>
         <translation>Visita en agencia</translation>
     </picklistValues>

@@ -4,7 +4,7 @@
     <agentTemplate>lendProdtDcvr__LoanProductAssistance</agentTemplate>
     <agentType>EinsteinServiceAgent</agentType>
     <botMlDomain>
-        <label>Opti</label>
+        <label>Olivia</label>
         <name>Loan_Product_Assistance</name>
     </botMlDomain>
     <botSource>None</botSource>
@@ -13,17 +13,7 @@
         <contextVariableMappings>
             <SObjectType>MessagingEndUser</SObjectType>
             <fieldName>MessagingEndUser.ContactId</fieldName>
-            <messageType>Custom</messageType>
-        </contextVariableMappings>
-        <contextVariableMappings>
-            <SObjectType>MessagingEndUser</SObjectType>
-            <fieldName>MessagingEndUser.ContactId</fieldName>
-            <messageType>AppleBusinessChat</messageType>
-        </contextVariableMappings>
-        <contextVariableMappings>
-            <SObjectType>MessagingEndUser</SObjectType>
-            <fieldName>MessagingEndUser.ContactId</fieldName>
-            <messageType>EmbeddedMessaging</messageType>
+            <messageType>Text</messageType>
         </contextVariableMappings>
         <contextVariableMappings>
             <SObjectType>MessagingEndUser</SObjectType>
@@ -38,12 +28,22 @@
         <contextVariableMappings>
             <SObjectType>MessagingEndUser</SObjectType>
             <fieldName>MessagingEndUser.ContactId</fieldName>
-            <messageType>Text</messageType>
+            <messageType>AppleBusinessChat</messageType>
         </contextVariableMappings>
         <contextVariableMappings>
             <SObjectType>MessagingEndUser</SObjectType>
             <fieldName>MessagingEndUser.ContactId</fieldName>
             <messageType>WhatsApp</messageType>
+        </contextVariableMappings>
+        <contextVariableMappings>
+            <SObjectType>MessagingEndUser</SObjectType>
+            <fieldName>MessagingEndUser.ContactId</fieldName>
+            <messageType>EmbeddedMessaging</messageType>
+        </contextVariableMappings>
+        <contextVariableMappings>
+            <SObjectType>MessagingEndUser</SObjectType>
+            <fieldName>MessagingEndUser.ContactId</fieldName>
+            <messageType>Custom</messageType>
         </contextVariableMappings>
         <dataType>Id</dataType>
         <description>This variable may also be referred to as MessagingEndUser ContactId</description>
@@ -66,6 +66,18 @@
         <label>End User Language</label>
     </contextVariables>
     <contextVariables>
+        <contextVariableMappings>
+            <SObjectType>MessagingSession</SObjectType>
+            <fieldName>MessagingSession.Id</fieldName>
+            <messageType>EmbeddedMessaging</messageType>
+        </contextVariableMappings>
+        <dataType>Id</dataType>
+        <description>Id of the website chat&apos;s Messaging Session. Passed to Find Nearest Optima Branch to read the device location the visitor shared.</description>
+        <developerName>Optima_Session_Id</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Optima Session Id</label>
+    </contextVariables>
+    <contextVariables>
         <dataType>Id</dataType>
         <description>This variable may also be referred to as MessagingSession Id</description>
         <developerName>RoutableId</developerName>
@@ -76,7 +88,7 @@
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
             <fieldName>VoiceCall.Id</fieldName>
-            <messageType>Custom</messageType>
+            <messageType>Line</messageType>
         </contextVariableMappings>
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
@@ -86,17 +98,17 @@
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
             <fieldName>VoiceCall.Id</fieldName>
+            <messageType>WhatsApp</messageType>
+        </contextVariableMappings>
+        <contextVariableMappings>
+            <SObjectType>VoiceCall</SObjectType>
+            <fieldName>VoiceCall.Id</fieldName>
             <messageType>EmbeddedMessaging</messageType>
         </contextVariableMappings>
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
             <fieldName>VoiceCall.Id</fieldName>
-            <messageType>Facebook</messageType>
-        </contextVariableMappings>
-        <contextVariableMappings>
-            <SObjectType>VoiceCall</SObjectType>
-            <fieldName>VoiceCall.Id</fieldName>
-            <messageType>Line</messageType>
+            <messageType>Custom</messageType>
         </contextVariableMappings>
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
@@ -106,7 +118,7 @@
         <contextVariableMappings>
             <SObjectType>VoiceCall</SObjectType>
             <fieldName>VoiceCall.Id</fieldName>
-            <messageType>WhatsApp</messageType>
+            <messageType>Facebook</messageType>
         </contextVariableMappings>
         <dataType>Id</dataType>
         <description>This variable may also be referred to as VoiceCall Id</description>
@@ -114,8 +126,8 @@
         <includeInPrompt>true</includeInPrompt>
         <label>Voice Call Id</label>
     </contextVariables>
-    <description>Opti, Optima&apos;s virtual assistant on the Optima website: products, requirements, documents, rates, payment estimates, branches and contact, in English and Spanish.</description>
-    <label>Opti</label>
+    <description>Olivia, Optima&apos;s virtual assistant on the Optima website: products, requirements, documents, rates, payment estimates, branches and contact, in English and Spanish.</description>
+    <label>Olivia</label>
     <logPrivateConversationData>false</logPrivateConversationData>
     <richContentEnabled>true</richContentEnabled>
     <sessionTimeout>0</sessionTimeout>

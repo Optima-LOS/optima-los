@@ -1,0 +1,29 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "mobileVerificationKey" : {
+      "title" : "mobileVerificationKey",
+      "description" : "The mobileVerificationKey from Send Optima Mobile Code, after Verify Optima Mobile Code succeeded. Never ask the customer for it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "reference" : {
+      "title" : "reference",
+      "description" : "Which loan, only when the customer has more than one: the last 4 digits of the loan account number or the loan name. Leave empty when they have one loan.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer writes in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

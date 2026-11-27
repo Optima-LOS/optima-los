@@ -67,6 +67,7 @@
     <tabs>standard-Product2</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Optima_Loan_Journey_Dashboard</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>
     <utilityBar>Optima_LOS_UtilityBar</utilityBar>

@@ -124,6 +124,10 @@
     </relatedLists>
     <relatedLists>
         <fields>Name</fields>
+        <relatedList>InformationVerifications</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>Name</fields>
         <fields>Product</fields>
         <fields>LoanType</fields>
         <fields>RequestedAmount</fields>
@@ -139,6 +143,27 @@
         <fields>Stage</fields>
         <fields>IsActive</fields>
         <relatedList>ApplicationFormProductProposals</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>Name</fields>
+        <fields>TermDetail</fields>
+        <fields>Term</fields>
+        <fields>IsActive</fields>
+        <fields>EffectiveStartDate</fields>
+        <fields>EffectiveEndDate</fields>
+        <relatedList>ApplicationFormTerms</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>Name</fields>
+        <fields>Description</fields>
+        <fields>ApprovalStatus</fields>
+        <fields>Approver</fields>
+        <fields>ApproverComments</fields>
+        <relatedList>ApplicationFormProductDevs</relatedList>
+    </relatedLists>
+    <relatedLists>
+        <fields>Name</fields>
+        <relatedList>ApplicationFormEvaluations</relatedList>
     </relatedLists>
     <relatedLists>
         <fields>Name</fields>

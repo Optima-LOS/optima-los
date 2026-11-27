@@ -7,6 +7,14 @@
         <translation>Cliente existente</translation>
     </picklistValues>
     <picklistValues>
+        <masterLabel>Loan Inquiry</masterLabel>
+        <translation><!-- Loan Inquiry --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mobile Step-Up</masterLabel>
+        <translation><!-- Mobile Step-Up --></translation>
+    </picklistValues>
+    <picklistValues>
         <masterLabel>Registration</masterLabel>
         <translation>Registro</translation>
     </picklistValues>

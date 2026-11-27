@@ -57,4 +57,20 @@ private class OptimaSlackEventsResourceTest {
         signedCall('{"type":"event_callback","event":{"type":"message","channel_type":"channel","user":"U1","text":"hi","channel":"C1","ts":"1.3"}}');
         Assert.isNull(OptimaSlackEventsResource.lastPublished, 'channel chatter without a mention is ignored');
     }
+
+    @IsTest
+    static void publishesVoiceClipsButNotOtherFiles() {
+        signedCall('{"type":"event_callback","event":{"type":"message","subtype":"file_share","channel_type":"im","user":"U1","text":"",'
+            + '"files":[{"id":"F1","mimetype":"audio/webm","subtype":"slack_audio"}],"channel":"D1","ts":"2.1"}}');
+        Assert.isNotNull(OptimaSlackEventsResource.lastPublished, 'voice clip handed on');
+
+        OptimaSlackEventsResource.lastPublished = null;
+        signedCall('{"type":"event_callback","event":{"type":"message","subtype":"file_share","channel_type":"im","user":"U1","text":"",'
+            + '"files":[{"id":"F2","mimetype":"application/pdf"}],"channel":"D1","ts":"2.2"}}');
+        Assert.isNull(OptimaSlackEventsResource.lastPublished, 'other files are ignored');
+
+        signedCall('{"type":"event_callback","event":{"type":"message","subtype":"message_changed","channel_type":"im","user":"U1",'
+            + '"channel":"D1","ts":"2.3"}}');
+        Assert.isNull(OptimaSlackEventsResource.lastPublished, 'edits are ignored');
+    }
 }

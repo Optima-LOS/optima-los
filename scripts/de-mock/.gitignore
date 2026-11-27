@@ -1,0 +1,8 @@
+describe/
+describe_de/
+data/
+soql/
+load/
+pkg/
+fieldmap.json
+*.csv

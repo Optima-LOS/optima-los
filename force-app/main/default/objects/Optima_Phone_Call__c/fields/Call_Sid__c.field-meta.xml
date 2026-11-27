@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Sid__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Twilio&apos;s id for the call (starts with CA). One record per call.</description>
+    <externalId>true</externalId>
+    <label>Call SID</label>
+    <length>64</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

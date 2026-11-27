@@ -26,6 +26,8 @@ public without sharing class OptimaCopilotService {
     private static final Integer TIMEOUT_MS = 10000;
     private static final Integer CONFIRM_MINUTES = 10;
     private static final Integer MAX_SLACK_TEXT = 3900;
+    /** Slack needs a few seconds to transcribe a clip; check again, at most this many times. */
+    private static final Integer MAX_VOICE_ATTEMPTS = 4;
 
     public static final Set<String> DECISIONS = new Set<String>{ 'send_to_manager', 'final_approve', 'reject', 'request_info' };
 
@@ -76,9 +78,16 @@ public without sharing class OptimaCopilotService {
 
     public class Understand implements Queueable, Database.AllowsCallouts {
         private final String raw;
+        /** Times this voice clip was checked for Slack's transcript. */
+        private final Integer attempt;
 
         public Understand(String raw) {
+            this(raw, 0);
+        }
+
+        public Understand(String raw, Integer attempt) {
             this.raw = raw;
+            this.attempt = attempt;
         }
 
         public void execute(QueueableContext context) {
@@ -93,6 +102,35 @@ public without sharing class OptimaCopilotService {
             String text = cleanText((String) event.get('text'));
 
             Reply reply = new Reply(channel, thread, null, 'en');
+            String heard;
+            Map<String, Object> clip = OptimaVoiceTranscriber.firstClip(event);
+            if (clip != null && (String.isBlank(text) || text.length() < 3)) {
+                OptimaVoiceTranscriber.Result voice = OptimaVoiceTranscriber.transcribe((String) clip.get('id'));
+                if (voice.status == OptimaVoiceTranscriber.Status.PROCESSING && attempt < MAX_VOICE_ATTEMPTS) {
+                    try {
+                        if (attempt == 0) {
+                            new Reply(channel, thread, ':studio_microphone: Got your voice note, I\'ll answer in a moment...', 'en').run();
+                        }
+                        if (!Test.isRunningTest()) {
+                            // Slack shares the transcript with bots 1-3 minutes after the clip: check each minute.
+                            // The org allows only 5 chained jobs.
+                            System.enqueueJob(new Understand(raw, attempt + 1), 1);
+                        }
+                        return;
+                    } catch (Exception e) {
+                        System.debug(LoggingLevel.ERROR, 'Optima Copilot voice retry: ' + e.getMessage());
+                    }
+                }
+                if (voice.status != OptimaVoiceTranscriber.Status.READY) {
+                    reply.text = voice.status == OptimaVoiceTranscriber.Status.MISSING_SCOPE
+                        ? ':warning: I can\'t read voice notes yet: the Optima Copilot Slack app needs the *files:read* scope.'
+                        : 'I couldn\'t make out that voice note. Please try again or type your question.';
+                    reply.run();
+                    return;
+                }
+                heard = voice.text;
+                text = heard;
+            }
             try {
                 User user = matchUser(slackUser);
                 if (user == null) {
@@ -101,7 +139,8 @@ public without sharing class OptimaCopilotService {
                     reply.run();
                     return;
                 }
-                Map<String, Object> intent = understand(text);
+                // While a lead is being created, the model also gets the details collected so far.
+                Map<String, Object> intent = understand(text, OptimaCopilotLeads.draftContext(slackUser));
                 // "summarize this" in a post's thread: the application is the one the post is about.
                 if (event.get('thread_ts') != null && intent.get('application') == null
                         && APP_INTENTS.contains(String.valueOf(intent.get('intent')))) {
@@ -112,7 +151,7 @@ public without sharing class OptimaCopilotService {
                 }
                 Map<String, Object> decide = new Map<String, Object>{
                     'kind' => 'decide', 'slackUser' => slackUser, 'userId' => user.Id,
-                    'channel' => channel, 'thread' => thread, 'text' => text, 'intent' => intent
+                    'channel' => channel, 'thread' => thread, 'text' => text, 'intent' => intent, 'heard' => heard
                 };
                 lastDecideEvents.add(decide);
                 Database.SaveResult r = EventBus.publish(new Optima_Copilot_Request__e(Payload__c = JSON.serialize(decide)));
@@ -196,10 +235,17 @@ public without sharing class OptimaCopilotService {
     private static final Pattern NO = Pattern.compile('(?i)^(no|n|nope|cancel|stop|don\'t|cancelar|cancela)[.! ]*$');
     private static final Pattern SPANISH = Pattern.compile('(?i)^(s[ií]|dale|confirmo|adelante|cancelar|cancela)[.! ]*$');
     private static final Pattern APP_NUMBER = Pattern.compile('(?i)\\bAF[- ]?0*(\\d{1,8})\\b');
+    private static final Pattern SKIP = Pattern.compile('(?i)^(skip|skip it|later|not yet|don\'t know|i don\'t know|omitir|om[ií]telo|saltar|despu[eé]s|no s[eé]|todav[ií]a no)[.! ]*$');
 
     /** The message as an intent map. Yes/no answers skip the model. */
     @TestVisible
     private static Map<String, Object> understand(String text) {
+        return understand(text, null);
+    }
+
+    /** leadDraft: the lead being created (JSON), so a bare "maria@gmail.com" is read as one of its details. */
+    @TestVisible
+    private static Map<String, Object> understand(String text, String leadDraft) {
         String language = SPANISH.matcher(text).matches() ? 'es' : 'en';
         if (YES.matcher(text).matches()) {
             return new Map<String, Object>{ 'intent' => 'confirm', 'language' => language };
@@ -210,12 +256,23 @@ public without sharing class OptimaCopilotService {
         if (String.isBlank(text)) {
             return new Map<String, Object>{ 'intent' => 'help', 'language' => 'en' };
         }
+        if (leadDraft != null && SKIP.matcher(text).matches()) {
+            return new Map<String, Object>{ 'intent' => 'skip', 'language' => language };
+        }
         Map<String, Object> intent;
         try {
-            intent = parseJson(generate(classifyPrompt(text)));
+            intent = parseJson(generate(classifyPrompt(text, leadDraft)));
         } catch (Exception e) {
             System.debug(LoggingLevel.ERROR, 'Optima Copilot model: ' + e.getTypeName() + ': ' + e.getMessage());
             intent = new Map<String, Object>{ 'intent' => 'help', 'language' => 'en' };
+        }
+        // The model can take "Create a lead for María López" as Spanish because of the name: the sentence's own
+        // words decide when they are clear. A message that is only data has no language (a lead draft keeps its own).
+        String detected = sentenceLanguage(text);
+        if (detected == 'en' || detected == 'es') {
+            intent.put('language', detected);
+        } else if (detected == 'none' && leadDraft != null) {
+            intent.put('language', null);
         }
         // The model sometimes drops or reformats the number; the text is the source of truth.
         String appNumber = applicationNumber(text);
@@ -225,6 +282,53 @@ public without sharing class OptimaCopilotService {
             intent.put('application', applicationNumber(String.valueOf(intent.get('application'))));
         }
         return intent;
+    }
+
+    private static final Set<String> ENGLISH_WORDS = new Set<String>{
+        'the', 'is', 'are', 'was', 'and', 'his', 'her', 'their', 'he', 'she', 'they', 'for', 'of', 'over', 'with', 'from',
+        'about', 'month', 'months', 'want', 'wants', 'create', 'new', 'email', 'mobile', 'number', 'phone', 'loan', 'to',
+        'buy', 'what', 'whats', 'which', 'how', 'does', 'do', 'can', 'you', 'my', 'me', 'please', 'show', 'status', 'this',
+        'that', 'it', 'on', 'in', 'plate', 'queue', 'approve', 'reject', 'send', 'summarize', 'find', 'store', 'shop'
+    };
+    private static final Set<String> SPANISH_WORDS = new Set<String>{
+        'el', 'la', 'los', 'las', 'de', 'del', 'para', 'su', 'sus', 'es', 'y', 'quiere', 'credito', 'meses', 'mes', 'correo',
+        'celular', 'crea', 'crear', 'nuevo', 'nueva', 'cliente', 'un', 'una', 'que', 'por', 'con', 'en', 'cual', 'estado',
+        'solicitud', 'solicitudes', 'mi', 'mis', 'muestrame', 'dame', 'esta', 'son', 'como', 'prestamo', 'numero',
+        'telefono', 'ella', 'comprar', 'temporada', 'aprobar', 'rechazar', 'resume', 'busca', 'tienda', 'negocio', 'dolares'
+    };
+
+    /**
+     * The language of the message's ordinary words: 'en' or 'es' when one clearly wins, 'none' when there are no
+     * ordinary words at all (only names, emails, numbers), null when unclear (the model's answer stands).
+     */
+    @TestVisible
+    private static String sentenceLanguage(String text) {
+        String plain = text.toLowerCase()
+            .replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u').replace('ñ', 'n');
+        Integer en = 0;
+        Integer es = 0;
+        for (String word : plain.split('\\s+')) {
+            if (word.contains('@') || word.contains('.com')) {
+                continue;
+            }
+            word = word.replaceAll('[^a-z]', '');
+            if (ENGLISH_WORDS.contains(word)) {
+                en++;
+            }
+            if (SPANISH_WORDS.contains(word)) {
+                es++;
+            }
+        }
+        if (en == 0 && es == 0) {
+            return 'none';
+        }
+        if (en >= 2 && en > es) {
+            return 'en';
+        }
+        if (es >= 2 && es > en) {
+            return 'es';
+        }
+        return null;
     }
 
     /** "AF-12", "af 0012", "AF-00000012" -> "AF-00000012". */
@@ -237,8 +341,9 @@ public without sharing class OptimaCopilotService {
         return m.find() ? 'AF-' + m.group(1).leftPad(8, '0') : null;
     }
 
-    private static String classifyPrompt(String text) {
-        return String.join(new List<String>{
+    @TestVisible
+    private static String classifyPrompt(String text, String leadDraft) {
+        List<String> lines = new List<String>{
             'You read messages sent to Optima Loan Agent, a Slack assistant for loan officers and loan managers at Optima, a lender in El Salvador.',
             'Return ONLY a JSON object (no markdown, no prose) with these keys:',
             '"intent": one of',
@@ -255,6 +360,8 @@ public without sharing class OptimaCopilotService {
             '  "final_approve" (manager gives final approval),',
             '  "reject" (reject an application),',
             '  "request_info" (ask the applicant for more information or documents),',
+            '  "create_lead" (create, register or add a new lead, prospect or customer: "create a lead for Maria Lopez", '
+                + '"new customer Juan Perez wants a seasonal loan", "registra un cliente nuevo"),',
             '  "help" (what can you do),',
             '  "chitchat" (greetings, thanks, anything else).',
             '"application": the application number if mentioned (like AF-00000012), else null.',
@@ -264,10 +371,26 @@ public without sharing class OptimaCopilotService {
             '"focus": "overdue" if they only want late or overdue work, else null.',
             '"amount": the approved amount as a number if they state one, else null.',
             '"text": for "reject" the reason; for "request_info" what the applicant must send or fix; for "send_to_manager" or "final_approve" any comment; else null.',
-            '"language": "es" if the message is in Spanish, else "en".',
+            '"language": the language of the sentence itself, "es" for Spanish or "en" for English. Judge it by the ordinary '
+                + 'words only: ignore people\'s names (María López is a name, not Spanish), emails, numbers and product names. '
+                + 'If the message is only data (names, an email, a phone number, amounts) with no sentence, use null.',
             '"reply": only for "chitchat", one short friendly sentence in the user\'s language; else null.',
-            'Message: """' + text.replace('"""', '"') + '"""'
-        }, '\n');
+            '"lead": for "create_lead" (and "lead_update"), an object with the customer details the message gives: '
+                + '"firstName", "lastName", "email", "mobile", "product", "amount", "term", "customerLanguage"; null for the rest. '
+                + 'Write a spoken email as text ("maria dot lopez at gmail dot com" -> maria.lopez@gmail.com) and phone numbers as digits. '
+                + '"product" must be one of: ' + OptimaCopilotLeads.productNames() + ' (or null). '
+                + '"amount" is the loan amount as a number; "term" the number of months; '
+                + '"customerLanguage" "en" or "es" only if they say which language the customer prefers. Else "lead": null.'
+        };
+        if (leadDraft != null) {
+            lines.add('The user is in the middle of creating a lead. Details collected so far (JSON): ' + leadDraft);
+            lines.add('If the message gives or corrects any of those details (a name, an email, a phone number, a product, '
+                + 'an amount or a number of months, even on its own like "maria@gmail.com", "7000 1234" or "3000 for 12 months"), '
+                + 'use intent "lead_update" and put only the given details in "lead". '
+                + 'If it asks something else, classify it as usual.');
+        }
+        lines.add('Message: """' + text.replace('"""', '"') + '"""');
+        return String.join(lines, '\n');
     }
 
     @TestVisible
@@ -308,7 +431,12 @@ public without sharing class OptimaCopilotService {
             Id userId = (Id) payload.get('userId');
             User user = [SELECT Id, Name, FirstName FROM User WHERE Id = :userId WITH SYSTEM_MODE];
             pendingSummary = null;
+            OptimaCopilotLeads.replyLanguage = null;
             reply.text = answer(user, (String) payload.get('slackUser'), intent);
+            // A lead conversation keeps the officer's language even when a reply is just "maria@gmail.com".
+            if (OptimaCopilotLeads.replyLanguage != null) {
+                reply.language = OptimaCopilotLeads.replyLanguage;
+            }
             if (pendingSummary != null) {
                 reply.summaryJson = JSON.serialize(pendingSummary);
                 reply.summaryFacts = OptimaCopilotSummary.facts(pendingSummary);
@@ -320,6 +448,8 @@ public without sharing class OptimaCopilotService {
         } finally {
             OptimaActor.clear();
         }
+        // Voice clips: every reply (answers, warnings, summary cards) shows what was heard.
+        reply.heard = (String) payload.get('heard');
         return reply;
     }
 
@@ -332,6 +462,26 @@ public without sharing class OptimaCopilotService {
 
         String name = str(intent, 'intent');
         Optima_Copilot_Pending__c pending = pendingFor(slackUser);
+        // Creating a lead: replies (details, skip, yes, cancel) go to the draft. Anything else is answered as usual,
+        // the draft stays, and a line reminds the officer about it.
+        if (pending != null && pending.Action__c == OptimaCopilotLeads.ACTION) {
+            String leadReply = OptimaCopilotLeads.handle(user, slackUser, pending, intent, officer);
+            if (leadReply != null) {
+                return leadReply;
+            }
+            String reminder = OptimaCopilotLeads.reminder(pending);
+            String other = answerOther(user, slackUser, intent, name, null, officer, manager);
+            return pendingFor(slackUser) != null && pendingFor(slackUser).Action__c == OptimaCopilotLeads.ACTION
+                ? other + '\n\n' + reminder : other;
+        }
+        if (name == 'create_lead' || name == 'lead_update') {
+            return OptimaCopilotLeads.start(user, slackUser, intent, officer);
+        }
+        return answerOther(user, slackUser, intent, name, pending, officer, manager);
+    }
+
+    private static String answerOther(User user, String slackUser, Map<String, Object> intent, String name,
+            Optima_Copilot_Pending__c pending, Boolean officer, Boolean manager) {
         if (name == 'confirm') {
             return pending == null ? 'There is nothing waiting for your confirmation.' : execute(user, pending);
         }
@@ -410,6 +560,11 @@ public without sharing class OptimaCopilotService {
     }
 
     private static OptimaCopilotSummary.Data pendingSummary;
+
+    /** For other Copilot features (a new lead's application): "status of it" next is about this one. */
+    public static void rememberApplication(String slackUser, String appNumber) {
+        remember(slackUser, appNumber);
+    }
 
     /** Remembers the application someone just asked about, so "summarize it" works next. Returns the number. */
     private static String remember(String slackUser, String appNumber) {
@@ -543,6 +698,7 @@ public without sharing class OptimaCopilotService {
             '• _Assign AF-12 to me_',
             '• _Send AF-12 to the manager_  /  _approve AF-12 for $5,000_',
             '• _Reject AF-12 because the income could not be verified_  /  _ask AF-12 for a clearer ID photo_',
+            '• _Create a lead for Maria Lopez, maria@example.com, 7000-1234, working capital loan_ (I\'ll ask for anything missing)',
             'I always ask before changing anything.'
         }, '\n');
     }
@@ -559,6 +715,20 @@ public without sharing class OptimaCopilotService {
 
     // ---------- 3. Reply ----------
 
+    /** Puts "Heard: ..." above a voice reply: at the top of the text, and as the first block of a card. */
+    @TestVisible
+    private static String withHeard(String heard, String out, List<Object> blocks) {
+        if (heard == null) {
+            return out;
+        }
+        String heardLine = ':studio_microphone: _Heard:_ "' + heard + '"';
+        if (blocks != null) {
+            blocks.add(0, new Map<String, Object>{ 'type' => 'context', 'elements' => new List<Object>{
+                new Map<String, Object>{ 'type' => 'mrkdwn', 'text' => heardLine.abbreviate(3000) } } });
+        }
+        return heardLine + '\n\n' + out;
+    }
+
     public class Reply implements Queueable, Database.AllowsCallouts {
         public String channel;
         public String thread;
@@ -568,6 +738,8 @@ public without sharing class OptimaCopilotService {
         public String summaryJson;
         public String summaryFacts;
         public String linkText;
+        /** The transcript of a voice clip, shown above the reply as said (not translated). */
+        public String heard;
 
         public Reply(String channel, String thread, String text, String language) {
             this.channel = channel;
@@ -600,12 +772,14 @@ public without sharing class OptimaCopilotService {
             } else if (language == 'es') {
                 try {
                     out = generate('Translate this Slack message into Spanish as used in El Salvador. Keep application numbers, '
-                        + 'amounts, emoji codes like :warning:, *bold*, _italics_, <links|labels> and line breaks exactly. '
+                        + 'amounts, people\'s names, email addresses, phone numbers, emoji codes like :warning:, *bold*, _italics_, '
+                        + '<links|labels> and line breaks exactly. '
                         + 'Return only the translation.\n\n' + text);
                 } catch (Exception e) {
                     System.debug(LoggingLevel.WARN, 'Optima Copilot translation: ' + e.getMessage());
                 }
             }
+            out = withHeard(heard, out, blocks);
             Map<String, Object> body = new Map<String, Object>{ 'channel' => channel, 'text' => out.abbreviate(MAX_SLACK_TEXT) };
             if (blocks != null) {
                 body.put('blocks', blocks);

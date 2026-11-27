@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Greeting__c</fullName>
+    <description>Optional first sentence when the language menu is OFF. Blank = the built-in greeting with the assistant name. Ignored when the menu is on.</description>
+    <externalId>false</externalId>
+    <label>Greeting</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

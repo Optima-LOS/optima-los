@@ -4,6 +4,31 @@
     <branding>EmbeddedServiceConfig_BrandingSet_199b3ae240a</branding>
     <deploymentFeature>EmbeddedMessaging</deploymentFeature>
     <deploymentType>Web</deploymentType>
+    <embeddedServiceCustomComponents>
+        <componentBundleType>LightningComponentBundle</componentBundleType>
+        <customComponent>optimaVoiceBubble</customComponent>
+        <customComponentType>MIAW_TextMessage</customComponentType>
+    </embeddedServiceCustomComponents>
+    <embeddedServiceForms>
+        <displayContext>Conversation</displayContext>
+        <embeddedServiceFormFields>
+            <displayOrder>-1</displayOrder>
+            <formField>Customer_Latitude</formField>
+            <formFieldType>Text</formFieldType>
+            <isHidden>true</isHidden>
+            <isRequired>false</isRequired>
+            <messagingChannelParameterType>Custom</messagingChannelParameterType>
+        </embeddedServiceFormFields>
+        <embeddedServiceFormFields>
+            <displayOrder>-1</displayOrder>
+            <formField>Customer_Longitude</formField>
+            <formFieldType>Text</formFieldType>
+            <isHidden>true</isHidden>
+            <isRequired>false</isRequired>
+            <messagingChannelParameterType>Custom</messagingChannelParameterType>
+        </embeddedServiceFormFields>
+        <isActive>true</isActive>
+    </embeddedServiceForms>
     <embeddedServiceMessagingChannel>
         <isChatInvitationCustomizable>false</isChatInvitationCustomizable>
         <isEnabled>true</isEnabled>

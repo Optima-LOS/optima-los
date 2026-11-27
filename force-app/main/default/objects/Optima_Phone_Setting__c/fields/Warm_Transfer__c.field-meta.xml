@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Warm_Transfer__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>On = when a caller asks for a person, they wait on hold while Twilio calls the Transfer Number as a new call (showing the Optima number); when staff answer, the two are joined. Works on a Twilio trial account. Off = the original direct dial inside the call (blocked on a Twilio trial account).</description>
+    <label>Warm Transfer</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

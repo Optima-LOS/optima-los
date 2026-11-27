@@ -1,0 +1,93 @@
+:host {
+    display: block;
+    font-family: Arial, sans-serif;
+}
+
+.row {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.row-customer {
+    justify-content: flex-end;
+}
+
+.bubble {
+    max-width: 85%;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.opti {
+    background: #f3f3f3;
+    color: #2e2e2e;
+    border-radius: 12px 12px 12px 2px;
+}
+
+.opti a {
+    color: #0b5cab;
+}
+
+.customer {
+    background: #0a0045;
+    color: #ffffff;
+    border-radius: 12px 12px 2px 12px;
+}
+
+.customer a {
+    color: #ffffff;
+}
+
+.speak {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #d8d6e6;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0a0045;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.speak svg {
+    width: 16px;
+    height: 16px;
+}
+
+.speak .cone {
+    fill: currentColor;
+}
+
+.speak .wave {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.speak .stop {
+    fill: currentColor;
+}
+
+.speak:hover,
+.speak:focus-visible {
+    background: #0a0045;
+    border-color: #0a0045;
+    color: #ffffff;
+    outline: none;
+}
+
+/* Reading aloud: filled navy with a stop square. */
+.speak.speaking {
+    background: #0a0045;
+    border-color: #0a0045;
+    color: #ffffff;
+}

@@ -7,7 +7,7 @@
     <description>Site for Enhanced Web Chat deployment: MIAW_Channel.</description>
     <disablePvtPagesForPwdResetInLWR>false</disablePvtPagesForPwdResetInLWR>
     <disableReputationRecordConversations>true</disableReputationRecordConversations>
-    <emailSenderAddress>mahesh.cheegiti@theksquaregroup.com.invalid</emailSenderAddress>
+    <emailSenderAddress>raymundo.contreras@theksquaregroup.com.invalid</emailSenderAddress>
     <emailSenderName>ESW_MIAW_Channel_1759656140823</emailSenderName>
     <embeddedLoginEnabled>false</embeddedLoginEnabled>
     <enableApexCDNCaching>true</enableApexCDNCaching>
