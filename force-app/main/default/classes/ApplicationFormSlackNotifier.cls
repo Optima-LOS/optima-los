@@ -1,5 +1,5 @@
 /**
- * Posts to #loan-review when an Application_Form__c status changes, whoever makes the change
+ * Posts to #loan-review when an ApplicationForm status changes, whoever makes the change
  * (agent, review screen or a manual edit). Called from ApplicationFormTrigger.
  *
  * - Messages are queued and only sent if the save commits.
@@ -16,11 +16,11 @@ public without sharing class ApplicationFormSlackNotifier {
 
     @TestVisible private static Boolean forceFailure = false;
 
-    public static void handle(List<Application_Form__c> records, Map<Id, Application_Form__c> oldMap) {
+    public static void handle(List<ApplicationForm> records, Map<Id, ApplicationForm> oldMap) {
         try {
-            List<Application_Form__c> changed = new List<Application_Form__c>();
+            List<ApplicationForm> changed = new List<ApplicationForm>();
             Set<Id> applicantIds = new Set<Id>();
-            for (Application_Form__c app : records) {
+            for (ApplicationForm app : records) {
                 String previous = oldMap == null ? null : oldMap.get(app.Id).Status__c;
                 if (app.Status__c == previous || messageFor(app, previous) == null) {
                     continue;
@@ -44,12 +44,12 @@ public without sharing class ApplicationFormSlackNotifier {
                 return;
             }
 
-            Map<Id, Applicant__c> applicants = new Map<Id, Applicant__c>([
-                SELECT Id, First_Name__c, Last_Name__c FROM Applicant__c WHERE Id IN :applicantIds WITH SYSTEM_MODE
+            Map<Id, Applicant> applicants = new Map<Id, Applicant>([
+                SELECT Id, FirstName, LastName FROM Applicant WHERE Id IN :applicantIds WITH SYSTEM_MODE
             ]);
 
             List<SlackNotificationService.Notification> notifications = new List<SlackNotificationService.Notification>();
-            for (Application_Form__c app : changed) {
+            for (ApplicationForm app : changed) {
                 String previous = oldMap == null ? null : oldMap.get(app.Id).Status__c;
                 notifications.add(build(app, messageFor(app, previous), applicants.get(app.Primary_Applicant__c)));
             }
@@ -74,7 +74,7 @@ public without sharing class ApplicationFormSlackNotifier {
     }
 
     // Statuses not listed here (Registered, In Progress, Under Review) send nothing.
-    private static Message messageFor(Application_Form__c app, String previousStatus) {
+    private static Message messageFor(ApplicationForm app, String previousStatus) {
         switch on app.Status__c {
             when 'Submitted' {
                 return previousStatus == 'More Information Required'
@@ -106,7 +106,7 @@ public without sharing class ApplicationFormSlackNotifier {
     }
 
     // "8,000 · 36 months"
-    private static String requestText(Application_Form__c app) {
+    private static String requestText(ApplicationForm app) {
         String text = LoanAgentService.amount(app.Requested_Amount__c);
         if (app.Term_Months__c != null) {
             text += ' · ' + app.Term_Months__c.intValue() + ' months';
@@ -114,10 +114,10 @@ public without sharing class ApplicationFormSlackNotifier {
         return text;
     }
 
-    private static SlackNotificationService.Notification build(Application_Form__c app, Message m, Applicant__c applicant) {
+    private static SlackNotificationService.Notification build(ApplicationForm app, Message m, Applicant applicant) {
         String applicantName = applicant == null ? null : String.join(new List<String>{
-            applicant.First_Name__c == null ? '' : applicant.First_Name__c,
-            applicant.Last_Name__c == null ? '' : applicant.Last_Name__c
+            applicant.FirstName == null ? '' : applicant.FirstName,
+            applicant.LastName == null ? '' : applicant.LastName
         }, ' ').trim();
 
         SlackNotificationService.Notification n = new SlackNotificationService.Notification(CHANNEL, m.style, m.title)
@@ -127,11 +127,33 @@ public without sharing class ApplicationFormSlackNotifier {
             .addField('Status', app.Status__c);
         // Submissions come from the applicant, so there is no reviewer yet.
         if (app.Status__c != 'Submitted') {
-            n.addField('Reviewed by', UserInfo.getName());
+            n.addField('Reviewed by', OptimaActor.name());
         }
         if (String.isNotBlank(m.detail) && m.detail != '-') {
             n.addField(m.detailLabel, m.detail);
         }
-        return n.addField('Record', LoanAgentService.recordUrl(app.Id));
+        return addButtons(n, app);
+    }
+
+    /** Open the application in Salesforce, plus Slack buttons handled by OptimaSlackActions:
+     *  "Assign to me" on new applications, Approve / Reject (pop-ups) when waiting for the manager. */
+    @TestVisible
+    private static SlackNotificationService.Notification addButtons(SlackNotificationService.Notification n, ApplicationForm app) {
+        if (app.Status__c == 'Submitted') {
+            n.addAction('Assign to me', OptimaSlackActions.ASSIGN, app.Id, 'primary');
+        }
+        if (app.Status__c == 'Pending Manager Approval') {
+            n.addAction('Approve', OptimaSlackActions.APPROVE, app.Id, 'primary');
+            n.addAction('Reject', OptimaSlackActions.REJECT, app.Id, 'danger');
+        }
+        n.addButton('Open application', actionUrl(app.Id, null), null);
+        return n;
+    }
+
+    /** Lightning record URL; c__action opens that dialog on the Optima application page. */
+    @TestVisible
+    private static String actionUrl(Id appId, String action) {
+        String url = URL.getOrgDomainUrl().toExternalForm() + '/lightning/r/ApplicationForm/' + appId + '/view';
+        return action == null ? url : url + '?c__action=' + action;
     }
 }

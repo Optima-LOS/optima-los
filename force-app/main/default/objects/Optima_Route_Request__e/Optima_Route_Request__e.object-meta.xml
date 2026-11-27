@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Asks the Optima Omni-Channel router to push waiting applications to available queue members. Published when an application is given to the Loan Review or Manager Approval queue; the subscriber runs as an internal user.</description>
+    <eventType>HighVolume</eventType>
+    <label>Optima Route Request</label>
+    <pluralLabel>Optima Route Requests</pluralLabel>
+    <publishBehavior>PublishAfterCommit</publishBehavior>
+</CustomObject>

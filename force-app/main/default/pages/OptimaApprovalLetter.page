@@ -1,0 +1,107 @@
+<apex:page controller="OptimaApprovalLetterController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false"
+    showHeader="false" sidebar="false" standardStylesheets="false" cache="false">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<style type="text/css">
+    @page {
+        size: letter;
+        margin: 12mm 20mm 24mm 20mm;
+        @bottom-center { content: element(footer); }
+    }
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 9.4pt; color: #1f1f2b; line-height: 1.32; margin: 0; }
+    .footer { position: running(footer); text-align: center; border-top: 0.6pt solid #c9c9d3; padding-top: 5pt; font-size: 7.2pt; color: #5f5f6e; }
+    .footer .sample { color: #9a9aa8; margin-top: 2pt; }
+    table.head { width: 100%; border-collapse: collapse; border-bottom: 1.4pt solid #0A0045; }
+    table.head td { vertical-align: bottom; padding-bottom: 6pt; }
+    .legal { text-align: right; font-size: 7.6pt; color: #4f4f5e; line-height: 1.35; }
+    .legal b { color: #0A0045; font-size: 8.4pt; }
+    table.meta { width: 100%; border-collapse: collapse; margin-top: 8pt; }
+    table.meta td { vertical-align: top; font-size: 9.4pt; }
+    .right { text-align: right; }
+    .subject { font-weight: bold; margin: 8pt 0 5pt 0; }
+    p { margin: 0 0 6pt 0; }
+    .section { font-size: 8.6pt; font-weight: bold; color: #0A0045; text-transform: uppercase; letter-spacing: 0.4pt; margin: 8pt 0 4pt 0; }
+    table.terms { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+    table.terms td { border: 0.6pt solid #c9c9d3; padding: 2.5pt 7pt; font-size: 9.1pt; vertical-align: top; }
+    table.terms td.label { width: 34%; background-color: #f4f5f9; color: #3f3f4e; }
+    table.terms td.strong { font-weight: bold; color: #0A0045; }
+    ol { margin: 0 0 6pt 0; padding-left: 15pt; }
+    ol li { margin-bottom: 1pt; }
+    .note { font-size: 8.4pt; color: #4f4f5e; }
+    .closing { page-break-inside: avoid; }
+    .signature { margin-top: 16pt; }
+    .sigline { width: 190pt; border-top: 0.6pt solid #1f1f2b; padding-top: 3pt; font-size: 9.2pt; }
+    .muted { color: #5f5f6e; }
+</style>
+</head>
+<body>
+    <div class="footer">
+        <div>{!L['footerContact']}</div>
+        <div class="sample">{!L['footerSample']}</div>
+    </div>
+
+    <table class="head" cellpadding="0" cellspacing="0">
+        <tr>
+            <td><apex:image url="{!$Resource.OptimaLetterLogo}" height="46" /></td>
+            <td class="legal"><b>{!L['legalName']}</b><br />{!L['authorized']}</td>
+        </tr>
+    </table>
+
+    <apex:outputPanel layout="none" rendered="{!found}">
+        <table class="meta" cellpadding="0" cellspacing="0">
+            <tr>
+                <td>
+                    <apex:outputText value="{!recipientTitle}" rendered="{!NOT(ISBLANK(recipientTitle))}" /><apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(recipientTitle))}"><br /></apex:outputPanel>
+                    <b>{!customerName}</b><br />
+                    <apex:repeat value="{!addressLines}" var="line">{!line}<br /></apex:repeat>
+                    <apex:outputText value="{!L['present']}" rendered="{!NOT(ISBLANK(L['present']))}" />
+                </td>
+                <td class="right">{!letterDate}<br />{!reference}</td>
+            </tr>
+        </table>
+
+        <div class="subject">{!IF(isLoan, L['subject'], L['subjectOther'])}</div>
+        <p>{!salutation}</p>
+        <p>{!intro}</p>
+
+        <div class="section">{!L['details']}</div>
+        <table class="terms" cellpadding="0" cellspacing="0">
+            <apex:repeat value="{!rows}" var="row">
+                <tr>
+                    <td class="label">{!row.label}</td>
+                    <td class="{!IF(row.strong, 'strong', '')}">{!row.value}</td>
+                </tr>
+            </apex:repeat>
+        </table>
+
+        <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(conditions))}">
+            <p><b>{!L['conditionsLabel']}</b> {!conditions}</p>
+        </apex:outputPanel>
+        <p>{!validity}</p>
+
+        <div class="section">{!L['stepsTitle']}</div>
+        <ol>
+            <apex:repeat value="{!steps}" var="step"><li>{!step}</li></apex:repeat>
+        </ol>
+
+        <p class="note">{!L['subjectTo']}</p>
+        <p>{!L['thanks']}</p>
+        <!-- The sign-off and the signature always stay on the same page. -->
+        <div class="closing">
+            <p>{!L['regards']}</p>
+            <div class="signature">
+                <div class="sigline">
+                    <b>{!L['signName']}</b><br />
+                    {!L['signTitle']}<br />
+                    <span class="muted">{!L['signOrg']}</span>
+                </div>
+            </div>
+        </div>
+    </apex:outputPanel>
+    <apex:outputPanel layout="none" rendered="{!NOT(found)}">
+        <p style="margin-top: 16pt;">{!L['missing']}</p>
+    </apex:outputPanel>
+</body>
+</html>
+</apex:page>

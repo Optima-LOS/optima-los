@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Searches loan applications by application number, applicant name, product name or status.</description>
+    <developerName>Optima_SearchLoanApplications</developerName>
     <invocationTarget>SearchLoanApplicationsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_SearchLoanApplications</localDeveloperName>
     <masterLabel>Search Loan Applications</masterLabel>
 </GenAiFunction>

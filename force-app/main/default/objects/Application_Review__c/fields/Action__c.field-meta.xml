@@ -21,6 +21,11 @@
                 <label>Final Approval</label>
             </value>
             <value>
+                <fullName>Owner Changed</fullName>
+                <default>false</default>
+                <label>Owner Changed</label>
+            </value>
+            <value>
                 <fullName>Rejected</fullName>
                 <default>false</default>
                 <label>Rejected</label>

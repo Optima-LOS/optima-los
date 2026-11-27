@@ -42,6 +42,7 @@
     text-decoration: none !important;
     font-size: 14px;
     font-weight: 500;
+    white-space: nowrap;
     padding: 8px 12px;
     border-radius: 8px;
     opacity: 0.72;
@@ -65,14 +66,28 @@
     margin-left: auto;
 }
 
+.lang-group {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transition: border-color 0.15s ease;
+}
+
+.lang-group:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
 .lang {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    height: 100%;
+    padding: 0 8px 0 12px;
+    border-radius: 8px 0 0 8px;
+    border: none;
     background: transparent;
     color: rgba(255, 255, 255, 0.6);
     font-family: inherit;
@@ -80,12 +95,11 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.15s ease;
 }
 
 .lang:hover {
     background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .lang:focus-visible {
@@ -108,6 +122,117 @@
 .lang-divider {
     opacity: 0.35;
 }
+
+/* Arrow next to EN | ES: opens the Spanish variants (ES, ES-419) used for read-aloud. */
+.lang-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0 8px 8px 0;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.lang-caret:hover,
+.lang-caret[aria-expanded='true'] {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.lang-caret:focus-visible {
+    outline: 3px solid var(--o-sky);
+    outline-offset: 2px;
+}
+
+.lang-caret svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: var(--o-white);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.lang-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    min-width: 250px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(10, 0, 69, 0.28);
+    animation: o-fade-up 0.15s ease both;
+}
+
+.lang-menu-title {
+    padding: 6px 10px 6px;
+    color: #5a587a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.variant {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #0a0045;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.variant:hover,
+.variant:focus-visible,
+.variant.selected {
+    background: #f4f3fa;
+    outline: none;
+}
+
+.variant-code {
+    min-width: 54px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: #0a0045;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+}
+
+.variant-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 550;
+}
+
+.variant-check {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #5e8f22;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
 
 .apply {
     min-height: 38px;
@@ -140,7 +265,8 @@
     display: none;
 }
 
-@media (max-width: 900px) {
+/* The menu button takes over below 1100px: five links no longer fit next to the logo and actions. */
+@media (max-width: 1100px) {
     .nav,
     .apply {
         display: none;

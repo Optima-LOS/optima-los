@@ -1,5 +1,12 @@
 {
-  "required" : [ "productName", "firstName", "lastName", "email", "mobilePhone", "privacyConsent" ],
+  "required" : [
+    "productName",
+    "firstName",
+    "lastName",
+    "email",
+    "mobilePhone",
+    "privacyConsent"
+  ],
   "unevaluatedProperties" : false,
   "properties" : {
     "productName" : {
@@ -50,6 +57,20 @@
       "lightning:type" : "lightning__textType",
       "lightning:isPII" : false,
       "copilotAction:isUserInput" : true
+    },
+    "phoneCallId" : {
+      "title" : "phoneCallId",
+      "description" : "Only on a phone call: the Call ID from the [Phone call. Call ID: ...] note at the start of the conversation. Leave empty in chat.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "emailConfirmed" : {
+      "title" : "emailConfirmed",
+      "description" : "Phone calls only: true only after you read the email back to the customer and they said yes. The action asks for the read-back first when this is not true.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
     }
   },
   "lightning:type" : "lightning__objectType",

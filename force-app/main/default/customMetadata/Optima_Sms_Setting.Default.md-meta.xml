@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Account_Sid__c</field>
+        <value xsi:type="xsd:string">AC45a20e2c27b883bec3a6683a7f6f4488</value>
+    </values>
+    <values>
+        <field>Channel__c</field>
+        <value xsi:type="xsd:string">2Factor</value>
+    </values>
+    <values>
+        <field>From_Number__c</field>
+        <value xsi:type="xsd:string">+17372508034</value>
+    </values>
+    <values>
+        <field>Step_Up_Minutes__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>Two_Factor_Template__c</field>
+        <value xsi:nil="true"/>
+    </values>
+</CustomMetadata>

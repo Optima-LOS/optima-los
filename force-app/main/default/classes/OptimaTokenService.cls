@@ -1,6 +1,6 @@
 /**
  * Secure application links for the Optima portal. The plaintext token only travels inside the
- * emailed URL; Application_Form__c stores its SHA-256 hash, so database access alone cannot be
+ * emailed URL; ApplicationForm stores its SHA-256 hash, so database access alone cannot be
  * used to open an application. Issuing a new token overwrites the hash, invalidating older links.
  */
 public without sharing class OptimaTokenService {
@@ -31,7 +31,7 @@ public without sharing class OptimaTokenService {
      * Puts a fresh token hash, expiry and send counters on the given record (no DML) and returns
      * the plaintext token for the link. The caller persists the record.
      */
-    public static String applyNewToken(Application_Form__c form) {
+    public static String applyNewToken(ApplicationForm form) {
         String token = generateToken();
         Datetime issuedAt = Datetime.now();
         Decimal sentCount = form.Link_Sent_Count__c == null ? 0 : form.Link_Sent_Count__c;
@@ -43,16 +43,16 @@ public without sharing class OptimaTokenService {
         return token;
     }
 
-    /** Returns the Application_Form__c Id for a link token, or throws INVALID_LINK / LINK_EXPIRED. */
+    /** Returns the ApplicationForm Id for a link token, or throws INVALID_LINK / LINK_EXPIRED. */
     public static Id resolveFormId(String token) {
         String normalized = token == null ? '' : token.trim().toLowerCase();
         if (!Pattern.matches('[0-9a-f]{64}', normalized)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_LINK);
         }
         String tokenHash = hashToken(normalized);
-        List<Application_Form__c> forms = [
+        List<ApplicationForm> forms = [
             SELECT Id, Access_Token_Expires__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Access_Token_Hash__c = :tokenHash
             LIMIT 1
         ];

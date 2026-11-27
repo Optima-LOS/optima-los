@@ -1,0 +1,76 @@
+<template>
+    <section class="page">
+        <div class="o-container grid">
+            <div class="intro o-fade-up">
+                <span class="o-eyebrow">{L.existingEyebrow}</span>
+                <h1 class="o-h1">{L.existingTitle}</h1>
+                <p class="o-lead">{L.existingSubtitle}</p>
+                <div class="visual" style={visualStyle} role="img" aria-label={L.existingTitle}>
+                    <div class="visual-card">
+                        <span class="visual-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8 10.5V8a4 4 0 018 0v2.5"></path></svg>
+                        </span>
+                        <span>{L.secureNote}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="o-card panel o-fade-up">
+                <template lwc:if={opening}>
+                    <div class="opening">
+                        <span class="o-spinner"></span>
+                        <span>{L.preparingApplication}</span>
+                    </div>
+                </template>
+                <template lwc:elseif={challenge}>
+                    <c-optima-otp-verify
+                        challenge={challenge}
+                        context="existing"
+                        verifying={verifying}
+                        resending={resending}
+                        error-text={otpError}
+                        info-text={otpInfo}
+                        onverify={handleVerify}
+                        onresend={handleResend}
+                        onback={handleBack}
+                    ></c-optima-otp-verify>
+                </template>
+                <template lwc:else>
+                    <form class="form" novalidate onsubmit={handleSubmit}>
+                        <div class={productClass}>
+                            <label class="o-label" for="product">{L.existingProduct}<span class="o-req">*</span></label>
+                            <select id="product" class="o-select" data-field="productCode" onchange={handleInput}>
+                                <option value="" selected={noProductSelected}>{L.existingProductPlaceholder}</option>
+                                <template for:each={productOptions} for:item="option">
+                                    <option key={option.code} value={option.code} selected={option.selected}>{option.name}</option>
+                                </template>
+                            </select>
+                            <template lwc:if={errors.productCode}><span class="o-error-text">{errors.productCode}</span></template>
+                        </div>
+                        <div class={emailClass}>
+                            <label class="o-label" for="email">{L.email}<span class="o-req">*</span></label>
+                            <input id="email" class="o-input" type="email" autocomplete="email" inputmode="email" maxlength="120" value={email} data-field="email" oninput={handleInput} />
+                            <template lwc:if={errors.email}><span class="o-error-text">{errors.email}</span></template>
+                        </div>
+                        <div class={idNumberClass}>
+                            <label class="o-label" for="idNumber">{L.dui}<span class="o-req">*</span></label>
+                            <input id="idNumber" class="o-input mono" type="text" autocomplete="off" inputmode="numeric" maxlength="10" placeholder="00000000-0" value={idNumber} data-field="idNumber" oninput={handleInput} />
+                            <template lwc:if={errors.idNumber}><span class="o-error-text">{errors.idNumber}</span></template>
+                            <template lwc:else><span class="o-hint">{L.duiHint}</span></template>
+                        </div>
+                        <template lwc:if={serverError}>
+                            <div class="o-alert o-alert-error" role="alert">{serverError}</div>
+                        </template>
+                        <button class="o-btn o-btn-primary o-btn-block" type="submit" disabled={sending}>
+                            <template lwc:if={sending}><span class="o-spinner"></span>{L.submitting}</template>
+                            <template lwc:else>{L.sendCode}</template>
+                        </button>
+                        <p class="new">
+                            {L.existingNotCustomer} <a href={registerUrl}>{L.existingRegister}</a>
+                        </p>
+                    </form>
+                </template>
+            </div>
+        </div>
+    </section>
+</template>

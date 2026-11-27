@@ -12,3 +12,10 @@ package.xml
 **/__tests__/**
 
 node_modules/
+
+# The org's External Credential holds the live Slack bot token in plain text.
+# Never retrieve it into git, and never deploy it (it would overwrite the live token).
+**/externalCredentials/**
+
+# TwoFactor's URL holds the 2Factor SMS API key; the git copy has a placeholder, so never deploy it.
+**/namedCredentials/TwoFactor.namedCredential-meta.xml

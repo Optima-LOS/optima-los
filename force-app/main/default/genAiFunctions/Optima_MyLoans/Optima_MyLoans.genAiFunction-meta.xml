@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lists the verified customer&apos;s own Optima loans and accounts (balance, next payment, days past due) and their loan applications (status, amounts). Only works after Verify Optima Loan Code succeeded.</description>
+    <developerName>Optima_MyLoans</developerName>
+    <invocationTarget>OptimaMyLoansAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_MyLoans</localDeveloperName>
+    <masterLabel>Get My Optima Loans</masterLabel>
+    <progressIndicatorMessage>Looking up your loans</progressIndicatorMessage>
+</GenAiFunction>

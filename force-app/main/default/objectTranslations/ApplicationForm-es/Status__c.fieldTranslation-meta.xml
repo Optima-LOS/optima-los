@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Estado</label>
+    <name>Status__c</name>
+    <picklistValues>
+        <masterLabel>Approved</masterLabel>
+        <translation>Aprobada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>In Progress</masterLabel>
+        <translation>En proceso</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>More Information Required</masterLabel>
+        <translation>Se requiere más información</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Pending Manager Approval</masterLabel>
+        <translation>Pendiente de aprobación del gerente</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Registered</masterLabel>
+        <translation>Registrada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Rejected</masterLabel>
+        <translation>Rechazada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Submitted</masterLabel>
+        <translation>Enviada</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Under Review</masterLabel>
+        <translation>En revisión</translation>
+    </picklistValues>
+</CustomFieldTranslation>

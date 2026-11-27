@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Motivo de inactividad</label>
+    <name>Inactive_Reason__c</name>
+    <picklistValues>
+        <masterLabel>No contactable</masterLabel>
+        <translation><!-- No contactable --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>No interesado ahora – recontactar en 90 días</masterLabel>
+        <translation><!-- No interesado ahora – recontactar en 90 días --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Otro</masterLabel>
+        <translation><!-- Otro --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sin capacidad de pago</masterLabel>
+        <translation><!-- Sin capacidad de pago --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ya tiene crédito en otra institución</masterLabel>
+        <translation><!-- Ya tiene crédito en otra institución --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

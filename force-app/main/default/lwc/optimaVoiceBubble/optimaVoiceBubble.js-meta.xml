@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Optima Voice Message Bubble</masterLabel>
+    <description>Opti website chat message bubble with a Read aloud button on Opti's replies.</description>
+    <targets>
+        <target>lightningSnapin__MessagingTextMessageBubble</target>
+    </targets>
+</LightningComponentBundle>

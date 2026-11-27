@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Callback_Email__c</fullName>
+    <description>Who gets the callback request email. When the address belongs to an active Salesforce user, the email is sent to that user, which does not count toward the daily limit for emails to outside addresses.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Who gets the callback request email (used when Callback Request is on).</inlineHelpText>
+    <label>Callback Email</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Email</type>
+    <unique>false</unique>
+</CustomField>

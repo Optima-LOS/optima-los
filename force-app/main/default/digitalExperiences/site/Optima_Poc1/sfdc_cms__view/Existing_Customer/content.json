@@ -1,0 +1,149 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Existing Customer",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"91602e4d-5458-4e53-8c51-afa9cdb83ac8\",\"columns\":[{\"UUID\":\"288a662d-e9b9-4a04-a618-617a29ee4e0e\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "calculatorPath" : "/#calculator",
+                "dxpStyle" : { },
+                "existingCustomerPath" : "/existingcustomer",
+                "hideApplyButton" : false,
+                "homePath" : "/",
+                "productsPath" : "/#products",
+                "registerPath" : "/registration",
+                "resumePath" : "/resumeapplication"
+              },
+              "definition" : "c:optimaHeader",
+              "id" : "09922873-fffe-489f-8b7d-d94c9adbf11e",
+              "type" : "component"
+            } ],
+            "id" : "288a662d-e9b9-4a04-a618-617a29ee4e0e",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "91602e4d-5458-4e53-8c51-afa9cdb83ac8",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"93a1611b-d2ca-4a41-b712-80c6cc0a797e\",\"columns\":[{\"UUID\":\"15e0212f-ad36-4218-ab5c-18b7c7a6b719\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "applicationPath" : "/applicationform",
+                "dxpStyle" : { },
+                "registerPath" : "/registration",
+                "visualImage" : "img/f_cre_persona.jpg"
+              },
+              "definition" : "c:optimaExistingCustomer",
+              "id" : "e5af4c1a-eafe-4f89-a6ed-f62548ab26da",
+              "type" : "component"
+            } ],
+            "id" : "15e0212f-ad36-4218-ab5c-18b7c7a6b719",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "93a1611b-d2ca-4a41-b712-80c6cc0a797e",
+          "type" : "component"
+        }, {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "dxpStyle" : { },
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"4a726e27-6f54-4bd9-9f54-453168d75c7f\",\"columns\":[{\"UUID\":\"9c8606b7-43e4-4df1-a794-df6d805d1b0f\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "dxpStyle" : { },
+                "homePath" : "/",
+                "productsPath" : "/#products",
+                "registerPath" : "/registration",
+                "resumePath" : "/resumeapplication"
+              },
+              "definition" : "c:optimaFooter",
+              "id" : "05811a87-8648-42ee-a0db-1977c8435eb8",
+              "type" : "component"
+            } ],
+            "id" : "9c8606b7-43e4-4df1-a794-df6d805d1b0f",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "4a726e27-6f54-4bd9-9f54-453168d75c7f",
+          "type" : "component"
+        } ],
+        "id" : "92a3f7f0-730c-4a92-8093-bf1f8e1bd6de",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "dxpStyle" : { },
+            "pageTitle" : "Existing Customer",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "c4bb001a-8a41-4451-92fa-d652a3cce239",
+          "type" : "component"
+        } ],
+        "id" : "6ab36d25-7107-41bc-bd43-c6c372db417d",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "3396b8a5-0bb4-4383-a87c-86a815de62f5",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "custom-existing-customer"
+  },
+  "urlName" : "existing-customer"
+}

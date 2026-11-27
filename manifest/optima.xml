@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-        <members>Optima_Loan_Review_Assistant_1</members>
+        <members>Optima_Loan_Review_Assistant</members>
         <name>AiAuthoringBundle</name>
     </types>
     <types>
@@ -21,8 +21,6 @@
         <members>OptimaApplicantRecordControllerTest</members>
         <members>OptimaApplicationRecordController</members>
         <members>OptimaApplicationRecordControllerTest</members>
-        <members>OptimaChecklistMigration</members>
-        <members>OptimaChecklistMigrationTest</members>
         <members>OptimaDocumentChecklistService</members>
         <members>OptimaEmailService</members>
         <members>OptimaEstimatePaymentAction</members>
@@ -110,7 +108,6 @@
         <members>ApplicationForm.Preferred_Language__c</members>
         <members>ApplicationForm.Privacy_Consent__c</members>
         <members>ApplicationFormProduct.Initial_Deposit__c</members>
-        <members>DocumentChecklistItem.Applicant__c</members>
         <members>DocumentChecklistItem.Content_Document_Id__c</members>
         <members>DocumentChecklistItem.Document_Code__c</members>
         <members>DocumentChecklistItem.File_Name__c</members>
@@ -118,21 +115,18 @@
         <members>DocumentChecklistItem.Sort_Order__c</members>
         <members>DocumentChecklistItem.Uploaded_Date__c</members>
         <members>Lead.DUI_Number__c</members>
-        <members>Lead.Latest_Application_Form__c</members>
         <members>Lead.Preferred_Language__c</members>
         <members>Lead.Product_Interest__c</members>
         <members>Product2.Benefits_ES__c</members>
         <members>Product2.Benefits__c</members>
         <members>Product2.Description_ES__c</members>
         <members>Product2.Display_on_Portal__c</members>
-        <members>Product2.Interest_Rate__c</members>
         <members>Product2.Max_Amount__c</members>
         <members>Product2.Max_Term_Months__c</members>
         <members>Product2.Min_Age__c</members>
         <members>Product2.Min_Amount__c</members>
         <members>Product2.Min_Term_Months__c</members>
         <members>Product2.Name_ES__c</members>
-        <members>Product2.Portal_Category__c</members>
         <members>Product2.Portal_Image_Path__c</members>
         <members>Product2.Portal_Product_Type__c</members>
         <members>Product2.Portal_Sort_Order__c</members>
@@ -143,24 +137,10 @@
         <name>CustomField</name>
     </types>
     <types>
-        <members>Optima_Document_Requirement.Business_Evidence</members>
-        <members>Optima_Document_Requirement.DUI_Back</members>
-        <members>Optima_Document_Requirement.DUI_Front</members>
-        <members>Optima_Document_Requirement.Proof_of_Address</members>
-        <members>Optima_Document_Requirement.Proof_of_Income</members>
-        <members>Optima_Document_Requirement.Property_Proof</members>
         <members>Optima_Portal_Setting.Default</members>
-        <members>Optima_Product.Loan_Asset_Acquisition</members>
-        <members>Optima_Product.Loan_Home_Improvement</members>
-        <members>Optima_Product.Loan_Seasonal</members>
-        <members>Optima_Product.Loan_Working_Capital</members>
-        <members>Optima_Product.Savings_Electronic</members>
         <name>CustomMetadata</name>
     </types>
     <types>
-        <members>Applicant__c</members>
-        <members>Application_Document__c</members>
-        <members>Application_Form__c</members>
         <members>Application_Review__c</members>
         <members>Document_Verification_Rule__c</members>
         <members>Optima_Document_Requirement__mdt</members>
@@ -181,9 +161,6 @@
         <name>CustomSite</name>
     </types>
     <types>
-        <members>Applicant__c</members>
-        <members>Application_Document__c</members>
-        <members>Application_Form__c</members>
         <members>Optima_Email_Verification__c</members>
         <name>CustomTab</name>
     </types>
@@ -214,8 +191,6 @@
         <name>ExternalCredential</name>
     </types>
     <types>
-        <members>Optima_Applicant_Record_Page</members>
-        <members>Optima_Application_Record_Page</members>
         <members>Product_Record_Page</members>
         <name>FlexiPage</name>
     </types>
@@ -255,8 +230,6 @@
         <name>GenAiPlugin</name>
     </types>
     <types>
-        <members>Applicant__c-Applicant Layout</members>
-        <members>Application_Form__c-Application Form Layout</members>
         <members>DocumentChecklistItem-Document Checklist Item Layout</members>
         <members>Document_Verification_Rule__c-Document Verification Rule Layout</members>
         <members>Optima_Document_Requirement__mdt-Optima Document Requirement Layout</members>
@@ -290,9 +263,6 @@
         <name>LightningComponentBundle</name>
     </types>
     <types>
-        <members>Applicant__c.All</members>
-        <members>Application_Form__c.All</members>
-        <members>DocumentChecklistItem.All_DocumentChecklistItems</members>
         <members>Product2.Optima_Products</members>
         <name>ListView</name>
     </types>

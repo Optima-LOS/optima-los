@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Finds the Optima branches nearest to the customer, using the device location they shared when the chat started or a place they typed (city, municipality, department or neighbourhood), with distance, address, hours, phone and map link. Says when the location is unknown so the agent can ask for it.</description>
+    <developerName>Optima_FindNearestBranch</developerName>
+    <invocationTarget>OptimaFindBranchAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_FindNearestBranch</localDeveloperName>
+    <masterLabel>Find Nearest Optima Branch</masterLabel>
+    <progressIndicatorMessage>Finding the nearest branch</progressIndicatorMessage>
+</GenAiFunction>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Contexto</label>
+    <name>Context__c</name>
+    <picklistValues>
+        <masterLabel>Existing Customer</masterLabel>
+        <translation>Cliente existente</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Loan Inquiry</masterLabel>
+        <translation><!-- Loan Inquiry --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mobile Step-Up</masterLabel>
+        <translation><!-- Mobile Step-Up --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Registration</masterLabel>
+        <translation>Registro</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Resume</masterLabel>
+        <translation>Reanudar</translation>
+    </picklistValues>
+</CustomFieldTranslation>

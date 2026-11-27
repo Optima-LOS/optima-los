@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DecisionMatrixDefinitionVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <columnType>Input</columnType>
+        <dataType>NumberRange</dataType>
+        <displaySequence>1</displaySequence>
+        <isWildcardColumn>false</isWildcardColumn>
+        <name>BureauScore</name>
+        <rangeValue>0,650,700,750</rangeValue>
+    </columns>
+    <columns>
+        <columnType>Output</columnType>
+        <dataType>Text</dataType>
+        <displaySequence>2</displaySequence>
+        <isWildcardColumn>false</isWildcardColumn>
+        <name>Category</name>
+    </columns>
+    <decisionMatrixDefinition>Optima_Bureau_Category</decisionMatrixDefinition>
+    <label>Optima Bureau Category V1</label>
+    <rank>1</rank>
+    <startDate>2026-10-22T08:57:11.000Z</startDate>
+    <status>Active</status>
+    <versionNumber>1</versionNumber>
+</DecisionMatrixDefinitionVersion>

@@ -8,6 +8,7 @@ private class OptimaApplicationRecordControllerTest {
             User manager = newUser('recmanager');
             User viewer = newUser('recviewer');
             insert new List<User>{ officer, manager, viewer };
+            OptimaTestDataFactory.grantLendingLicenses(new Set<Id>{ officer.Id, manager.Id, viewer.Id });
             Map<String, Id> ps = new Map<String, Id>();
             for (PermissionSet p : [SELECT Id, Name FROM PermissionSet
                                     WHERE Name IN ('Optima_Loan_Agent_Access', 'Optima_Loan_Officer', 'Optima_Loan_Manager')]) {
@@ -21,12 +22,12 @@ private class OptimaApplicationRecordControllerTest {
                 new PermissionSetAssignment(AssigneeId = viewer.Id, PermissionSetId = ps.get('Optima_Loan_Agent_Access'))
             };
         }
-        Applicant__c applicant = new Applicant__c(Name = 'Jane Doe', First_Name__c = 'Jane', Last_Name__c = 'Doe');
-        Database.insert(applicant, AccessLevel.SYSTEM_MODE);
-        Application_Form__c app = new Application_Form__c(Status__c = 'In Progress', Product_Name__c = 'Personal Loan',
-            Requested_Amount__c = 25000, Term_Months__c = 36, Primary_Applicant__c = applicant.Id, Channel__c = 'Digital Portal',
+        ApplicationForm app = new ApplicationForm(Status__c = 'In Progress', Product_Name__c = 'Personal Loan',
+            Requested_Amount__c = 25000, Term_Months__c = 36, Channel__c = 'Website',
             Preferred_Language__c = 'en');
         Database.insert(app, AccessLevel.SYSTEM_MODE);
+        OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ app },
+            new Applicant(FirstName = 'Jane', LastName = 'Doe'));
         Database.insert(new DocumentChecklistItem(Name = 'Pay stubs', ParentRecordId = app.Id,
             IsRequired = true, Status = 'New'), AccessLevel.SYSTEM_MODE);
     }
@@ -34,7 +35,7 @@ private class OptimaApplicationRecordControllerTest {
     private static User newUser(String alias) {
         return new User(Alias = alias.left(8), Email = alias + '@example.com', EmailEncodingKey = 'UTF-8', LastName = alias,
             LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US', TimeZoneSidKey = 'America/El_Salvador',
-            ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
+            ProfileId = [SELECT Id FROM Profile WHERE Name IN ('Standard User', 'Usuario estándar') LIMIT 1].Id,
             UserName = 'optima.' + alias + '.' + Datetime.now().getTime() + '@example.com');
     }
 
@@ -42,8 +43,8 @@ private class OptimaApplicationRecordControllerTest {
         return [SELECT Id FROM User WHERE UserName LIKE :('optima.' + alias + '.%') LIMIT 1];
     }
 
-    private static Application_Form__c app() {
-        return [SELECT Id, Name, Status__c, Submitted_Date__c, Rejection_Reason__c FROM Application_Form__c WITH SYSTEM_MODE LIMIT 1];
+    private static ApplicationForm app() {
+        return [SELECT Id, Name, Status__c, Submitted_Date__c, Rejection_Reason__c FROM ApplicationForm WITH SYSTEM_MODE LIMIT 1];
     }
 
     @IsTest
@@ -82,6 +83,13 @@ private class OptimaApplicationRecordControllerTest {
         DocumentChecklistItem payStubs = [SELECT Id FROM DocumentChecklistItem WHERE Name = 'Pay stubs' WITH SYSTEM_MODE];
         payStubs.Status = 'Accepted';
         Database.update(payStubs, AccessLevel.SYSTEM_MODE);
+        System.runAs(userFor('recofficer')) {
+            OptimaApplicationRecordController.Result noGrade = OptimaApplicationRecordController.changeStatus(
+                appId, 'Pending Manager Approval', 'Looks good', null);
+            Assert.isFalse(noGrade.success, 'Credit grade must be fetched first');
+            Assert.isTrue(noGrade.message.contains('credit grade'), noGrade.message);
+        }
+        Database.update(new ApplicationForm(Id = appId, Credit_Grade__c = 'B'), AccessLevel.SYSTEM_MODE);
         System.runAs(userFor('recofficer')) {
             OptimaApplicationRecordController.Result approved = OptimaApplicationRecordController.changeStatus(
                 appId, 'Pending Manager Approval', 'Looks good', null);
@@ -139,7 +147,7 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void unknownRecordThrows() {
-        Application_Form__c a = app();
+        ApplicationForm a = app();
         Database.delete(a, AccessLevel.SYSTEM_MODE);
         try {
             OptimaApplicationRecordController.getApplication(a.Id);
@@ -151,16 +159,33 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void historyAndLabels() {
+        OptimaLosI18n.languageOverride = 'en';
         Assert.areEqual(0, OptimaApplicationRecordController.getHistory(app().Id).size(), 'Field history is not written in tests');
         OptimaApplicationRecordController.FieldChange c = OptimaApplicationRecordController.toChange(
             'x', 'Status__c', 'In Progress', 'Submitted', 'Guest', Datetime.now());
-        Assert.areEqual('Status', c.fieldLabel);
+        // Field labels follow the running user's Salesforce language, so compare with the describe label.
+        Assert.areEqual(Schema.SObjectType.ApplicationForm.fields.Status__c.getLabel(), c.fieldLabel);
         Assert.areEqual('Submitted', c.newValue);
         Assert.areEqual('Record created', OptimaApplicationRecordController.labelFor('created'));
         Assert.areEqual('Unknown__c', OptimaApplicationRecordController.labelFor('Unknown__c'));
         OptimaApplicationRecordController.ApplicationView v = OptimaApplicationRecordController.getApplication(app().Id);
         Assert.isNotNull(v.createdDate);
         Assert.isNotNull(v.createdByName);
+    }
+
+    @IsTest
+    static void listsAndPreviewsEmails() {
+        Id appId = app().Id;
+        Id htmlId = OptimaEmailActivity.logSent(appId, 'a@example.com', 'Hello', '<p>Hi <b>there</b></p>', 'Hi there');
+        Id textId = OptimaEmailActivity.logSent(appId, 'a@example.com', 'Plain', null, 'Line <1>');
+
+        List<OptimaApplicationRecordController.EmailItem> emails = OptimaApplicationRecordController.getEmails(appId);
+        Assert.areEqual(2, emails.size());
+        Assert.areEqual('a@example.com', emails[0].toAddress);
+        Assert.areEqual('<p>Hi <b>there</b></p>', OptimaApplicationRecordController.getEmailBody(htmlId));
+        Assert.isTrue(OptimaApplicationRecordController.getEmailBody(textId).contains('Line &lt;1&gt;'), 'Plain text is escaped');
+        Assert.isNull(OptimaApplicationRecordController.getEmailBody(null));
+        Assert.areEqual(0, OptimaApplicationRecordController.getEmails(null).size());
     }
 
     @IsTest
@@ -194,12 +219,12 @@ private class OptimaApplicationRecordControllerTest {
 
     @IsTest
     static void documentChecksComeFromProductRules() {
-        Application_Form__c form = app();
+        ApplicationForm form = app();
         Product_Document__c productDoc = new Product_Document__c(Name = 'DUI (front)', Document_Code__c = 'DUI_Front');
         Database.insert(productDoc, AccessLevel.SYSTEM_MODE);
         Database.insert(new List<Document_Verification_Rule__c>{
             new Document_Verification_Rule__c(Name = 'Name Matches', Product_Document__c = productDoc.Id,
-                Compare_With__c = 'First_Name__c;Last_Name__c', Mismatch_Reason__c = 'Name does not match', Sort_Order__c = 1),
+                Compare_With__c = 'FirstName;LastName', Mismatch_Reason__c = 'Name does not match', Sort_Order__c = 1),
             new Document_Verification_Rule__c(Name = 'Clear and Not Expired', Product_Document__c = productDoc.Id,
                 Required_to_Verify__c = false, Sort_Order__c = 2),
             new Document_Verification_Rule__c(Name = 'Retired', Product_Document__c = productDoc.Id, Active__c = false)
@@ -229,9 +254,46 @@ private class OptimaApplicationRecordControllerTest {
         Assert.areEqual(new List<String>{ 'a__c', 'b__c' }, OptimaDocumentChecklistService.splitFields(' A__c; ,B__c'));
         Assert.areEqual('Verified', OptimaDocumentChecklistService.uiStatus('Accepted'));
         Assert.areEqual('Odd', OptimaDocumentChecklistService.uiStatus('Odd'));
-        Applicant__c a = new Applicant__c(First_Name__c = 'Ana', Date_of_Birth__c = Date.newInstance(1990, 1, 2), Monthly_Income__c = 1500);
-        String expected = OptimaDocumentChecklistService.expectedValue(a, 'First_Name__c, Date_of_Birth__c, Monthly_Income__c, Nope__c',
-            Schema.SObjectType.Applicant__c.fields.getMap());
+        Applicant a = new Applicant(FirstName = 'Ana', BirthDate = Date.newInstance(1990, 1, 2), Monthly_Income__c = 1500);
+        String expected = OptimaDocumentChecklistService.expectedValue(a, 'FirstName, BirthDate, Monthly_Income__c, Nope__c',
+            Schema.SObjectType.Applicant.fields.getMap());
         Assert.isTrue(expected.startsWith('Ana '), expected);
+    }
+
+    @IsTest
+    static void spanishMessagesForSpanishUsers() {
+        Id appId = app().Id;
+        OptimaLosI18n.languageOverride = 'es';
+        System.runAs(userFor('recviewer')) {
+            OptimaApplicationRecordController.Result r = OptimaApplicationRecordController.changeStatus(appId, 'Submitted', null, null);
+            Assert.isFalse(r.success);
+            Assert.isTrue(r.message.startsWith('No completado. Solo los oficiales de crédito'), r.message);
+            Assert.isTrue(OptimaApplicationRecordController.changeOwner(appId, null, null).message.startsWith('Solo los oficiales'));
+        }
+        System.runAs(userFor('recofficer')) {
+            OptimaApplicationRecordController.Result moved = OptimaApplicationRecordController.changeStatus(appId, 'Submitted', null, null);
+            Assert.isTrue(moved.success, moved.message);
+            Assert.isTrue(moved.message.endsWith(' pasó a Enviada.'), moved.message);
+
+            // Review decisions go through LoanReviewService, localized for the record page.
+            OptimaApplicationRecordController.Result noReason = OptimaApplicationRecordController.changeStatus(appId, 'Rejected', '', null);
+            Assert.isFalse(noReason.success);
+            Assert.isTrue(noReason.message.contains('Se requiere un motivo de rechazo.'), noReason.message);
+
+            OptimaApplicationRecordController.Result grade = OptimaApplicationRecordController.fetchCreditGrade(appId);
+            Assert.isFalse(grade.success);
+            Assert.isTrue(grade.message.contains('mientras la solicitud está En revisión'), grade.message);
+
+            Id docId = [SELECT Id FROM DocumentChecklistItem WHERE Name = 'Pay stubs' WITH SYSTEM_MODE].Id;
+            OptimaApplicationRecordController.Result noFile = OptimaApplicationRecordController.reviewDocument(docId, 'Verified', null);
+            Assert.isTrue(noFile.message.contains('No se ha cargado ningún archivo para Pay stubs'), noFile.message);
+
+            for (OptimaApplicationRecordController.OwnerOption o : OptimaApplicationRecordController.getOwnerOptions()) {
+                Assert.isFalse(o.detail.contains('Loan officer') || o.detail.contains('waiting for'), o.detail);
+            }
+        }
+        Assert.areEqual('Registro creado', OptimaApplicationRecordController.labelFor('created'));
+        Assert.areEqual('Elegible', OptimaApplicationRecordController.gradeOutcomeLabel('Eligible'));
+        Assert.areEqual('No elegible', OptimaApplicationRecordController.gradeOutcomeLabel('Decline'));
     }
 }

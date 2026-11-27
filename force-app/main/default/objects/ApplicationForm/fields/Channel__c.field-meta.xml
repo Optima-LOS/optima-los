@@ -11,19 +11,52 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Digital Portal</fullName>
+                <fullName>Website</fullName>
                 <default>true</default>
-                <label>Digital Portal</label>
+                <label>Website</label>
+            </value>
+            <value>
+                <fullName>Email</fullName>
+                <default>false</default>
+                <label>Email</label>
+            </value>
+            <value>
+                <fullName>Phone</fullName>
+                <default>false</default>
+                <label>Phone</label>
+            </value>
+            <value>
+                <fullName>WalkIn</fullName>
+                <default>false</default>
+                <label>WalkIn</label>
+            </value>
+            <value>
+                <fullName>Campaign</fullName>
+                <default>false</default>
+                <label>Campaign</label>
+            </value>
+            <value>
+                <fullName>Slack</fullName>
+                <default>false</default>
+                <label>Slack</label>
             </value>
             <value>
                 <fullName>Branch</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Branch</label>
             </value>
             <value>
                 <fullName>Call Center</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Call Center</label>
+            </value>
+            <value>
+                <fullName>Digital Portal</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Digital Portal</label>
             </value>
         </valueSetDefinition>
     </valueSet>

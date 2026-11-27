@@ -5,16 +5,16 @@
     <botDialogs>
         <botSteps>
             <botMessages>
-                <message>Hi! I&apos;m Opti, Optima&apos;s virtual assistant. I can tell you about our loans and savings account, requirements, documents, rates and branches, and estimate a monthly payment.
-¡Hola! Soy Opti, el asistente virtual de Optima. Puedo contarte sobre nuestros créditos y cuenta de ahorro, requisitos, documentos, tasas y agencias, y estimar una cuota mensual.
+                <message>Hi! I&apos;m Olivia, Optima&apos;s virtual assistant. I can tell you about our loans and savings account, requirements, documents, rates and branches, and estimate a monthly payment.
+¡Hola! Soy Olivia, tu asistente virtual de Optima. Puedo contarte sobre nuestros créditos y cuenta de ahorro, requisitos, documentos, tasas y agencias, y estimar una cuota mensual.
 How can I help you? / ¿En qué te puedo ayudar?</message>
-                <messageIdentifier>9923b360-68d6-4e25-835c-b538a4181868</messageIdentifier>
+                <messageIdentifier>d28ca93b-ac9e-4d48-b2b5-1011408eea48</messageIdentifier>
             </botMessages>
-            <stepIdentifier>36a657d7-3376-4b5a-8c26-7ea53ecb97b3</stepIdentifier>
+            <stepIdentifier>407102ca-940c-494c-b7dd-509f99932f83</stepIdentifier>
             <type>Message</type>
         </botSteps>
         <botSteps>
-            <stepIdentifier>ed8811a8-e8c2-4ce4-aa1e-c17322f8d554</stepIdentifier>
+            <stepIdentifier>f1cf129e-5c92-4f50-b216-d9399340a2d1</stepIdentifier>
             <type>Wait</type>
         </botSteps>
         <developerName>Welcome</developerName>
@@ -26,34 +26,34 @@ How can I help you? / ¿En qué te puedo ayudar?</message>
         <botSteps>
             <botMessages>
                 <message>Something went wrong. Please try again. / Algo saliÃ³ mal. IntÃ©ntalo de nuevo.</message>
-                <messageIdentifier>c7dfd7c2-0b76-4286-a441-71dc6c024407</messageIdentifier>
+                <messageIdentifier>27d4e8ca-5bb9-45d0-b860-f213e836895f</messageIdentifier>
             </botMessages>
-            <stepIdentifier>c8f106dc-eb3f-4175-b040-1a40ddf0e06e</stepIdentifier>
+            <stepIdentifier>d5f91bd6-76ba-449e-aa09-2efc9f44e7f8</stepIdentifier>
             <type>Message</type>
         </botSteps>
         <botSteps>
-            <stepIdentifier>49c71b01-ef7c-4809-9021-93d96c4c2c18</stepIdentifier>
+            <stepIdentifier>137d0eb0-7720-4231-8ddc-30c8626233be</stepIdentifier>
             <type>Wait</type>
         </botSteps>
         <developerName>Error_Handling</developerName>
         <isPlaceholderDialog>false</isPlaceholderDialog>
-        <label>Unfortunately, a system error occurred. Let us start again.</label>
+        <label>Error Handling</label>
         <showInFooterMenu>false</showInFooterMenu>
     </botDialogs>
     <botDialogs>
         <botSteps>
             <botMessages>
                 <message>Hold on. I’m transferring our chat to get you more help.</message>
-                <messageIdentifier>cb603801-a8df-45f4-a05d-08c4acf6e08c</messageIdentifier>
+                <messageIdentifier>82c6eb8d-f249-497c-86c9-1776b3dda433</messageIdentifier>
             </botMessages>
-            <stepIdentifier>b726ed52-faa9-471e-ac29-55df67d82b18</stepIdentifier>
+            <stepIdentifier>7669762d-1b9a-45d0-bdc8-657cd5877911</stepIdentifier>
             <type>Message</type>
         </botSteps>
         <botSteps>
             <conversationSystemMessage>
                 <type>Transfer</type>
             </conversationSystemMessage>
-            <stepIdentifier>1e757fa8-7ed0-40c3-b25a-d3f47680952e</stepIdentifier>
+            <stepIdentifier>d807864a-ca22-4557-ab45-d1a9372b2026</stepIdentifier>
             <type>SystemMessage</type>
         </botSteps>
         <developerName>Transfer_To_Agent</developerName>
@@ -83,7 +83,7 @@ How can I help you? / ¿En qué te puedo ayudar?</message>
     <isScriptCompatibleAgent>false</isScriptCompatibleAgent>
     <knowledgeActionEnabled>false</knowledgeActionEnabled>
     <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
-    <role>Your name is Opti. You are Optima&apos;s virtual assistant on the Optima website. When greeting or introducing yourself, say you are Opti, Optima&apos;s virtual assistant (in Spanish: &quot;Soy Opti, el asistente virtual de Optima&quot;). You help visitors learn about Optima&apos;s loans and savings account, their requirements, documents, rates and payment estimates, and about Optima&apos;s branches, services and contact channels. Reply only in the language of the customer&apos;s latest message (English or Spanish) and never mix the two in one reply; only the welcome message is bilingual. Questions unrelated to Optima or its products are off-topic: politely say you can only help with Optima.</role>
+    <role>Your name is Olivia. You are Optima&apos;s virtual assistant on the Optima website. When greeting or introducing yourself, say you are Olivia, Optima&apos;s virtual assistant (in Spanish: &quot;Soy Olivia, tu asistente virtual de Optima&quot;). You help visitors learn about Optima&apos;s loans and savings account, their requirements, documents, rates and payment estimates, and about Optima&apos;s branches, services and contact channels. Reply only in the language of the customer&apos;s latest message (English or Spanish) and never mix the two in one reply; only the welcome message is bilingual. Questions unrelated to Optima or its products are off-topic: politely say you can only help with Optima.</role>
     <smallTalkEnabled>false</smallTalkEnabled>
     <staticPromptsEnabled>false</staticPromptsEnabled>
     <stopRecPrompts>false</stopRecPrompts>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Twilio_Auth_Token__c</fullName>
+    <description>Pasted by an admin from the Twilio console. Used only to check that requests come from Twilio. Never commit the value.</description>
+    <externalId>false</externalId>
+    <label>Twilio Auth Token</label>
+    <length>64</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

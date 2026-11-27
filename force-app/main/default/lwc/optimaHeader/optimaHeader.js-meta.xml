@@ -15,6 +15,7 @@
             <property name="calculatorPath" type="String" label="Calculator link path" default="/#calculator" />
             <property name="resumePath" type="String" label="Resume application page path" default="/resumeapplication" />
             <property name="registerPath" type="String" label="Registration page path" default="/registration" />
+            <property name="existingCustomerPath" type="String" label="Existing customer page path" default="/existingcustomer" />
             <property name="hideApplyButton" type="Boolean" label="Hide Apply now button" default="false" />
         </targetConfig>
     </targetConfigs>

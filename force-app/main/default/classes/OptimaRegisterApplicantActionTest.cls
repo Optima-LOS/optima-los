@@ -33,9 +33,8 @@ private class OptimaRegisterApplicantActionTest {
 
     @TestSetup
     static void setup() {
-        List<Optima_Product__mdt> products = [SELECT DeveloperName FROM Optima_Product__mdt WHERE Active__c = TRUE LIMIT 1];
-        Database.insert(new Product2(Name = 'Test Product', ProductCode = products[0].DeveloperName, Family = 'Optima',
-            IsActive = true, Display_on_Portal__c = true, Portal_Product_Type__c = 'Savings', Portal_Category__c = 'Personal'),
+        Database.insert(new Product2(Name = 'Test Product', ProductCode = 'Savings_Electronic', Family = 'Optima',
+            IsActive = true, Display_on_Portal__c = true, Portal_Product_Type__c = 'Savings'),
             AccessLevel.SYSTEM_MODE);
     }
 
@@ -47,7 +46,7 @@ private class OptimaRegisterApplicantActionTest {
             new List<OptimaRegisterApplicantAction.Request>{ request('Test Product', true, 'ana.perez@example.com', 'en') })[0];
         Assert.isTrue(sent.codeSent, sent.message);
         Assert.isNotNull(sent.verificationKey);
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is created before the code is verified');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is created before the code is verified');
 
         OptimaVerifyRegistrationAction.Response wrong = verify(sent.verificationKey, '000000' == OptimaOtpService.lastIssuedCode ? '111111' : '000000', false);
         Assert.isFalse(wrong.success);
@@ -60,7 +59,73 @@ private class OptimaRegisterApplicantActionTest {
         Test.stopTest();
         Assert.isTrue(ok.success, ok.message);
         Assert.isTrue(ok.message.contains('/applicationform?token='), ok.message);
-        Assert.areEqual(1, [SELECT COUNT() FROM Application_Form__c]);
+        Assert.areEqual(1, [SELECT COUNT() FROM ApplicationForm]);
+    }
+
+    @IsTest
+    static void onAPhoneCallMarksThePhoneChannelAndTextsTheLink() {
+        String callSid = 'CA0123456789abcdef0123456789abcdef';
+        insert new Optima_Phone_Setting__c(SetupOwnerId = UserInfo.getOrganizationId(), Twilio_Account_Sid__c = 'AC123');
+        OptimaTwilioMock twilio = new OptimaTwilioMock();
+        Test.setMock(HttpCalloutMock.class, twilio);
+        useSettings(OTP_SETTINGS);
+        OptimaRegisterApplicantAction.Request r = request('Test Product', true, 'ana.perez@example.com', 'en');
+        r.phoneCallId = callSid;
+        r.mobilePhone = '+919876543210'; // the caller's own number, which may be international
+
+        Test.startTest();
+        OptimaRegisterApplicantAction.Response notYet = OptimaRegisterApplicantAction.run(new List<OptimaRegisterApplicantAction.Request>{ r })[0];
+        Assert.isFalse(notYet.codeSent, 'On a call the email must be read back first');
+        Assert.isTrue(notYet.message.contains('ana dot perez at example dot com'), notYet.message);
+
+        r.emailConfirmed = true;
+        OptimaRegisterApplicantAction.Response sent = OptimaRegisterApplicantAction.run(new List<OptimaRegisterApplicantAction.Request>{ r })[0];
+        Assert.isTrue(sent.codeSent, sent.message);
+        Assert.isTrue(sent.message.contains('say the code digits'), sent.message);
+
+        OptimaVerifyRegistrationAction.Request v = new OptimaVerifyRegistrationAction.Request();
+        v.verificationKey = sent.verificationKey;
+        v.code = OptimaOtpService.lastIssuedCode;
+        v.language = 'en';
+        v.phoneCallId = callSid;
+        OptimaVerifyRegistrationAction.Response ok = OptimaVerifyRegistrationAction.run(new List<OptimaVerifyRegistrationAction.Request>{ v })[0];
+        Test.stopTest();
+
+        Assert.isTrue(ok.success, ok.message);
+        Assert.isTrue(ok.message.contains('texting the link'), ok.message);
+        Assert.isFalse(ok.message.contains('https://'), 'No link is read aloud on the phone: ' + ok.message);
+        ApplicationForm form = [SELECT Channel__c FROM ApplicationForm LIMIT 1];
+        Assert.areEqual('Phone', form.Channel__c);
+        Assert.isNotNull(twilio.sms(), 'The link is texted to the caller');
+        String sms = EncodingUtil.urlDecode(twilio.sms().getBody(), 'UTF-8');
+        Assert.isTrue(sms.contains('/applicationform?token='), sms);
+    }
+
+    @IsTest
+    static void aChatRegistrationStaysOnTheWebsiteChannel() {
+        useSettings('{"OTP_Enabled__c": false}');
+        OptimaRegisterApplicantAction.Request r = request('Test Product', true, 'ana.perez@example.com', 'en');
+        r.phoneCallId = 'made-up';
+        OptimaRegisterApplicantAction.Response res = OptimaRegisterApplicantAction.run(new List<OptimaRegisterApplicantAction.Request>{ r })[0];
+        Assert.isTrue(res.message.contains('/applicationform?token='), res.message);
+        Assert.areEqual('Website', [SELECT Channel__c FROM ApplicationForm LIMIT 1].Channel__c);
+
+        OptimaRegisterApplicantAction.Request foreign = request('Test Product', true, 'other@example.com', 'en');
+        foreign.mobilePhone = '+919876543210';
+        OptimaRegisterApplicantAction.Response rejected = OptimaRegisterApplicantAction.run(new List<OptimaRegisterApplicantAction.Request>{ foreign })[0];
+        Assert.isTrue(rejected.message.contains('Salvadoran'), 'Outside a phone call only Salvadoran numbers are accepted: ' + rejected.message);
+    }
+
+    @IsTest
+    static void callerPhoneKeepsSalvadoranFormatAndAcceptsInternational() {
+        Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizeCallerPhone('+503 7012 3456'));
+        Assert.areEqual('+919876543210', OptimaPortalService.normalizeCallerPhone('+91 98765 43210'));
+        try {
+            OptimaPortalService.normalizeCallerPhone('12345');
+            Assert.fail('A short number without + is not a caller ID');
+        } catch (OptimaPortalException e) {
+            Assert.areEqual(OptimaPortalException.INVALID_PHONE, e.getMessage());
+        }
     }
 
     @IsTest
@@ -92,6 +157,6 @@ private class OptimaRegisterApplicantActionTest {
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('SOMETHING_ELSE', 'en').contains('/registration'));
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('OTP_SEND_FAILED', 'en').contains('You can also register here: https://'));
         Assert.isTrue(OptimaRegisterApplicantAction.errorText('OTP_SEND_FAILED', 'es').contains('/registration'));
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is saved on failure');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is saved on failure');
     }
 }

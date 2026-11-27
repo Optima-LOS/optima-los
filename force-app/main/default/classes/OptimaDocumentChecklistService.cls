@@ -1,5 +1,5 @@
 /**
- * Application documents are standard Document Checklist Items (ParentRecordId = Application_Form__c).
+ * Application documents are standard Document Checklist Items (ParentRecordId = ApplicationForm).
  * Each item links to the Product Document it was created from; that product document's
  * Document Verification Rules define what reviewers check, with expected values from the applicant.
  *
@@ -43,7 +43,8 @@ public without sharing class OptimaDocumentChecklistService {
     public static List<DocumentChecklistItem> itemsForApplication(Id applicationId) {
         return [
             SELECT Id, Name, Status, IsRequired, Document_Code__c, Sort_Order__c, File_Name__c, Content_Document_Id__c,
-                Uploaded_Date__c, Comments, Applicant__c, Product_Document__c, ValidatedBy.Name, ValidationDateTime
+                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, Product_Document__r.Name_ES__c,
+                ValidatedBy.Name, ValidationDateTime
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :applicationId
             WITH SYSTEM_MODE
@@ -73,9 +74,10 @@ public without sharing class OptimaDocumentChecklistService {
     public static List<DocumentChecklistItem> itemsForApplicant(Id applicantId) {
         return [
             SELECT Id, Name, Status, IsRequired, Document_Code__c, Sort_Order__c, File_Name__c, Content_Document_Id__c,
-                Uploaded_Date__c, Comments, Applicant__c, Product_Document__c, ValidatedBy.Name, ValidationDateTime
+                Uploaded_Date__c, Comments, Application_Applicant__c, Product_Document__c, Product_Document__r.Name_ES__c,
+                ValidatedBy.Name, ValidationDateTime
             FROM DocumentChecklistItem
-            WHERE Applicant__c = :applicantId
+            WHERE Application_Applicant__c = :applicantId
             WITH SYSTEM_MODE
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
         ];
@@ -90,7 +92,7 @@ public without sharing class OptimaDocumentChecklistService {
             if (item.Product_Document__c != null) {
                 productDocumentIds.add(item.Product_Document__c);
             }
-            Id applicantId = item.Applicant__c != null ? item.Applicant__c : fallbackApplicantId;
+            Id applicantId = item.Application_Applicant__c != null ? item.Application_Applicant__c : fallbackApplicantId;
             if (applicantId != null) {
                 applicantIds.add(applicantId);
             }
@@ -101,7 +103,7 @@ public without sharing class OptimaDocumentChecklistService {
 
         Map<Id, List<Document_Verification_Rule__c>> rulesByDocument = new Map<Id, List<Document_Verification_Rule__c>>();
         Set<String> compareFields = new Set<String>();
-        Map<String, Schema.SObjectField> applicantFields = Schema.SObjectType.Applicant__c.fields.getMap();
+        Map<String, Schema.SObjectField> applicantFields = Schema.SObjectType.Applicant.fields.getMap();
         for (Document_Verification_Rule__c rule : [
             SELECT Id, Name, Product_Document__c, Compare_With__c, Mismatch_Reason__c, Required_to_Verify__c
             FROM Document_Verification_Rule__c
@@ -123,7 +125,7 @@ public without sharing class OptimaDocumentChecklistService {
         Map<Id, SObject> applicants = new Map<Id, SObject>();
         if (!applicantIds.isEmpty() && !compareFields.isEmpty()) {
             String soql = 'SELECT Id, ' + String.join(new List<String>(compareFields), ', ')
-                + ' FROM Applicant__c WHERE Id IN :applicantIds';
+                + ' FROM Applicant WHERE Id IN :applicantIds';
             applicants = new Map<Id, SObject>(Database.queryWithBinds(
                 soql, new Map<String, Object>{ 'applicantIds' => applicantIds }, AccessLevel.SYSTEM_MODE));
         }
@@ -133,7 +135,7 @@ public without sharing class OptimaDocumentChecklistService {
             if (rules == null) {
                 continue;
             }
-            SObject applicant = applicants.get(item.Applicant__c != null ? item.Applicant__c : fallbackApplicantId);
+            SObject applicant = applicants.get(item.Application_Applicant__c != null ? item.Application_Applicant__c : fallbackApplicantId);
             List<CheckItem> checks = new List<CheckItem>();
             for (Document_Verification_Rule__c rule : rules) {
                 CheckItem c = new CheckItem();

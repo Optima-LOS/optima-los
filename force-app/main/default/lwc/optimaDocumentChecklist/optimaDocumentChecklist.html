@@ -28,13 +28,23 @@
                             <template lwc:else><span class="tag">{L.optional}</span></template>
                         </div>
                         <span class="doc-help">{doc.help}</span>
+                        <span class="file-rules">{doc.fileRules}</span>
+                        <template lwc:if={doc.reviewNote}>
+                            <span class="doc-reason">{L.docReason}: {doc.reviewNote}</span>
+                        </template>
                         <template lwc:if={doc.fileName}>
                             <span class="file">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12.5l5.5-5.5a2.5 2.5 0 013.5 3.5l-7 7a4 4 0 01-5.7-5.7L11 5"></path></svg>
                                 {doc.fileName}
+                                <template lwc:if={doc.fileSizeLabel}><span class="file-size">· {doc.fileSizeLabel}</span></template>
                             </span>
                         </template>
-                        <template lwc:if={doc.error}><span class="o-error-text">{doc.error}</span></template>
+                        <template lwc:if={doc.error}>
+                            <div class="upload-alert" role="alert">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 16.5v.5M10.3 4.2L2.6 18a2 2 0 001.7 3h15.4a2 2 0 001.7-3L13.7 4.2a2 2 0 00-3.4 0z"></path></svg>
+                                <span>{doc.error}</span>
+                            </div>
+                        </template>
                     </div>
                     <div class="doc-actions">
                         <span class={doc.statusClass}>{doc.statusLabel}</span>
@@ -49,7 +59,7 @@
                         </template>
                         <template lwc:elseif={doc.canUpload}>
                             <label class="o-btn o-btn-navy upload">
-                                <input class="o-sr-only" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" data-id={doc.id} onchange={handleFile} disabled={doc.uploading} />
+                                <input class="o-sr-only" type="file" accept={doc.accept} data-id={doc.id} onchange={handleFile} disabled={doc.uploading} />
                                 <template lwc:if={doc.uploading}><span class="o-spinner"></span>{L.uploading}</template>
                                 <template lwc:else>
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>

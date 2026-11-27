@@ -73,7 +73,7 @@
                                             <span class="option-name">{option.name}</span>
                                             <span class="option-meta">{option.amountLabel}</span>
                                         </span>
-                                        <span class="radio" aria-hidden="true"></span>
+                                        <span class="radio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"></path></svg></span>
                                     </button>
                                 </template>
                             </div>
@@ -124,9 +124,9 @@
 
                     <aside class="aside">
                         <template lwc:if={selectedView}>
-                            <div class="o-card selected">
+                            <div class="o-card summary">
                                 <img src={selectedView.image} alt={selectedView.name} />
-                                <div class="selected-body">
+                                <div class="summary-body">
                                     <span class="option-type">{selectedView.typeLabel}</span>
                                     <h2 class="o-h3">{selectedView.name}</h2>
                                     <p>{selectedView.tagline}</p>
@@ -155,5 +155,24 @@
                 </div>
             </template>
         </div>
+
+        <!-- Email already belongs to a customer: continue on the Existing customer screen -->
+        <template lwc:if={existingCustomer}>
+            <div class="modal-backdrop" onclick={closeExistingCustomer}></div>
+            <div class="modal o-card" role="dialog" aria-modal="true" aria-labelledby="existingTitle" aria-describedby="existingText" onkeydown={handleModalKeydown}>
+                <button class="modal-close" type="button" aria-label={L.close} onclick={closeExistingCustomer}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                </button>
+                <div class="modal-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"></path></svg>
+                </div>
+                <h2 class="o-h2" id="existingTitle">{L.existingFoundTitle}</h2>
+                <p class="o-lead" id="existingText">{L.existingFoundText}</p>
+                <button class="o-btn o-btn-primary o-btn-block" type="button" onclick={continueAsExistingCustomer}>
+                    {L.existingContinue}
+                    <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+                </button>
+            </div>
+        </template>
     </section>
 </template>

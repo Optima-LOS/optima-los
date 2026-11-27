@@ -1,0 +1,180 @@
+<template>
+    <article class="card">
+        <header class="card-head">
+            <div class="identity">
+                <span class="head-icon"><lightning-icon icon-name="utility:moneybag" size="small"></lightning-icon></span>
+                <div>
+                    <h2 class="title">{L.title}</h2>
+                    <p class="subtitle">{L.subtitle}</p>
+                </div>
+            </div>
+            <div class="segmented" role="group" aria-label={L.repaymentType}>
+                <button type="button" class={amortClass} data-type="amortization" onclick={setType} aria-pressed={amortPressed}>{L.fixedInstalment}</button>
+                <button type="button" class={principalClass} data-type="principal" onclick={setType} aria-pressed={principalPressed}>{L.fixedPrincipal}</button>
+            </div>
+        </header>
+
+        <div class="body">
+            <!-- Inputs -->
+            <div class="inputs">
+                <p class="type-help">{typeHelp}</p>
+
+                <div class="field">
+                    <p class="label">{L.product}</p>
+                    <lightning-combobox label={L.product} variant="label-hidden" options={productOptions}
+                        value={productCode} onchange={handleProduct}></lightning-combobox>
+                    <p class="hint">{productHint}</p>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <p class="label">{L.loanAmount}</p>
+                        <div class="value-box">
+                            <span class="affix">$</span>
+                            <input class="value-input" type="number" min={limits.minAmount} max={limits.maxAmount} step={amountStep}
+                                value={amount} data-field="amount" oninput={handleNumber} onblur={handleBlur} aria-label={L.loanAmount} />
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={limits.minAmount} max={limits.maxAmount} step={amountStep}
+                        value={amount} style={amountFill} data-field="amount" oninput={handleNumber} aria-label={L.loanAmount} />
+                    <div class="bounds"><span>{amountMinLabel}</span><span>{amountMaxLabel}</span></div>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <p class="label">{L.term} <span class="muted">· {termYears}</span></p>
+                        <div class="value-box">
+                            <input class="value-input short" type="number" min={limits.minTerm} max={limits.maxTerm} step="1"
+                                value={term} data-field="term" oninput={handleNumber} onblur={handleBlur} aria-label={L.termMonthsAria} />
+                            <span class="affix">{L.monthsUnit}</span>
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={limits.minTerm} max={limits.maxTerm} step="1"
+                        value={term} style={termFill} data-field="term" oninput={handleNumber} aria-label={L.termMonthsAria} />
+                    <div class="bounds"><span>{minTermLabel}</span><span>{maxTermLabel}</span></div>
+                </div>
+
+                <div class="field">
+                    <div class="label-row">
+                        <p class="label">{L.interestRate}</p>
+                        <div class="value-box">
+                            <input class="value-input short" type="number" min={rateMin} max={rateMax} step={rateStep}
+                                value={rate} data-field="rate" oninput={handleNumber} onblur={handleBlur} aria-label={L.rateAria} />
+                            <span class="affix">{L.perYearUnit}</span>
+                        </div>
+                    </div>
+                    <input class="range" type="range" min={rateMin} max={rateMax} step={rateStep}
+                        value={rate} style={rateFill} data-field="rate" oninput={handleNumber} aria-label={L.rateAria} />
+                    <div class="bounds"><span>{rateMin}%</span><span>{rateMax}%</span></div>
+                </div>
+
+                <div class="field">
+                    <p class="label">{L.firstPaymentDate}</p>
+                    <lightning-input type="date" label={L.firstPaymentDate} variant="label-hidden" value={start}
+                        date-style="medium" onchange={handleStart}></lightning-input>
+                </div>
+
+                <div class="extra">
+                    <button type="button" class="extra-toggle" aria-expanded={extraExpanded} onclick={toggleExtra}>
+                        <lightning-icon icon-name={extraChevron} size="xx-small"></lightning-icon>
+                        <span>{L.additional}</span>
+                    </button>
+                    <template lwc:if={showExtra}>
+                        <div class="extra-body">
+                            <div class="value-box wide">
+                                <span class="affix">$</span>
+                                <input class="value-input" type="number" min="0" step="10" value={extra} data-field="extra"
+                                    oninput={handleNumber} onblur={handleBlur} aria-label={L.additional} />
+                                <span class="affix">{L.perMonthUnit}</span>
+                            </div>
+                            <p class="hint">{L.additionalHint}</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Result -->
+            <aside class="result" aria-live="polite">
+                <div class="res-top">
+                    <div class="res-main">
+                        <p class="res-label">{headline.label}</p>
+                        <p class="res-value">{headline.value}</p>
+                        <p class="res-note">{headlineNote}</p>
+                        <div class="split-legend">
+                            <span><i class="dot dot-principal"></i>{L.principal} <strong>{split.principalPct}</strong></span>
+                            <span><i class="dot dot-interest"></i>{L.interest} <strong>{split.interestPct}</strong></span>
+                        </div>
+                    </div>
+                    <div class="ring" role="img" aria-label={split.ariaLabel}>
+                        <svg viewBox="0 0 120 120" class="ring-svg" aria-hidden="true">
+                            <circle class="ring-track" cx="60" cy="60" r="48"></circle>
+                            <circle class="ring-interest" cx="60" cy="60" r="48"></circle>
+                            <circle class="ring-principal" cx="60" cy="60" r="48" stroke-dasharray={split.dash}></circle>
+                        </svg>
+                        <div class="ring-center">
+                            <span class="ring-caption">{L.total}</span>
+                            <span class="ring-total">{split.total}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <dl class="res-list">
+                    <template for:each={resultRows} for:item="r">
+                        <div key={r.key} class={r.cls}>
+                            <dt>{r.label}</dt>
+                            <dd>{r.value}</dd>
+                        </div>
+                    </template>
+                </dl>
+
+                <template lwc:if={savings}>
+                    <div class="saving">
+                        <lightning-icon icon-name="utility:trending" size="x-small"></lightning-icon>
+                        <span>{L.saves} <strong>{savings.interest}</strong> {L.savesMid} <strong>{savings.months}</strong> {L.savesEnd}</span>
+                    </div>
+                </template>
+
+                <button type="button" class="schedule-btn" onclick={toggleSchedule} aria-expanded={scheduleExpanded}>
+                    <span>{scheduleLabel}</span>
+                    <lightning-icon icon-name={scheduleChevron} size="xx-small"></lightning-icon>
+                </button>
+            </aside>
+        </div>
+
+        <template lwc:if={showSchedule}>
+            <section class="schedule">
+                <div class="schedule-head">
+                    <h3 class="schedule-title">{L.schedule}</h3>
+                    <div class="segmented small" role="group" aria-label={L.scheduleView}>
+                        <button type="button" class={yearClass} data-view="year" onclick={setScheduleView}>{L.byYear}</button>
+                        <button type="button" class={monthClass} data-view="month" onclick={setScheduleView}>{L.byMonth}</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{L.period}</th>
+                                <th scope="col" class="num">{L.payment}</th>
+                                <th scope="col" class="num">{L.principal}</th>
+                                <th scope="col" class="num">{L.interest}</th>
+                                <th scope="col" class="num">{L.balance}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={scheduleRows} for:item="row">
+                                <tr key={row.key}>
+                                    <td>{row.period}</td>
+                                    <td class="num">{row.payment}</td>
+                                    <td class="num">{row.principal}</td>
+                                    <td class="num">{row.interest}</td>
+                                    <td class="num">{row.balance}</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </template>
+    </article>
+</template>

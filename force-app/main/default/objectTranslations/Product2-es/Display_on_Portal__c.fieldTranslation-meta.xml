@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Mostrar este producto en el portal del cliente (inicio, detalle del producto y registro).</help>
+    <label>Mostrar en el portal</label>
+    <name>Display_on_Portal__c</name>
+</CustomFieldTranslation>

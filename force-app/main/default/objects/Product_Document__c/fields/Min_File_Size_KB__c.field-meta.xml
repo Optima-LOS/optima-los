@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Min_File_Size_KB__c</fullName>
+    <description>Smallest file (KB) applicants may upload for this document. Blank = no minimum (empty files are always refused).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Smallest file, in KB, accepted for this document. Blank = no minimum; empty files are always refused.</inlineHelpText>
+    <label>Min File Size (KB)</label>
+    <precision>6</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

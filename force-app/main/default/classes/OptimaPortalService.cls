@@ -5,17 +5,23 @@
  * is authorised solely by its link token (see OptimaTokenService).
  */
 public without sharing class OptimaPortalService {
+    public static final String CHANNEL_PHONE = 'Phone';
+    /** Channels a registration payload may carry (kept through the email-code step). */
+    private static final Set<String> PAYLOAD_CHANNELS = new Set<String>{ CHANNEL_PHONE };
     public static final String STATUS_REGISTERED = 'Registered';
     public static final String STATUS_IN_PROGRESS = 'In Progress';
     public static final String STATUS_SUBMITTED = 'Submitted';
     public static final Set<String> SUBMITTED_STATUSES = new Set<String>{
         'Submitted',
         'Under Review',
+        'Pending Manager Approval',
         'Approved',
         'Rejected'
     };
 
-    private static final Set<String> RESUMABLE_STATUSES = new Set<String>{ STATUS_REGISTERED, STATUS_IN_PROGRESS };
+    public static final String STATUS_MORE_INFO = 'More Information Required';
+    // Applicants can come back to their application while it is open, or when Optima asked for more information.
+    private static final Set<String> RESUMABLE_STATUSES = new Set<String>{ STATUS_REGISTERED, STATUS_IN_PROGRESS, STATUS_MORE_INFO };
     // Document Checklist Item statuses: New (not uploaded), Pending (uploaded, awaiting review), Accepted, Rejected.
     private static final String ITEM_NEW = 'New';
     private static final String ITEM_PENDING = 'Pending';
@@ -29,7 +35,6 @@ public without sharing class OptimaPortalService {
         'Rejected' => 'Rejected'
     };
     private static final String TYPE_LOAN = 'Loan';
-    private static final String REQUIREMENT_ALL = 'All';
     private static final String STEP_PERSONAL = 'personal';
     private static final String STEP_DOCUMENTS = 'documents';
     private static final String STEP_REVIEW = 'review';
@@ -37,10 +42,19 @@ public without sharing class OptimaPortalService {
     private static final String LANG_ES = 'es';
     private static final Decimal MAX_CURRENCY = 99999999999999.99;
     private static final Integer DEFAULT_MAX_FILE_MB = 3;
+    // Hard ceiling for one uploaded file, whatever Max_File_Size_MB__c says (the website shows "max 20 MB").
+    private static final Integer MAX_UPLOAD_MB = 20;
+    // All files uploaded to one application together.
+    @TestVisible
+    private static final Integer MAX_TOTAL_UPLOAD_MB = 100;
+    // Formats a Product Document can allow; blank Allowed_Formats__c means all of them.
+    private static final List<String> ALL_FORMATS = new List<String>{ 'PDF', 'JPG', 'PNG' };
+    // Customer types (Applicant.Employment_Type__c) of the Business category; Individual is Personal.
+    private static final Set<String> BUSINESS_CUSTOMER_TYPES = new Set<String>{ 'Micro-business', 'SME - Individual', 'SME - Company' };
+    // Nobody under 18 can apply on the website; a product's Min_Age__c can only raise this.
+    private static final Integer LEGAL_MIN_AGE = 18;
 
     private static final String EMAIL_REGEX = '[A-Za-z0-9._%+\'-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}';
-    // Any ID number (DUI, national ID, social security, passport): 4-20 letters, digits, spaces or hyphens.
-    private static final String DUI_REGEX = '[A-Z0-9][A-Z0-9 -]{3,19}';
     // Salvadoran number without country code (stored as +503 XXXX-XXXX).
     private static final String PHONE_REGEX = '[267]\\d{7}';
 
@@ -61,7 +75,6 @@ public without sharing class OptimaPortalService {
     private static Optima_Portal_Setting__mdt settingsCache;
     private static List<Optima_Product__mdt> productCache;
     private static Map<String, Product2> productRecordByCode;
-    private static List<Optima_Document_Requirement__mdt> requirementCache;
 
     // ------------------------------------------------------------------ catalogue
 
@@ -101,6 +114,9 @@ public without sharing class OptimaPortalService {
         public String language;
         public String siteUrl;
         public String applicationPath;
+        /** Where the registration came from: the website by default; OptiAsistente (Slack) sets 'Slack'. */
+        public String leadSource;
+        public String channel;
 
         /** Normalised payload; validateRegistration() accepts it again unchanged (used for OTP storage). */
         public String toJson() {
@@ -120,7 +136,8 @@ public without sharing class OptimaPortalService {
                     'privacyConsent' => true,
                     'language' => language,
                     'siteUrl' => siteUrl,
-                    'applicationPath' => applicationPath
+                    'applicationPath' => applicationPath,
+                    'channel' => channel
                 }
             );
         }
@@ -136,7 +153,11 @@ public without sharing class OptimaPortalService {
         if (OptimaOtpService.isEnabled()) {
             throw new OptimaPortalException(OptimaPortalException.OTP_REQUIRED);
         }
-        return register(validateRegistration(payloadJson)).result;
+        RegistrationRequest request = validateRegistration(payloadJson);
+        if (isExistingCustomer(request.email)) {
+            throw new OptimaPortalException(OptimaPortalException.EXISTING_CUSTOMER);
+        }
+        return register(request).result;
     }
 
     /** Runs every registration rule without writing anything. */
@@ -169,7 +190,11 @@ public without sharing class OptimaPortalService {
         request.lastName = lastName;
         request.email = normalizeEmail(emailInput);
         request.dui = String.isBlank(duiInput) ? null : normalizeDui(duiInput);
-        request.mobile = normalizePhone(mobileInput);
+        // Only channels a payload may claim; anything else stays the default (Website).
+        String channel = str(payload, 'channel');
+        request.channel = PAYLOAD_CHANNELS.contains(channel) ? channel : null;
+        // On a phone call the mobile is the number the customer is calling from, which may be international.
+        request.mobile = request.channel == CHANNEL_PHONE ? normalizeCallerPhone(mobileInput) : normalizePhone(mobileInput);
         if (String.isNotBlank(dobInput)) {
             request.dateOfBirth = parseDate(dobInput);
             checkAge(request.dateOfBirth, request.product);
@@ -183,8 +208,111 @@ public without sharing class OptimaPortalService {
 
     /** Creates or updates the Lead, then the form, primary applicant and checklist, and emails the link. */
     public static RegistrationOutcome register(RegistrationRequest request) {
+        return createApplication(request, null, null);
+    }
+
+    // ------------------------------------------------------------------ existing customers
+
+    /** True when the email already belongs to a customer (Person Account, created when an application is submitted). */
+    public static Boolean isExistingCustomer(String normalizedEmail) {
+        return String.isNotBlank(normalizedEmail) &&
+            [SELECT COUNT() FROM Account WHERE IsPersonAccount = TRUE AND PersonEmail = :normalizedEmail] > 0;
+    }
+
+    /**
+     * The customer with this email and ID number, or null. The ID number is compared on letters and digits only,
+     * against the customer's ID number or, when the customer has none yet, against their earlier applications.
+     */
+    public static Account findCustomerByIdentity(String normalizedEmail, String normalizedDui) {
+        String wanted = duiKey(normalizedDui);
+        if (String.isBlank(normalizedEmail) || String.isBlank(wanted)) {
+            return null;
+        }
+        Map<Id, Account> customers = new Map<Id, Account>([
+            SELECT Id, FirstName, LastName, PersonEmail, PersonMobilePhone, Phone, PersonBirthdate, DUI_Number__c
+            FROM Account
+            WHERE IsPersonAccount = TRUE AND PersonEmail = :normalizedEmail
+            ORDER BY CreatedDate ASC
+            LIMIT 5
+        ]);
+        Set<Id> withoutDui = new Set<Id>();
+        for (Account customer : customers.values()) {
+            if (String.isBlank(customer.DUI_Number__c)) {
+                withoutDui.add(customer.Id);
+            } else if (duiKey(customer.DUI_Number__c) == wanted) {
+                return customer;
+            }
+        }
+        if (!withoutDui.isEmpty()) {
+            for (Applicant earlier : [
+                SELECT AccountId, DUI_Number__c
+                FROM Applicant
+                WHERE AccountId IN :withoutDui AND DUI_Number__c != NULL
+                ORDER BY CreatedDate DESC
+                LIMIT 50
+            ]) {
+                if (duiKey(earlier.DUI_Number__c) == wanted) {
+                    return customers.get(earlier.AccountId);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * New application for a verified existing customer: linked to their customer record (no Lead), personal
+     * details prefilled from their latest application and still editable, documents uploaded again.
+     */
+    public static RegistrationOutcome registerExistingCustomer(
+        Id accountId,
+        String productCode,
+        String language,
+        String siteUrl,
+        String applicationPath
+    ) {
+        Account customer = [
+            SELECT Id, FirstName, LastName, PersonEmail, PersonMobilePhone, Phone, PersonBirthdate, DUI_Number__c
+            FROM Account
+            WHERE Id = :accountId AND IsPersonAccount = TRUE
+        ];
+        List<Applicant> earlier = [
+            SELECT Id
+            FROM Applicant
+            WHERE AccountId = :accountId AND Role = 'Primary Applicant'
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        Applicant previous = earlier.isEmpty() ? null : loadApplicant(earlier[0].Id);
+
+        RegistrationRequest request = new RegistrationRequest();
+        request.product = findProduct(productCode, true);
+        if (request.product == null) {
+            throw new OptimaPortalException(OptimaPortalException.INVALID_PRODUCT);
+        }
+        request.firstName = firstNonBlank(customer.FirstName, previous?.FirstName);
+        request.lastName = firstNonBlank(customer.LastName, previous?.LastName);
+        request.email = normalizeEmail(customer.PersonEmail);
+        request.mobile = firstNonBlank(customer.PersonMobilePhone, firstNonBlank(customer.Phone, previous?.Phone));
+        request.dui = firstNonBlank(customer.DUI_Number__c, previous?.DUI_Number__c);
+        request.dateOfBirth = customer.PersonBirthdate != null ? customer.PersonBirthdate : previous?.BirthDate;
+        request.language = normalizeLanguage(language);
+        request.siteUrl = cleanText(siteUrl, 255);
+        request.applicationPath = cleanText(applicationPath, 100);
+        return createApplication(request, customer.Id, previous);
+    }
+
+    /** Letters and digits only, upper case: '01234567-8' and '012345678' are the same ID number. */
+    private static String duiKey(String value) {
+        return value == null ? null : value.toUpperCase().replaceAll('[^A-Z0-9]', '');
+    }
+
+    /**
+     * New customers (customerId null) get a Lead; existing customers are linked to their customer record instead,
+     * and their personal details are copied from their previous application when there is one.
+     */
+    private static RegistrationOutcome createApplication(RegistrationRequest request, Id customerId, Applicant previous) {
         Optima_Product__mdt product = request.product;
-        Application_Form__c form = new Application_Form__c(
+        ApplicationForm form = new ApplicationForm(
             Product_Code__c = product.DeveloperName,
             Product_Name__c = englishName(product).left(120),
             Product_Type__c = product.Product_Type__c,
@@ -193,7 +321,7 @@ public without sharing class OptimaPortalService {
             Loan_Purpose__c = request.loanPurpose,
             Initial_Deposit__c = request.initialDeposit,
             Status__c = STATUS_REGISTERED,
-            Channel__c = 'Digital Portal',
+            Channel__c = firstNonBlank(request.channel, 'Website'),
             Privacy_Consent__c = true,
             Preferred_Language__c = request.language,
             Registration_Date__c = Datetime.now(),
@@ -203,38 +331,60 @@ public without sharing class OptimaPortalService {
 
         form.Product__c = productRecord(product.DeveloperName)?.Id;
 
-        Lead lead = saveLead(request);
-        form.Lead__c = lead.Id;
+        Lead lead = customerId == null ? saveLead(request) : null;
+        form.Lead__c = lead?.Id;
+        form.AccountId = customerId;
         insert form;
 
-        Applicant__c applicant = new Applicant__c(
-            Name = fullName(request.firstName, request.lastName),
-            Applicant_Type__c = 'Primary',
-            Lead__c = lead.Id,
-            Application_Form__c = form.Id,
-            First_Name__c = request.firstName,
-            Last_Name__c = request.lastName,
-            Email__c = request.email,
-            Mobile_Phone__c = request.mobile,
+        Applicant applicant = new Applicant(
+            Role = 'Primary Applicant',
+            Lead__c = lead?.Id,
+            AccountId = customerId,
+            ApplicationFormId = form.Id,
+            FirstName = request.firstName,
+            LastName = request.lastName,
+            Email = request.email,
+            Phone = request.mobile,
             DUI_Number__c = request.dui,
-            Date_of_Birth__c = request.dateOfBirth,
+            BirthDate = request.dateOfBirth,
             Preferred_Language__c = request.language,
             Personal_Info_Completed__c = false
         );
+        if (previous != null) {
+            // Prefilled only: the customer still reviews and saves the personal details step.
+            applicant.NIT_Number__c = previous.NIT_Number__c;
+            applicant.Gender__c = previous.Gender__c;
+            applicant.Marital_Status__c = previous.Marital_Status__c;
+            applicant.Nationality__c = previous.Nationality__c;
+            applicant.Address_Line__c = previous.Address_Line__c;
+            applicant.Department__c = previous.Department__c;
+            applicant.Municipality__c = previous.Municipality__c;
+            applicant.Occupation__c = previous.Occupation__c;
+            applicant.Monthly_Income__c = previous.Monthly_Income__c;
+            // Customer type and business details carry over only when they fit this product's category
+            // (a micro-business applying for a personal savings account starts these fresh).
+            if (customerTypeFits(previous.Employment_Type__c, product.Category__c)) {
+                applicant.Employment_Type__c = previous.Employment_Type__c;
+                applicant.Employer_Business_Name__c = previous.Employer_Business_Name__c;
+                applicant.Years_In_Business__c = previous.Years_In_Business__c;
+            }
+        }
         insert applicant;
 
         form.Primary_Applicant__c = applicant.Id;
         String token = OptimaTokenService.applyNewToken(form);
         update form;
 
-        Database.update(new Lead(Id = lead.Id, Latest_Application_Form__c = form.Id), leadDmlOptions());
+        if (lead != null) {
+            Database.update(new Lead(Id = lead.Id, Latest_Application__c = form.Id), leadDmlOptions());
+        }
 
         List<DocumentChecklistItem> checklist = buildDocumentChecklist(form.Id, applicant.Id, product);
         if (!checklist.isEmpty()) {
             insert checklist;
         }
 
-        String applicationNumber = [SELECT Name FROM Application_Form__c WHERE Id = :form.Id].Name;
+        String applicationNumber = [SELECT Name FROM ApplicationForm WHERE Id = :form.Id].Name;
         String link = OptimaTokenService.buildApplicationUrl(
             token,
             request.language,
@@ -277,12 +427,12 @@ public without sharing class OptimaPortalService {
         if (String.isBlank(email) || String.isBlank(applicationNumber)) {
             throw new OptimaPortalException(OptimaPortalException.REQUIRED_FIELDS);
         }
-        Application_Form__c match = findResumableForm(normalizeEmail(email), applicationNumber);
+        ApplicationForm match = findResumableForm(normalizeEmail(email), applicationNumber);
         if (match == null) {
             return true;
         }
 
-        Application_Form__c tokenUpdate = new Application_Form__c(
+        ApplicationForm tokenUpdate = new ApplicationForm(
             Id = match.Id,
             Link_Sent_Count__c = match.Link_Sent_Count__c
         );
@@ -292,8 +442,8 @@ public without sharing class OptimaPortalService {
         String lang = normalizeLanguage(String.isBlank(language) ? match.Preferred_Language__c : language);
         String link = OptimaTokenService.buildApplicationUrl(token, lang, siteUrl, applicationPath);
         OptimaEmailService.sendApplicationLink(
-            match.Primary_Applicant__r.Email__c,
-            match.Primary_Applicant__r.First_Name__c,
+            match.Primary_Applicant__r.Email,
+            match.Primary_Applicant__r.FirstName,
             match.Name,
             localizedName(findProduct(match.Product_Code__c, false), match.Product_Name__c, lang),
             link,
@@ -303,12 +453,12 @@ public without sharing class OptimaPortalService {
     }
 
     /** Open (Registered / In Progress) application matching the number and primary applicant email, or null. */
-    public static Application_Form__c findResumableForm(String normalizedEmail, String applicationNumber) {
+    public static ApplicationForm findResumableForm(String normalizedEmail, String applicationNumber) {
         String applicationName = normalizeApplicationNumber(applicationNumber);
         if (applicationName == null || String.isBlank(normalizedEmail)) {
             return null;
         }
-        List<Application_Form__c> matches = [
+        List<ApplicationForm> matches = [
             SELECT
                 Id,
                 Name,
@@ -316,12 +466,12 @@ public without sharing class OptimaPortalService {
                 Product_Name__c,
                 Preferred_Language__c,
                 Link_Sent_Count__c,
-                Primary_Applicant__r.First_Name__c,
-                Primary_Applicant__r.Email__c
-            FROM Application_Form__c
+                Primary_Applicant__r.FirstName,
+                Primary_Applicant__r.Email
+            FROM ApplicationForm
             WHERE
                 Name = :applicationName
-                AND Primary_Applicant__r.Email__c = :normalizedEmail
+                AND Primary_Applicant__r.Email = :normalizedEmail
                 AND Status__c IN :RESUMABLE_STATUSES
             ORDER BY CreatedDate DESC
             LIMIT 1
@@ -336,18 +486,18 @@ public without sharing class OptimaPortalService {
     }
 
     public static OptimaPortalModels.ApplicationDTO savePersonalInfo(String token, String applicantJson) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
         Map<String, Object> data = parseJson(applicantJson);
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         if (applicant == null) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_LINK);
         }
 
         Optima_Product__mdt product = findProduct(form.Product_Code__c, false);
-        Application_Form__c formUpdate = new Application_Form__c(Id = form.Id, Current_Step__c = STEP_DOCUMENTS);
+        ApplicationForm formUpdate = new ApplicationForm(Id = form.Id, Current_Step__c = STEP_DOCUMENTS);
 
         // The customer may switch product in "Your request".
         String productCode = cleanText(str(data, 'productCode'), 40);
@@ -389,7 +539,7 @@ public without sharing class OptimaPortalService {
         String base64Data,
         String contentType
     ) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
@@ -406,15 +556,19 @@ public without sharing class OptimaPortalService {
         if (!SIGNATURE_BY_MIME.containsKey(mimeType) || MIME_BY_EXTENSION.get(extension) != mimeType) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
         }
+        DocTemplate rules = templatesByCode(form.Product_Code__c).get(doc.Document_Code__c);
+        if (!formatAllowed(mimeType, rules)) {
+            throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
+        }
 
         String data = base64Data;
         if (data != null && data.startsWith('data:')) {
             data = data.substringAfter(',');
         }
         if (String.isBlank(data)) {
-            throw new OptimaPortalException(OptimaPortalException.REQUIRED_FIELDS);
+            throw new OptimaPortalException(OptimaPortalException.EMPTY_FILE);
         }
-        Long maxBytes = maxFileBytes();
+        Long maxBytes = documentMaxBytes(rules);
         // Reject oversized payloads before decoding them onto the heap.
         if (estimateDecodedSize(data) > maxBytes) {
             throw new OptimaPortalException(OptimaPortalException.FILE_TOO_LARGE);
@@ -429,36 +583,54 @@ public without sharing class OptimaPortalService {
             throw new OptimaPortalException(OptimaPortalException.INVALID_FILE_TYPE);
         }
         data = null;
+        if (body.size() == 0) {
+            throw new OptimaPortalException(OptimaPortalException.EMPTY_FILE);
+        }
         if (body.size() > maxBytes) {
             throw new OptimaPortalException(OptimaPortalException.FILE_TOO_LARGE);
         }
+        // Photos are re-encoded by the website, so the minimum is checked on PDFs (sent as-is) only.
+        if (mimeType == 'application/pdf' && rules?.minKb != null && body.size() < rules.minKb * 1024) {
+            throw new OptimaPortalException(OptimaPortalException.FILE_TOO_SMALL);
+        }
+        if (usedBytes(form.Id, doc.Id) + body.size() > MAX_TOTAL_UPLOAD_MB * 1024L * 1024L) {
+            throw new OptimaPortalException(OptimaPortalException.TOTAL_SIZE_EXCEEDED);
+        }
+
+        // A checklist item holds one file: clear links left by an earlier file (e.g. after Remove).
+        Boolean itemFree = releaseChecklistFile(doc.Id);
 
         String title = safeName.substringBeforeLast('.');
         ContentVersion version = new ContentVersion(
             Title = (String.isBlank(title) ? 'document' : title).left(255),
             PathOnClient = safeName,
-            VersionData = body,
-            FirstPublishLocationId = doc.Id
+            VersionData = body
         );
         insert version;
         Id contentDocumentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :version.Id].ContentDocumentId;
+        // Attach as a Viewer link: on the checklist item when it is free, otherwise on the application
+        // (the item still points to the file through Content_Document_Id__c).
+        if (!(itemFree && attachFile(contentDocumentId, doc.Id))) {
+            attachFile(contentDocumentId, form.Id);
+        }
 
         doc.Status = ITEM_PENDING;
         doc.File_Name__c = safeName;
         doc.Content_Document_Id__c = contentDocumentId;
         doc.Uploaded_Date__c = Datetime.now();
+        doc.File_Size__c = body.size();
         doc.Comments = null;
         update doc;
 
         if (form.Status__c == STATUS_REGISTERED) {
-            update new Application_Form__c(Id = form.Id, Status__c = STATUS_IN_PROGRESS);
+            update new ApplicationForm(Id = form.Id, Status__c = STATUS_IN_PROGRESS);
         }
-        return toDocumentDto(doc, templatesByCode(form.Product_Code__c).get(doc.Document_Code__c));
+        return toDocumentDto(doc, rules);
     }
 
     /** Takes back an uploaded file (not once it is verified); the document goes back to "to upload". */
     public static OptimaPortalModels.DocumentDTO removeDocument(String token, String documentId) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
@@ -471,23 +643,30 @@ public without sharing class OptimaPortalService {
         doc.File_Name__c = null;
         doc.Content_Document_Id__c = null;
         doc.Uploaded_Date__c = null;
+        doc.File_Size__c = null;
         doc.Comments = null;
         update doc;
+        releaseChecklistFile(doc.Id);
         if (contentDocumentId != null) {
-            delete [SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId];
+            // The checklist item is already cleared; a file the guest can't delete must not block the removal.
+            for (Database.DeleteResult r : Database.delete([SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId], false)) {
+                if (!r.isSuccess()) {
+                    System.debug(LoggingLevel.WARN, 'Old file not deleted: ' + r.getErrors()[0].getMessage());
+                }
+            }
         }
         return toDocumentDto(doc, templatesByCode(form.Product_Code__c).get(doc.Document_Code__c));
     }
 
     public static OptimaPortalModels.ApplicationDTO submitApplication(String token, Boolean declarationAccepted) {
-        Application_Form__c form = loadForm(OptimaTokenService.resolveFormId(token));
+        ApplicationForm form = loadForm(OptimaTokenService.resolveFormId(token));
         if (isSubmitted(form)) {
             throw new OptimaPortalException(OptimaPortalException.ALREADY_SUBMITTED);
         }
         if (declarationAccepted != true) {
             throw new OptimaPortalException(OptimaPortalException.DECLARATION_REQUIRED);
         }
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         if (applicant == null || !isPersonalInfoComplete(applicant)) {
             throw new OptimaPortalException(OptimaPortalException.PERSONAL_INFO_INCOMPLETE);
         }
@@ -500,7 +679,7 @@ public without sharing class OptimaPortalService {
             }
         }
 
-        update new Application_Form__c(
+        update new ApplicationForm(
             Id = form.Id,
             Status__c = STATUS_SUBMITTED,
             Submitted_Date__c = Datetime.now(),
@@ -508,13 +687,14 @@ public without sharing class OptimaPortalService {
             Current_Step__c = STEP_REVIEW
         );
         if (applicant.Personal_Info_Completed__c != true) {
-            update new Applicant__c(Id = applicant.Id, Personal_Info_Completed__c = true);
+            update new Applicant(Id = applicant.Id, Personal_Info_Completed__c = true);
         }
+        OptimaLendingRecords.syncIncome(applicant.Id, form.Id);
 
         String language = normalizeLanguage(form.Preferred_Language__c);
         OptimaEmailService.sendSubmissionConfirmation(
-            applicant.Email__c,
-            applicant.First_Name__c,
+            applicant.Email,
+            applicant.FirstName,
             form.Name,
             localizedName(findProduct(form.Product_Code__c, false), form.Product_Name__c, language),
             language
@@ -545,58 +725,99 @@ public without sharing class OptimaPortalService {
         return email;
     }
 
-    /** Any ID number: upper-cased, spaces collapsed; a 9-digit DUI is stored as 00000000-0. */
-    public static String normalizeDui(String value) {
-        String dui = value == null ? '' : value.trim().toUpperCase().replaceAll('\\s+', ' ');
-        if (Pattern.matches('\\d{9}', dui)) {
-            dui = dui.left(8) + '-' + dui.right(1);
+    /** True when a customer type belongs to the product's catalog category (Business or Personal); blank never fits. */
+    @TestVisible
+    private static Boolean customerTypeFits(String customerType, String productCategory) {
+        if (String.isBlank(customerType)) {
+            return false;
         }
-        if (!Pattern.matches(DUI_REGEX, dui)) {
+        if (String.isBlank(productCategory)) {
+            return true;
+        }
+        return BUSINESS_CUSTOMER_TYPES.contains(customerType) == (productCategory == 'Business');
+    }
+
+    /** Salvadoran DUI only: 9 digits, with or without the hyphen, stored as 00000000-0. */
+    public static String normalizeDui(String value) {
+        String digits = value == null ? '' : value.replaceAll('[\\s\\-]', '');
+        if (!Pattern.matches('\\d{9}', digits)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_DUI);
         }
-        return dui;
+        return digits.left(8) + '-' + digits.right(1);
     }
 
     /**
-     * Any phone number with 7-15 digits and an optional leading +. Salvadoran numbers (8 digits starting 2, 6 or 7,
-     * with or without 503) are stored as +503 XXXX-XXXX; others are kept as entered.
+     * Salvadoran phone numbers only: 8 digits starting with 2 (landline), 6 or 7 (mobile), with or without
+     * the 503 country code. Stored as +503 XXXX-XXXX.
      */
+    /**
+     * Phone-call registrations: a Salvadoran number is stored as usual; any other number in international
+     * format (+ and 8 to 15 digits, as Twilio gives the caller ID) is kept as +digits.
+     */
+    public static String normalizeCallerPhone(String value) {
+        try {
+            return normalizePhone(value);
+        } catch (OptimaPortalException e) {
+            String text = value == null ? '' : value.trim();
+            String digits = text.replaceAll('\\D', '');
+            if (text.startsWith('+') && Pattern.matches('\\+?[\\d\\s\\-.()]+', text) && digits.length() >= 8 && digits.length() <= 15) {
+                return '+' + digits;
+            }
+            throw e;
+        }
+    }
+
     public static String normalizePhone(String value) {
-        String text = value == null ? '' : value.trim().replaceAll('\\s+', ' ');
+        String text = value == null ? '' : value.trim();
         if (!Pattern.matches('\\+?[\\d\\s\\-.()]+', text)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_PHONE);
         }
         String digits = text.replaceAll('\\D', '');
-        if (digits.length() < 7 || digits.length() > 15) {
+        if (digits.length() == 11 && digits.startsWith('503')) {
+            digits = digits.substring(3);
+        } else if (digits.length() == 13 && digits.startsWith('00503')) {
+            digits = digits.substring(5);
+        }
+        if (!Pattern.matches(PHONE_REGEX, digits)) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_PHONE);
         }
-        String local = digits;
-        if (digits.length() == 11 && digits.startsWith('503')) {
-            local = digits.substring(3);
-        } else if (digits.length() == 13 && digits.startsWith('00503')) {
-            local = digits.substring(5);
-        }
-        Boolean salvadoran = Pattern.matches(PHONE_REGEX, local) && (local == digits || !text.startsWith('+') || text.startsWith('+503'));
-        if (salvadoran) {
-            return '+503 ' + local.left(4) + '-' + local.right(4);
-        }
-        return text.left(25);
+        return '+503 ' + digits.left(4) + '-' + digits.right(4);
     }
 
-    /** Accepts APP-001001, app-1001 or 1001 and returns the stored Name format (APP-001001). */
+    /**
+     * NIT in either format: since 2022 a Salvadoran adult's NIT is their DUI number (9 digits, stored as 00000000-0);
+     * companies, foreigners and permanent residents keep the 14-digit NIT (stored as 0000-000000-000-0).
+     * Blank means no NIT.
+     */
+    public static String normalizeNit(String value) {
+        if (String.isBlank(value)) {
+            return null;
+        }
+        String digits = value.replaceAll('[\\s\\-]', '');
+        if (Pattern.matches('\\d{9}', digits)) {
+            return digits.left(8) + '-' + digits.right(1);
+        }
+        if (Pattern.matches('\\d{14}', digits)) {
+            return digits.left(4) + '-' + digits.mid(4, 6) + '-' + digits.mid(10, 3) + '-' + digits.right(1);
+        }
+        throw new OptimaPortalException(OptimaPortalException.INVALID_NIT);
+    }
+
+    /** Accepts AF-00001001, af-1001, APP-1001 or 1001 and returns the stored Name format (AF-00001001). */
     @TestVisible
     private static String normalizeApplicationNumber(String value) {
         String candidate = value == null ? '' : value.replaceAll('\\s', '').toUpperCase();
-        if (candidate.startsWith('APP-')) {
-            candidate = candidate.substring(4);
-        } else if (candidate.startsWith('APP')) {
-            candidate = candidate.substring(3);
+        for (String prefix : new List<String>{ 'APP-', 'APP', 'AF-', 'AF' }) {
+            if (candidate.startsWith(prefix)) {
+                candidate = candidate.substring(prefix.length());
+                break;
+            }
         }
         if (!Pattern.matches('\\d{1,12}', candidate)) {
             return null;
         }
         String digits = candidate.replaceFirst('^0+(?=\\d)', '');
-        return 'APP-' + digits.leftPad(6, '0');
+        return 'AF-' + digits.leftPad(8, '0');
     }
 
     public static String maskEmail(String email) {
@@ -650,7 +871,7 @@ public without sharing class OptimaPortalService {
             LIMIT 1
         ];
         // Existing leads keep their Status, Owner and LeadSource; only contact details are refreshed.
-        Lead lead = existing.isEmpty() ? new Lead(Email = email, LeadSource = 'Web') : existing[0];
+        Lead lead = existing.isEmpty() ? new Lead(Email = email, LeadSource = firstNonBlank(request.leadSource, 'Web')) : existing[0];
         lead.FirstName = request.firstName.left(40);
         lead.LastName = request.lastName;
         lead.MobilePhone = request.mobile;
@@ -705,7 +926,7 @@ public without sharing class OptimaPortalService {
     }
 
     /** Request details from the personal-info step, validated against the product's limits. */
-    private static void applyRequest(Application_Form__c formUpdate, Map<String, Object> data, Optima_Product__mdt product) {
+    private static void applyRequest(ApplicationForm formUpdate, Map<String, Object> data, Optima_Product__mdt product) {
         Boolean sent = data.containsKey('requestedAmount') || data.containsKey('termMonths') || data.containsKey('initialDeposit');
         if (!sent || product == null) {
             return;
@@ -765,7 +986,7 @@ public without sharing class OptimaPortalService {
         }
     }
 
-    /** Document requirement for a product: from Product Documents, or the original metadata as a fallback. */
+    /** Document requirement for a product, from its active Product Documents. */
     public class DocTemplate {
         public String code;
         public String nameEn;
@@ -775,6 +996,9 @@ public without sharing class OptimaPortalService {
         public Boolean required;
         public Decimal sortOrder;
         public Id productDocumentId;
+        public List<String> formats;
+        public Decimal minKb;
+        public Decimal maxMb;
     }
 
     private static List<DocumentChecklistItem> buildDocumentChecklist(Id formId, Id applicantId, Optima_Product__mdt product) {
@@ -793,7 +1017,7 @@ public without sharing class OptimaPortalService {
             items.add(
                 new DocumentChecklistItem(
                     ParentRecordId = formId,
-                    Applicant__c = applicantId,
+                    Application_Applicant__c = applicantId,
                     Product_Document__c = t.productDocumentId,
                     DocumentCategoryId = categoryByCode.get(t.code),
                     Name = firstNonBlank(t.nameEn, t.code).left(80),
@@ -815,7 +1039,8 @@ public without sharing class OptimaPortalService {
             return templates;
         }
         for (Product_Document__c pd : [
-            SELECT Id, Document_Code__c, Name, Name_EN__c, Name_ES__c, Help_EN__c, Help_ES__c, Required__c, Sort_Order__c
+            SELECT Id, Document_Code__c, Name, Name_EN__c, Name_ES__c, Help_EN__c, Help_ES__c, Required__c, Sort_Order__c,
+                Allowed_Formats__c, Min_File_Size_KB__c, Max_File_Size_MB__c
             FROM Product_Document__c
             WHERE Product__r.ProductCode = :product.DeveloperName AND Active__c = TRUE
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
@@ -829,29 +1054,11 @@ public without sharing class OptimaPortalService {
             t.required = pd.Required__c;
             t.sortOrder = pd.Sort_Order__c;
             t.productDocumentId = pd.Id;
-            templates.add(t);
-        }
-        if (!templates.isEmpty()) {
-            return templates;
-        }
-        // Fallback: the original metadata rules (type or product code match).
-        for (Optima_Document_Requirement__mdt requirement : allRequirements()) {
-            Boolean typeMatches =
-                requirement.Product_Type__c == REQUIREMENT_ALL ||
-                requirement.Product_Type__c == product.Product_Type__c;
-            Boolean codeMatches =
-                String.isBlank(requirement.Product_Code__c) || requirement.Product_Code__c == product.DeveloperName;
-            if (!requirement.Active__c || !typeMatches || !codeMatches) {
-                continue;
-            }
-            DocTemplate t = new DocTemplate();
-            t.code = requirement.DeveloperName;
-            t.nameEn = firstNonBlank(requirement.Name_EN__c, requirement.DeveloperName);
-            t.nameEs = firstNonBlank(requirement.Name_ES__c, t.nameEn);
-            t.helpEn = requirement.Help_EN__c;
-            t.helpEs = requirement.Help_ES__c;
-            t.required = requirement.Required__c;
-            t.sortOrder = requirement.Sort_Order__c;
+            t.formats = parseFormats(pd.Allowed_Formats__c);
+            t.minKb = pd.Min_File_Size_KB__c != null && pd.Min_File_Size_KB__c > 0 ? pd.Min_File_Size_KB__c : null;
+            t.maxMb = pd.Max_File_Size_MB__c != null && pd.Max_File_Size_MB__c > 0
+                ? Math.min(pd.Max_File_Size_MB__c, Decimal.valueOf(MAX_UPLOAD_MB))
+                : null;
             templates.add(t);
         }
         return templates;
@@ -865,8 +1072,13 @@ public without sharing class OptimaPortalService {
         return byCode;
     }
 
+    /** Applicants must be adults: at least LEGAL_MIN_AGE, or the product's minimum age when it is higher. */
     private static void checkAge(Date birthDate, Optima_Product__mdt product) {
-        if (product != null && product.Min_Age__c != null && ageInYears(birthDate, Date.today()) < product.Min_Age__c) {
+        Decimal minAge = LEGAL_MIN_AGE;
+        if (product != null && product.Min_Age__c != null && product.Min_Age__c > minAge) {
+            minAge = product.Min_Age__c;
+        }
+        if (ageInYears(birthDate, Date.today()) < minAge) {
             throw new OptimaPortalException(OptimaPortalException.UNDERAGE);
         }
     }
@@ -897,22 +1109,26 @@ public without sharing class OptimaPortalService {
      * replaced by non-blank values; optional fields present in the payload may be cleared.
      * Email is validated when sent but never changed: it is the identity behind the link.
      */
-    private static void applyPersonalInfo(Applicant__c applicant, Map<String, Object> data, Optima_Product__mdt product) {
+    private static void applyPersonalInfo(Applicant applicant, Map<String, Object> data, Optima_Product__mdt product) {
         String firstName = cleanText(str(data, 'firstName'), 80);
         if (firstName != null) {
-            applicant.First_Name__c = firstName;
+            applicant.FirstName = firstName;
         }
         String lastName = cleanText(str(data, 'lastName'), 80);
         if (lastName != null) {
-            applicant.Last_Name__c = lastName;
+            applicant.LastName = lastName;
         }
         String email = str(data, 'email');
         if (String.isNotBlank(email)) {
             normalizeEmail(email);
         }
         String mobile = str(data, 'mobilePhone');
-        if (String.isNotBlank(mobile)) {
-            applicant.Mobile_Phone__c = normalizePhone(mobile);
+        // The mobile comes from registration and is read-only on the form: a number saved before the
+        // Salvadoran-only rule is kept as it is; only a changed number is checked.
+        Boolean mobileChanged = String.isNotBlank(mobile)
+            && mobile.replaceAll('\\D', '') != (applicant.Phone == null ? '' : applicant.Phone.replaceAll('\\D', ''));
+        if (mobileChanged) {
+            applicant.Phone = normalizePhone(mobile);
         }
         String dui = str(data, 'dui');
         if (String.isNotBlank(dui)) {
@@ -920,18 +1136,18 @@ public without sharing class OptimaPortalService {
         }
         String birthDate = str(data, 'dateOfBirth');
         if (String.isNotBlank(birthDate)) {
-            applicant.Date_of_Birth__c = parseDate(birthDate);
-            checkAge(applicant.Date_of_Birth__c, product);
+            applicant.BirthDate = parseDate(birthDate);
+            checkAge(applicant.BirthDate, product);
         }
 
         if (data.containsKey('nit')) {
-            applicant.NIT_Number__c = cleanText(str(data, 'nit'), 17);
+            applicant.NIT_Number__c = normalizeNit(str(data, 'nit'));
         }
         if (data.containsKey('gender')) {
-            applicant.Gender__c = picklistValue(Applicant__c.Gender__c, str(data, 'gender'));
+            applicant.Gender__c = picklistValue(Schema.Applicant.Gender__c, str(data, 'gender'));
         }
         if (data.containsKey('maritalStatus')) {
-            applicant.Marital_Status__c = picklistValue(Applicant__c.Marital_Status__c, str(data, 'maritalStatus'));
+            applicant.Marital_Status__c = picklistValue(Schema.Applicant.Marital_Status__c, str(data, 'maritalStatus'));
         }
         if (data.containsKey('nationality')) {
             applicant.Nationality__c = cleanText(str(data, 'nationality'), 80);
@@ -940,7 +1156,7 @@ public without sharing class OptimaPortalService {
             applicant.Address_Line__c = cleanText(str(data, 'addressLine'), 255);
         }
         if (data.containsKey('department')) {
-            applicant.Department__c = picklistValue(Applicant__c.Department__c, str(data, 'department'));
+            applicant.Department__c = picklistValue(Schema.Applicant.Department__c, str(data, 'department'));
         }
         if (data.containsKey('municipality')) {
             applicant.Municipality__c = cleanText(str(data, 'municipality'), 80);
@@ -949,7 +1165,7 @@ public without sharing class OptimaPortalService {
             applicant.Occupation__c = cleanText(str(data, 'occupation'), 100);
         }
         if (data.containsKey('employmentType')) {
-            applicant.Employment_Type__c = picklistValue(Applicant__c.Employment_Type__c, str(data, 'employmentType'));
+            applicant.Employment_Type__c = picklistValue(Schema.Applicant.Employment_Type__c, str(data, 'employmentType'));
         }
         if (data.containsKey('employerName')) {
             applicant.Employer_Business_Name__c = cleanText(str(data, 'employerName'), 120);
@@ -962,14 +1178,13 @@ public without sharing class OptimaPortalService {
             Decimal years = toDecimal(data.get('yearsInBusiness'), null);
             applicant.Years_In_Business__c = years == null || years < 0 || years > 999 ? null : years.intValue();
         }
-        applicant.Name = fullName(applicant.First_Name__c, applicant.Last_Name__c);
     }
 
-    private static Boolean isPersonalInfoComplete(Applicant__c applicant) {
-        return String.isNotBlank(applicant.First_Name__c) &&
-            String.isNotBlank(applicant.Last_Name__c) &&
+    private static Boolean isPersonalInfoComplete(Applicant applicant) {
+        return String.isNotBlank(applicant.FirstName) &&
+            String.isNotBlank(applicant.LastName) &&
             String.isNotBlank(applicant.DUI_Number__c) &&
-            applicant.Date_of_Birth__c != null &&
+            applicant.BirthDate != null &&
             String.isNotBlank(applicant.Gender__c) &&
             String.isNotBlank(applicant.Marital_Status__c) &&
             String.isNotBlank(applicant.Nationality__c) &&
@@ -996,13 +1211,44 @@ public without sharing class OptimaPortalService {
 
     // ------------------------------------------------------------------ private: uploads
 
+    private static Boolean attachFile(Id contentDocumentId, Id recordId) {
+        Database.SaveResult r = Database.insert(new ContentDocumentLink(
+            ContentDocumentId = contentDocumentId,
+            LinkedEntityId = recordId,
+            ShareType = 'V',
+            Visibility = 'AllUsers'
+        ), false);
+        if (!r.isSuccess()) {
+            System.debug(LoggingLevel.WARN, 'File not attached to ' + recordId + ': ' + r.getErrors()[0].getMessage());
+        }
+        return r.isSuccess();
+    }
+
+    /** Removes file links from a checklist item; true when none is left. */
+    @TestVisible
+    private static Boolean releaseChecklistFile(Id checklistItemId) {
+        List<ContentDocumentLink> links = [SELECT Id FROM ContentDocumentLink WHERE LinkedEntityId = :checklistItemId];
+        if (links.isEmpty()) {
+            return true;
+        }
+        Boolean allGone = true;
+        for (Database.DeleteResult r : Database.delete(links, false)) {
+            if (!r.isSuccess()) {
+                allGone = false;
+                System.debug(LoggingLevel.WARN, 'Old file link kept: ' + r.getErrors()[0].getMessage());
+            }
+        }
+        return allGone;
+    }
+
     private static DocumentChecklistItem findDocument(Id formId, String documentId) {
         Id docId = toId(documentId);
         if (docId == null || docId.getSobjectType() != DocumentChecklistItem.SObjectType) {
             throw new OptimaPortalException(OptimaPortalException.INVALID_LINK);
         }
         List<DocumentChecklistItem> docs = [
-            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c
+            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c,
+                Content_Document_Id__c, Comments, File_Size__c
             FROM DocumentChecklistItem
             WHERE Id = :docId AND ParentRecordId = :formId
             LIMIT 1
@@ -1045,11 +1291,63 @@ public without sharing class OptimaPortalService {
         }
     }
 
+    /** PDF, JPG, PNG in that order; all three when the multi-select is blank. */
+    @TestVisible
+    private static List<String> parseFormats(String value) {
+        if (String.isBlank(value)) {
+            return ALL_FORMATS.clone();
+        }
+        Set<String> picked = new Set<String>(value.toUpperCase().split(';'));
+        List<String> formats = new List<String>();
+        for (String f : ALL_FORMATS) {
+            if (picked.contains(f)) {
+                formats.add(f);
+            }
+        }
+        return formats.isEmpty() ? ALL_FORMATS.clone() : formats;
+    }
+
+    /** The website converts photos to JPG, so a JPG upload is fine for a document that allows JPG or PNG. */
+    @TestVisible
+    private static Boolean formatAllowed(String mimeType, DocTemplate rules) {
+        List<String> formats = rules?.formats == null ? ALL_FORMATS : rules.formats;
+        if (mimeType == 'application/pdf') {
+            return formats.contains('PDF');
+        }
+        if (mimeType == 'image/png') {
+            return formats.contains('PNG');
+        }
+        return formats.contains('JPG') || formats.contains('PNG');
+    }
+
+    /** The document's own maximum, never above the portal's upload limit (Max_File_Size_MB__c). */
+    @TestVisible
+    private static Long documentMaxBytes(DocTemplate rules) {
+        Long portalMax = maxFileBytes();
+        if (rules?.maxMb == null) {
+            return portalMax;
+        }
+        return Math.min(portalMax, (rules.maxMb * 1024 * 1024).longValue());
+    }
+
+    /** Bytes already uploaded to the application, leaving out the document being replaced. */
+    private static Long usedBytes(Id formId, Id exceptDocumentId) {
+        AggregateResult total = [
+            SELECT SUM(File_Size__c) bytes
+            FROM DocumentChecklistItem
+            WHERE ParentRecordId = :formId AND Id != :exceptDocumentId AND File_Name__c != NULL
+        ];
+        Decimal bytes = (Decimal) total.get('bytes');
+        return bytes == null ? 0 : bytes.longValue();
+    }
+
+    @TestVisible
     private static Long maxFileBytes() {
         Decimal megabytes = getSettings().Max_File_Size_MB__c;
         if (megabytes == null || megabytes <= 0) {
             megabytes = DEFAULT_MAX_FILE_MB;
         }
+        megabytes = Math.min(megabytes, Decimal.valueOf(MAX_UPLOAD_MB));
         return (megabytes * 1024 * 1024).longValue();
     }
 
@@ -1057,8 +1355,7 @@ public without sharing class OptimaPortalService {
 
     /**
      * Website catalogue from Product records marked Display on Portal, mapped into the
-     * Optima_Product__mdt shape the rest of the portal uses. Falls back to the original metadata
-     * catalogue when no portal products exist (e.g. tests that do not create products).
+     * Optima_Product__mdt shape the rest of the portal uses (the metadata type is only an in-memory shape).
      */
     private static List<Optima_Product__mdt> allProducts() {
         if (productCache == null) {
@@ -1068,47 +1365,50 @@ public without sharing class OptimaPortalService {
                 SELECT Id, ProductCode, Name, IsActive, Name_ES__c, Tagline__c, Tagline_ES__c, Description,
                     Description_ES__c, Benefits__c, Benefits_ES__c, Requirements__c, Requirements_ES__c,
                     Min_Amount__c, Max_Amount__c, Min_Term_Months__c, Max_Term_Months__c, Min_Age__c,
-                    Portal_Image_Path__c, Portal_Sort_Order__c, Portal_Product_Type__c, Portal_Category__c,
-                    Interest_Rate__c
+                    Portal_Image_Path__c, Portal_Sort_Order__c, Portal_Product_Type__c
                 FROM Product2
                 WHERE Display_on_Portal__c = TRUE AND ProductCode != NULL
                 ORDER BY Portal_Sort_Order__c ASC NULLS LAST, Name ASC
             ]) {
                 productRecordByCode.put(p.ProductCode.toLowerCase(), p);
+            }
+            // Category and rate come from the FSC product catalogue (ProductCategory, ProductListRate).
+            Map<Id, Product2> byId = new Map<Id, Product2>(productRecordByCode.values());
+            OptimaProductCatalog.load(byId.keySet());
+            for (Product2 p : productRecordByCode.values()) {
                 productCache.add(toCatalogEntry(p));
             }
-            if (!productCache.isEmpty()) {
-                return productCache;
-            }
-            // SOQL (not getAll) so the long text fields are not truncated to 255 characters.
-            productCache = [
-                SELECT
-                    DeveloperName,
-                    Product_Type__c,
-                    Category__c,
-                    Name_EN__c,
-                    Name_ES__c,
-                    Tagline_EN__c,
-                    Tagline_ES__c,
-                    Description_EN__c,
-                    Description_ES__c,
-                    Features_EN__c,
-                    Features_ES__c,
-                    Requirements_EN__c,
-                    Requirements_ES__c,
-                    Min_Amount__c,
-                    Max_Amount__c,
-                    Min_Term_Months__c,
-                    Max_Term_Months__c,
-                    Min_Age__c,
-                    Image_Path__c,
-                    Sort_Order__c,
-                    Active__c
-                FROM Optima_Product__mdt
-                ORDER BY Sort_Order__c
-            ];
+            sortCatalog(productCache);
         }
         return productCache;
+    }
+
+    /** The active products customers can apply for on the website, in website order (also used by Slack leads). */
+    public static List<Optima_Product__mdt> activePortalProducts() {
+        List<Optima_Product__mdt> active = new List<Optima_Product__mdt>();
+        for (Optima_Product__mdt product : allProducts()) {
+            if (product.Active__c == true) {
+                active.add(product);
+            }
+        }
+        return active;
+    }
+
+    /** Keeps the website order (Portal Sort Order, then name) after building entries from a map. */
+    private static void sortCatalog(List<Optima_Product__mdt> entries) {
+        List<String> keys = new List<String>();
+        Map<String, Optima_Product__mdt> byKey = new Map<String, Optima_Product__mdt>();
+        for (Optima_Product__mdt e : entries) {
+            String key = String.valueOf(e.Sort_Order__c == null ? 99999 : e.Sort_Order__c.intValue()).leftPad(6, '0')
+                + '|' + (e.Name_EN__c == null ? '' : e.Name_EN__c) + '|' + e.DeveloperName;
+            keys.add(key);
+            byKey.put(key, e);
+        }
+        keys.sort();
+        entries.clear();
+        for (String key : keys) {
+            entries.add(byKey.get(key));
+        }
     }
 
     /** Maps a Product record into the catalogue shape used across the portal. */
@@ -1118,7 +1418,7 @@ public without sharing class OptimaPortalService {
             'MasterLabel' => p.Name,
             'Active__c' => p.IsActive,
             'Product_Type__c' => p.Portal_Product_Type__c,
-            'Category__c' => p.Portal_Category__c,
+            'Category__c' => OptimaProductCatalog.category(p.Id),
             'Name_EN__c' => p.Name,
             'Name_ES__c' => p.Name_ES__c,
             'Tagline_EN__c' => p.Tagline__c,
@@ -1160,28 +1460,8 @@ public without sharing class OptimaPortalService {
         return null;
     }
 
-    private static List<Optima_Document_Requirement__mdt> allRequirements() {
-        if (requirementCache == null) {
-            requirementCache = [
-                SELECT
-                    DeveloperName,
-                    Product_Type__c,
-                    Product_Code__c,
-                    Name_EN__c,
-                    Name_ES__c,
-                    Help_EN__c,
-                    Help_ES__c,
-                    Required__c,
-                    Sort_Order__c,
-                    Active__c
-                FROM Optima_Document_Requirement__mdt
-                ORDER BY Sort_Order__c
-            ];
-        }
-        return requirementCache;
-    }
 
-    private static Application_Form__c loadForm(Id formId) {
+    private static ApplicationForm loadForm(Id formId) {
         return [
             SELECT
                 Id,
@@ -1197,28 +1477,29 @@ public without sharing class OptimaPortalService {
                 Status__c,
                 Current_Step__c,
                 Preferred_Language__c,
-                Submitted_Date__c
-            FROM Application_Form__c
+                Submitted_Date__c,
+                Information_Requested__c
+            FROM ApplicationForm
             WHERE Id = :formId
             LIMIT 1
         ];
     }
 
-    private static Applicant__c loadApplicant(Id applicantId) {
+    private static Applicant loadApplicant(Id applicantId) {
         if (applicantId == null) {
             return null;
         }
-        List<Applicant__c> applicants = [
+        List<Applicant> applicants = [
             SELECT
                 Id,
                 Name,
-                First_Name__c,
-                Last_Name__c,
-                Email__c,
-                Mobile_Phone__c,
+                FirstName,
+                LastName,
+                Email,
+                Phone,
                 DUI_Number__c,
                 NIT_Number__c,
-                Date_of_Birth__c,
+                BirthDate,
                 Gender__c,
                 Marital_Status__c,
                 Nationality__c,
@@ -1231,7 +1512,7 @@ public without sharing class OptimaPortalService {
                 Monthly_Income__c,
                 Years_In_Business__c,
                 Personal_Info_Completed__c
-            FROM Applicant__c
+            FROM Applicant
             WHERE Id = :applicantId
             LIMIT 1
         ];
@@ -1240,7 +1521,8 @@ public without sharing class OptimaPortalService {
 
     private static List<DocumentChecklistItem> loadDocuments(Id formId) {
         return [
-            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c
+            SELECT Id, Name, Document_Code__c, IsRequired, Status, Sort_Order__c, File_Name__c, Uploaded_Date__c, Comments,
+                File_Size__c
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :formId
             ORDER BY Sort_Order__c ASC NULLS LAST, Name ASC
@@ -1250,9 +1532,9 @@ public without sharing class OptimaPortalService {
     // ------------------------------------------------------------------ private: DTO mapping
 
     private static OptimaPortalModels.ApplicationDTO buildApplicationDto(Id formId) {
-        Application_Form__c form = loadForm(formId);
+        ApplicationForm form = loadForm(formId);
         Optima_Product__mdt product = findProduct(form.Product_Code__c, false);
-        Applicant__c applicant = loadApplicant(form.Primary_Applicant__c);
+        Applicant applicant = loadApplicant(form.Primary_Applicant__c);
         Map<String, DocTemplate> templates = templatesByCode(form.Product_Code__c);
 
         OptimaPortalModels.ApplicationDTO dto = new OptimaPortalModels.ApplicationDTO();
@@ -1272,6 +1554,8 @@ public without sharing class OptimaPortalService {
             dto.documents.add(toDocumentDto(doc, templates.get(doc.Document_Code__c)));
         }
         dto.submittedDate = toIso(form.Submitted_Date__c);
+        // What the reviewer asked for, shown on the website while the applicant updates the application.
+        dto.informationRequested = form.Status__c == STATUS_MORE_INFO ? form.Information_Requested__c : null;
         return dto;
     }
 
@@ -1297,12 +1581,12 @@ public without sharing class OptimaPortalService {
         dto.minAge = toInteger(product.Min_Age__c);
         dto.imagePath = product.Image_Path__c;
         dto.sortOrder = toInteger(product.Sort_Order__c);
-        dto.interestRate = productRecord(product.DeveloperName)?.Interest_Rate__c;
+        dto.interestRate = OptimaProductCatalog.rate(productRecord(product.DeveloperName)?.Id);
         return dto;
     }
 
     /** Used when the form's product is no longer in the catalogue. */
-    private static OptimaPortalModels.ProductDTO fallbackProductDto(Application_Form__c form) {
+    private static OptimaPortalModels.ProductDTO fallbackProductDto(ApplicationForm form) {
         OptimaPortalModels.ProductDTO dto = new OptimaPortalModels.ProductDTO();
         dto.code = form.Product_Code__c;
         dto.productType = form.Product_Type__c;
@@ -1315,15 +1599,15 @@ public without sharing class OptimaPortalService {
         return dto;
     }
 
-    private static OptimaPortalModels.ApplicantDTO toApplicantDto(Applicant__c applicant) {
+    private static OptimaPortalModels.ApplicantDTO toApplicantDto(Applicant applicant) {
         OptimaPortalModels.ApplicantDTO dto = new OptimaPortalModels.ApplicantDTO();
-        dto.firstName = applicant.First_Name__c;
-        dto.lastName = applicant.Last_Name__c;
-        dto.email = applicant.Email__c;
-        dto.mobilePhone = applicant.Mobile_Phone__c;
+        dto.firstName = applicant.FirstName;
+        dto.lastName = applicant.LastName;
+        dto.email = applicant.Email;
+        dto.mobilePhone = applicant.Phone;
         dto.dui = applicant.DUI_Number__c;
         dto.nit = applicant.NIT_Number__c;
-        dto.dateOfBirth = applicant.Date_of_Birth__c == null ? null : String.valueOf(applicant.Date_of_Birth__c);
+        dto.dateOfBirth = applicant.BirthDate == null ? null : String.valueOf(applicant.BirthDate);
         dto.gender = applicant.Gender__c;
         dto.maritalStatus = applicant.Marital_Status__c;
         dto.nationality = applicant.Nationality__c;
@@ -1352,12 +1636,21 @@ public without sharing class OptimaPortalService {
         dto.fileName = doc.File_Name__c;
         dto.uploadedDate = toIso(doc.Uploaded_Date__c);
         dto.sortOrder = toInteger(doc.Sort_Order__c);
+        // The reviewer's reason, so the applicant knows what to fix.
+        dto.reviewNote = doc.Status == 'Rejected' ? doc.Comments : null;
+        dto.allowedFormats = template?.formats == null ? ALL_FORMATS.clone() : template.formats;
+        dto.minSizeKb = template?.minKb;
+        dto.maxSizeMb = template?.maxMb;
+        Decimal portalMaxMb = Decimal.valueOf(maxFileBytes()) / (1024 * 1024);
+        dto.pdfMaxSizeMb = dto.maxSizeMb == null ? portalMaxMb : Math.min(dto.maxSizeMb, portalMaxMb);
+        dto.fileSize = doc.File_Name__c == null || doc.File_Size__c == null ? null : doc.File_Size__c.longValue();
+        dto.totalLimitMb = MAX_TOTAL_UPLOAD_MB;
         return dto;
     }
 
     // ------------------------------------------------------------------ private: primitives
 
-    private static Boolean isSubmitted(Application_Form__c form) {
+    private static Boolean isSubmitted(ApplicationForm form) {
         return SUBMITTED_STATUSES.contains(form.Status__c);
     }
 

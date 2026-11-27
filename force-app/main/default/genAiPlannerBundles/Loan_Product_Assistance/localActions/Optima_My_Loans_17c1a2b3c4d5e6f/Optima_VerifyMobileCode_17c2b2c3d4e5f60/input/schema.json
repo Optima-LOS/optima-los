@@ -1,0 +1,36 @@
+{
+  "required" : [ "mobileVerificationKey" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "mobileVerificationKey" : {
+      "title" : "mobileVerificationKey",
+      "description" : "The mobileVerificationKey returned by Send Optima Mobile Code. Never ask the customer for it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "code" : {
+      "title" : "code",
+      "description" : "The code the customer typed from the text message. Leave empty when resending.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "resend" : {
+      "title" : "resend",
+      "description" : "True to send a new code instead of verifying.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer writes in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

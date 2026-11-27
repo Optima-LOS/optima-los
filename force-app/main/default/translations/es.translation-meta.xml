@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Translations xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customApplications>
+        <description>Incorporación digital Optima: prospectos, solicitudes, solicitantes, documentos, verificaciones de correo y productos del portal.</description>
+        <name>Optima_LOS</name>
+    </customApplications>
+    <customApplications>
+        <label>Optima LOS (Estándar)</label>
+        <name>Optima_LOS</name>
+    </customApplications>
+    <customApplications>
+        <description>Consola de originación de préstamos Optima (enrutamiento Omni-Channel): prospectos, solicitudes, solicitantes, documentos, verificaciones de correo y productos del portal.</description>
+        <name>Optima_LOS_Console</name>
+    </customApplications>
+    <customApplications>
+        <label>Optima LOS</label>
+        <name>Optima_LOS_Console</name>
+    </customApplications>
+    <flowDefinitions>
+        <flows/>
+        <fullName>Optima_Send_OTP_Email</fullName>
+    </flowDefinitions>
+    <flowDefinitions>
+        <flows/>
+        <fullName>RouteToAgent</fullName>
+    </flowDefinitions>
+</Translations>

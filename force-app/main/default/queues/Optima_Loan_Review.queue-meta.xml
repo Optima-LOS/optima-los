@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesIncludeBosses>false</doesIncludeBosses>
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>Loan Review</name>
+    <queueMembers>
+        <users>
+            <user>arnav.gaddam@theksquaregroup.com.demo</user>
+            <user>gustavo.leon@theksquaregroup.com.demo</user>
+            <user>khateeja.k@theksquaregroup.com</user>
+            <user>mahesh.cheegiti@theksquaregroup.com.demo</user>
+        </users>
+    </queueMembers>
+    <queueRoutingConfig>Optima_Loan_Routing</queueRoutingConfig>
+    <queueSobject>
+        <sobjectType>ApplicationForm</sobjectType>
+    </queueSobject>
+</Queue>

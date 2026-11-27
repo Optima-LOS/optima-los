@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Código interno del producto, p. ej. Loan_Working_Capital.</help>
+    <label>Código de producto</label>
+    <name>Product_Code__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Demo_Data__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Marks the mocked enrollments seeded for the Customer 360 demo.</description>
+    <label>Dato de Demo</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

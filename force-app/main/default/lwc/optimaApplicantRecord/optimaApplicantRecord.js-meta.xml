@@ -10,7 +10,7 @@
     <targetConfigs>
         <targetConfig targets="lightning__RecordPage">
             <objects>
-                <object>Applicant__c</object>
+                <object>Applicant</object>
             </objects>
         </targetConfig>
     </targetConfigs>

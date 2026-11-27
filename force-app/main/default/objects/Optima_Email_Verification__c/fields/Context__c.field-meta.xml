@@ -20,6 +20,21 @@
                 <default>false</default>
                 <label>Resume</label>
             </value>
+            <value>
+                <fullName>Existing Customer</fullName>
+                <default>false</default>
+                <label>Existing Customer</label>
+            </value>
+            <value>
+                <fullName>Loan Inquiry</fullName>
+                <default>false</default>
+                <label>Loan Inquiry</label>
+            </value>
+            <value>
+                <fullName>Mobile Step-Up</fullName>
+                <default>false</default>
+                <label>Mobile Step-Up</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

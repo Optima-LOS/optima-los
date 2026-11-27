@@ -156,11 +156,11 @@
 			embeddedservice_bootstrap.settings.language = 'en_US'; // For example, enter 'en' or 'en-US'
 
 			embeddedservice_bootstrap.init(
-				'00DdN00001460k5',
+				'00DkP0000006RtZ',
 				'MIAW_Channel',
-				'https://fsc258learnorg.my.site.com/ESWMIAWChannel1759656140823',
+				'https://ksquaresolutionsllc-a.my.site.com/ESWMIAWChannel1759656140823',
 				{
-					scrt2URL: 'https://fsc258learnorg.my.salesforce-scrt.com'
+					scrt2URL: 'https://ksquaresolutionsllc-a.my.salesforce-scrt.com'
 				}
 			);
 		} catch (err) {
@@ -168,7 +168,7 @@
 		}
 	};
 </script>
-<script type='text/javascript' src='https://fsc258learnorg.my.site.com/ESWMIAWChannel1759656140823/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
+<script type='text/javascript' src='https://ksquaresolutionsllc-a.my.site.com/ESWMIAWChannel1759656140823/assets/js/bootstrap.min.js' onload='initEmbeddedMessaging()'></script>
 
     </body>
   </html>

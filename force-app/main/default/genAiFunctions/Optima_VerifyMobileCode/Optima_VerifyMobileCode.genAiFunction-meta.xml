@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Step 4: checks the code the customer received by text message on their registered mobile, or sends a new one when resend is true.</description>
+    <developerName>Optima_VerifyMobileCode</developerName>
+    <invocationTarget>OptimaVerifyMobileCodeAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_VerifyMobileCode</localDeveloperName>
+    <masterLabel>Verify Optima Mobile Code</masterLabel>
+    <progressIndicatorMessage>Checking your mobile code</progressIndicatorMessage>
+</GenAiFunction>

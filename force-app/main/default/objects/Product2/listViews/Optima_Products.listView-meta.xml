@@ -4,8 +4,6 @@
     <columns>PRODUCT2.NAME</columns>
     <columns>PRODUCT2.CUSTOMER_PRODUCT_ID</columns>
     <columns>Portal_Product_Type__c</columns>
-    <columns>Portal_Category__c</columns>
-    <columns>Interest_Rate__c</columns>
     <columns>Min_Amount__c</columns>
     <columns>Max_Amount__c</columns>
     <columns>PRODUCT2.ACTIVE</columns>

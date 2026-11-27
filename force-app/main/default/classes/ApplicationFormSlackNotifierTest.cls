@@ -15,20 +15,18 @@ private class ApplicationFormSlackNotifierTest {
 
     @TestSetup
     static void setup() {
-        Applicant__c applicant = new Applicant__c(Name = 'Jane Doe', First_Name__c = 'Jane', Last_Name__c = 'Doe',
-            DUI_Number__c = '01234567-8', Email__c = 'jane@example.com');
-        Database.insert(applicant, AccessLevel.SYSTEM_MODE);
-
-        List<Application_Form__c> apps = new List<Application_Form__c>();
+        List<ApplicationForm> apps = new List<ApplicationForm>();
         for (String product : new List<String>{ 'Officer', 'Final', 'Reject', 'Info', 'Quiet' }) {
-            apps.add(new Application_Form__c(Status__c = 'Under Review', Product_Name__c = product,
-                Requested_Amount__c = 25000, Primary_Applicant__c = applicant.Id));
+            apps.add(new ApplicationForm(Status__c = 'Under Review', Product_Name__c = product,
+                Requested_Amount__c = 25000));
         }
         Database.insert(apps, AccessLevel.SYSTEM_MODE);
+        OptimaTestDataFactory.addPrimaryApplicants(apps, new Applicant(FirstName = 'Jane', LastName = 'Doe',
+            DUI_Number__c = '01234567-8', Email = 'jane@example.com'));
     }
 
-    private static Application_Form__c app(String product) {
-        return [SELECT Id, Name FROM Application_Form__c WHERE Product_Name__c = :product WITH SYSTEM_MODE];
+    private static ApplicationForm app(String product) {
+        return [SELECT Id, Name FROM ApplicationForm WHERE Product_Name__c = :product WITH SYSTEM_MODE];
     }
 
     private static String bodyFor(String appNumber) {
@@ -48,14 +46,14 @@ private class ApplicationFormSlackNotifierTest {
     static void eachDecisionPostsOneStyledMessage() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c officer = app('Officer'), fin = app('Final'), rej = app('Reject'), info = app('Info');
+        ApplicationForm officer = app('Officer'), fin = app('Final'), rej = app('Reject'), info = app('Info');
 
         Test.startTest();
-        Database.update(new List<Application_Form__c>{
-            new Application_Form__c(Id = officer.Id, Status__c = 'Pending Manager Approval', Officer_Comments__c = 'Income verified'),
-            new Application_Form__c(Id = fin.Id, Status__c = 'Approved', Approved_Amount__c = 20000),
-            new Application_Form__c(Id = rej.Id, Status__c = 'Rejected', Rejection_Reason__c = 'Income not verified'),
-            new Application_Form__c(Id = info.Id, Status__c = 'More Information Required', Information_Requested__c = 'Pay stubs')
+        Database.update(new List<ApplicationForm>{
+            new ApplicationForm(Id = officer.Id, Status__c = 'Pending Manager Approval', Officer_Comments__c = 'Income verified'),
+            new ApplicationForm(Id = fin.Id, Status__c = 'Approved', Approved_Amount__c = 20000),
+            new ApplicationForm(Id = rej.Id, Status__c = 'Rejected', Rejection_Reason__c = 'Income not verified'),
+            new ApplicationForm(Id = info.Id, Status__c = 'More Information Required', Information_Requested__c = 'Pay stubs')
         }, AccessLevel.SYSTEM_MODE);
         Test.stopTest();
 
@@ -67,7 +65,9 @@ private class ApplicationFormSlackNotifierTest {
         Assert.isTrue(o.contains('*Applicant*\\nJane Doe'), o);
         Assert.isTrue(o.contains('*Status*\\nPending Manager Approval'), o);
         Assert.isTrue(o.contains('*Reviewed by*'), o);
-        Assert.isTrue(o.contains('*Record*\\n' + URL.getOrgDomainUrl().toExternalForm() + '/' + officer.Id), o);
+        Assert.isTrue(o.contains('/lightning/r/ApplicationForm/' + officer.Id + '/view'), o);
+        Assert.isTrue(o.contains('"action_id":"optima_approve"'), o);
+        Assert.isTrue(o.contains('"text":"Approve"'), o);
 
         String f = bodyFor(fin.Name);
         Assert.isTrue(f.contains(':white_check_mark: Loan Application Approved'), f);
@@ -91,16 +91,16 @@ private class ApplicationFormSlackNotifierTest {
     static void submissionAndResubmissionPost() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c a = app('Officer'), b = app('Info');
-        Database.update(new List<Application_Form__c>{
-            new Application_Form__c(Id = a.Id, Status__c = 'In Progress'),
-            new Application_Form__c(Id = b.Id, Status__c = 'More Information Required', Information_Requested__c = 'Bank statement')
+        ApplicationForm a = app('Officer'), b = app('Info');
+        Database.update(new List<ApplicationForm>{
+            new ApplicationForm(Id = a.Id, Status__c = 'In Progress'),
+            new ApplicationForm(Id = b.Id, Status__c = 'More Information Required', Information_Requested__c = 'Bank statement')
         }, AccessLevel.SYSTEM_MODE);
 
         Test.startTest();
-        Database.update(new List<Application_Form__c>{
-            new Application_Form__c(Id = a.Id, Status__c = 'Submitted'),
-            new Application_Form__c(Id = b.Id, Status__c = 'Submitted')
+        Database.update(new List<ApplicationForm>{
+            new ApplicationForm(Id = a.Id, Status__c = 'Submitted'),
+            new ApplicationForm(Id = b.Id, Status__c = 'Submitted')
         }, AccessLevel.SYSTEM_MODE);
         Test.stopTest();
 
@@ -115,11 +115,11 @@ private class ApplicationFormSlackNotifierTest {
     static void noMessageWithoutARelevantStatusChange() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c quiet = app('Quiet');
+        ApplicationForm quiet = app('Quiet');
 
         Test.startTest();
-        Database.update(new Application_Form__c(Id = quiet.Id, Requested_Amount__c = 30000), AccessLevel.SYSTEM_MODE);
-        Database.update(new Application_Form__c(Id = quiet.Id, Status__c = 'In Progress'), AccessLevel.SYSTEM_MODE);
+        Database.update(new ApplicationForm(Id = quiet.Id, Requested_Amount__c = 30000), AccessLevel.SYSTEM_MODE);
+        Database.update(new ApplicationForm(Id = quiet.Id, Status__c = 'In Progress'), AccessLevel.SYSTEM_MODE);
         Test.stopTest();
 
         Assert.areEqual(0, BODIES.size(), 'Field edits and non-decision statuses send nothing');
@@ -129,16 +129,16 @@ private class ApplicationFormSlackNotifierTest {
     static void slackProblemNeverBlocksTheSave() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c rej = app('Reject');
+        ApplicationForm rej = app('Reject');
         ApplicationFormSlackNotifier.forceFailure = true;
 
         Test.startTest();
         Database.SaveResult result = Database.update(
-            new Application_Form__c(Id = rej.Id, Status__c = 'Rejected', Rejection_Reason__c = 'Test'), AccessLevel.SYSTEM_MODE);
+            new ApplicationForm(Id = rej.Id, Status__c = 'Rejected', Rejection_Reason__c = 'Test'), AccessLevel.SYSTEM_MODE);
         Test.stopTest();
 
         Assert.isTrue(result.isSuccess(), 'Save succeeds even when notifying fails');
-        Assert.areEqual('Rejected', [SELECT Status__c FROM Application_Form__c WHERE Id = :rej.Id WITH SYSTEM_MODE].Status__c);
+        Assert.areEqual('Rejected', [SELECT Status__c FROM ApplicationForm WHERE Id = :rej.Id WITH SYSTEM_MODE].Status__c);
         Assert.areEqual(0, BODIES.size());
     }
 
@@ -146,12 +146,12 @@ private class ApplicationFormSlackNotifierTest {
     static void failedSaveSendsNothing() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c rej = app('Reject');
+        ApplicationForm rej = app('Reject');
 
         Test.startTest();
         // Invalid restricted picklist value: the save fails, so nothing may be posted.
         Database.SaveResult result = Database.update(
-            new Application_Form__c(Id = rej.Id, Status__c = 'Not A Status'), false, AccessLevel.SYSTEM_MODE);
+            new ApplicationForm(Id = rej.Id, Status__c = 'Not A Status'), false, AccessLevel.SYSTEM_MODE);
         Test.stopTest();
 
         Assert.isFalse(result.isSuccess());
@@ -162,7 +162,8 @@ private class ApplicationFormSlackNotifierTest {
     static void reviewServiceDecisionPostsExactlyOnce() {
         Test.setMock(HttpCalloutMock.class, new SlackMock());
         SlackNotificationService.sendInTests = true;
-        Application_Form__c officerApp = app('Officer');
+        ApplicationForm officerApp = app('Officer');
+        Database.update(new ApplicationForm(Id = officerApp.Id, Credit_Grade__c = 'B'), AccessLevel.SYSTEM_MODE);
 
         User officer;
         System.runAs(new User(Id = UserInfo.getUserId())) {
@@ -172,6 +173,7 @@ private class ApplicationFormSlackNotifierTest {
                 ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
                 UserName = 'slack.officer.' + Datetime.now().getTime() + '@example.com');
             insert officer;
+            OptimaTestDataFactory.grantLendingLicenses(new Set<Id>{ officer.Id });
             List<PermissionSetAssignment> psa = new List<PermissionSetAssignment>();
             for (PermissionSet ps : [SELECT Id FROM PermissionSet WHERE Name IN ('Optima_Loan_Agent_Access', 'Optima_Loan_Officer')]) {
                 psa.add(new PermissionSetAssignment(AssigneeId = officer.Id, PermissionSetId = ps.Id));
@@ -190,5 +192,37 @@ private class ApplicationFormSlackNotifierTest {
         Assert.areEqual(1, BODIES.size(), 'A service decision posts exactly one message, from the trigger');
         Assert.isTrue(BODIES[0].contains('Ready for Manager Approval'), BODIES[0]);
         Assert.isTrue(BODIES[0].contains('*Reviewed by*\\nOfficer'), BODIES[0]);
+    }
+
+    @IsTest
+    static void messagesCarryDecisionButtons() {
+        ApplicationForm app = new ApplicationForm(Id = ApplicationForm.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA',
+            Status__c = 'Pending Manager Approval');
+        SlackNotificationService.Notification n = ApplicationFormSlackNotifier.addButtons(
+            new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'Ready'), app);
+        Assert.areEqual(3, n.buttons.size(), 'Approve, Reject, Open');
+        Assert.areEqual('Approve', n.buttons[0].label);
+        Assert.areEqual(OptimaSlackActions.APPROVE, n.buttons[0].actionId);
+        Assert.areEqual(String.valueOf(app.Id), n.buttons[0].value);
+        Assert.areEqual('primary', n.buttons[0].style);
+        Assert.areEqual('danger', n.buttons[1].style);
+        Assert.isTrue(n.buttons[2].url.endsWith('/view'), n.buttons[2].url);
+
+        app.Status__c = 'Submitted';
+        SlackNotificationService.Notification submitted = ApplicationFormSlackNotifier.addButtons(
+            new SlackNotificationService.Notification('LOAN_REVIEW', SlackNotificationService.Status.INFO, 'New'), app);
+        Assert.areEqual(2, submitted.buttons.size(), 'Assign to me, Open');
+        Assert.areEqual(OptimaSlackActions.ASSIGN, submitted.buttons[0].actionId);
+
+        List<SlackNotificationService.Notification> roundTrip = SlackNotificationService.fromWire(SlackNotificationService.toWire(
+            new List<SlackNotificationService.Notification>{ n }));
+        Assert.areEqual(OptimaSlackActions.REJECT, roundTrip[0].buttons[1].actionId, 'actions survive the relay');
+        Assert.isFalse(JSON.serialize(n.buttons).contains('requestInfo'), 'No Request info button');
+
+        Map<String, Object> payload = SlackNotificationService.buildPayload(n, 'C123');
+        String json = JSON.serialize(payload);
+        Assert.isTrue(json.contains('"type":"actions"'), 'Buttons are rendered as an actions block');
+        Assert.isTrue(json.contains('"style":"danger"'));
+        Assert.isTrue(json.contains('"action_id":"optima_approve"'), json);
     }
 }

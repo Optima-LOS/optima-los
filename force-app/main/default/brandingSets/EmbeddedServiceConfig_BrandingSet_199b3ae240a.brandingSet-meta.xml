@@ -2,7 +2,7 @@
 <BrandingSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <brandingSetProperty>
         <propertyName>fabImage</propertyName>
-        <propertyValue>https://ksquare7.my.site.com/OptimaPoC/sfsites/c/resource/OptimaBotAvatar</propertyValue>
+        <propertyValue>https://ksquaresolutionsllc-a.my.site.com/OptimaPoC/sfsites/c/resource/OptimaBotAvatar</propertyValue>
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>avatarImage</propertyName>
@@ -14,7 +14,7 @@
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>botImage</propertyName>
-        <propertyValue>https://ksquare7.my.site.com/OptimaPoC/sfsites/c/resource/OptimaBotAvatar</propertyValue>
+        <propertyValue>https://ksquaresolutionsllc-a.my.site.com/OptimaPoC/sfsites/c/resource/OptimaBotAvatar</propertyValue>
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>inputFooterButton</propertyName>
@@ -58,7 +58,7 @@
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>logoImage</propertyName>
-        <propertyValue>https://ksquare7.my.site.com/OptimaPoC/sfsites/c/resource/OptimaChatLogo</propertyValue>
+        <propertyValue>https://ksquaresolutionsllc-a.my.site.com/OptimaPoC/sfsites/c/resource/OptimaChatLogo</propertyValue>
     </brandingSetProperty>
     <brandingSetProperty>
         <propertyName>userMessageText</propertyName>
@@ -115,6 +115,10 @@
     <brandingSetProperty>
         <propertyName>conversationBodyBackground</propertyName>
         <propertyValue>#FFFFFF</propertyValue>
+    </brandingSetProperty>
+    <brandingSetProperty>
+        <propertyName>voiceButtonImage</propertyName>
+        <propertyValue></propertyValue>
     </brandingSetProperty>
     <masterLabel>EmbeddedServiceConfig_BrandingSet_199b3ae240a</masterLabel>
     <type>es-messaging</type>

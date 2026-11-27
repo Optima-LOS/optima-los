@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Origen del prospecto</label>
+    <name>Source_System__c</name>
+    <picklistValues>
+        <masterLabel>Call Center</masterLabel>
+        <translation>Centro de llamadas</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Feria</masterLabel>
+        <translation><!-- Feria --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Portal Optima</masterLabel>
+        <translation><!-- Portal Optima --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Slack</masterLabel>
+        <translation><!-- Slack --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Web</masterLabel>
+        <translation><!-- Web --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

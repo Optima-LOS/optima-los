@@ -1,0 +1,71 @@
+{
+  "required" : [ "productName", "firstName", "lastName", "email", "mobilePhone", "privacyConsent" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "productName" : {
+      "title" : "productName",
+      "description" : "Optima product the customer chose, in English or Spanish.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "firstName" : {
+      "title" : "firstName",
+      "description" : "Customer first name.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "lastName" : {
+      "title" : "lastName",
+      "description" : "Customer last name.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "email" : {
+      "title" : "email",
+      "description" : "Customer email address.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "mobilePhone" : {
+      "title" : "mobilePhone",
+      "description" : "Customer mobile phone, 7 to 15 digits.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : true,
+      "copilotAction:isUserInput" : true
+    },
+    "privacyConsent" : {
+      "title" : "privacyConsent",
+      "description" : "true only if the customer explicitly agreed to the consent.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish, matching the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "phoneCallId" : {
+      "title" : "phoneCallId",
+      "description" : "Only on a phone call: the Call ID from the [Phone call. Call ID: ...] note at the start of the conversation. Leave empty in chat.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "emailConfirmed" : {
+      "title" : "emailConfirmed",
+      "description" : "Phone calls only: true only after you read the email back to the customer and they said yes. The action asks for the read-back first when this is not true.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

@@ -6,13 +6,14 @@ import resendOtp from '@salesforce/apex/OptimaPortalController.resendOtp';
 import { LABELS, format, getLang, subscribe } from 'c/optimaI18n';
 import {
     EMAIL_PATTERN,
+    errorCode,
     errorMessage,
+    formatSvPhone,
     getParam,
-    isValidPhone,
+    isValidSvPhone,
     localizeProduct,
     maskEmail,
     navigate,
-    normalizePhone,
     otpErrorMessage,
     resolvePath,
     siteRootUrl,
@@ -23,7 +24,9 @@ const ABOUT_FIELDS = [
     { name: 'firstName', type: 'text', required: true, maxlength: 80, autocomplete: 'given-name' },
     { name: 'lastName', type: 'text', required: true, maxlength: 80, autocomplete: 'family-name' },
     { name: 'email', type: 'email', required: true, maxlength: 120, autocomplete: 'email', inputmode: 'email' },
-    { name: 'mobilePhone', type: 'tel', required: true, maxlength: 25, autocomplete: 'tel', inputmode: 'tel', placeholder: '+1 555 123 4567' }
+    // El Salvador numbers only: the +503 prefix is fixed, the customer types XXXX-XXXX.
+    // maxlength leaves room to paste "+503 7012 3456"; formatSvPhone trims it to 8 digits.
+    { name: 'mobilePhone', type: 'tel', required: true, maxlength: 16, autocomplete: 'tel-national', inputmode: 'tel', prefix: '+503', placeholder: '7012-3456' }
 ];
 // ID number, date of birth and the request details (amount, term, purpose, deposit) are captured in the application form.
 
@@ -31,9 +34,12 @@ export default class OptimaRegistration extends LightningElement {
     @api homePath = '/';
     @api resumePath = '/resumeapplication';
     @api applicationPath = '/applicationform';
+    @api existingCustomerPath = '/existingcustomer';
 
     lang = 'en';
     products = [];
+    // The email already belongs to a customer: the "we found your records" modal is shown.
+    existingCustomer = false;
     loadingProducts = true;
     submitting = false;
     serverError;
@@ -115,7 +121,7 @@ export default class OptimaRegistration extends LightningElement {
             return {
                 ...view,
                 pressed: selected ? 'true' : 'false',
-                cssClass: selected ? 'option selected' : 'option'
+                cssClass: selected ? 'option is-selected' : 'option'
             };
         });
     }
@@ -125,7 +131,9 @@ export default class OptimaRegistration extends LightningElement {
     }
 
     get aboutFields() {
-        return ABOUT_FIELDS.map((field) => this.decorate({ ...field, label: this.L[field.name] }));
+        return ABOUT_FIELDS.map((field) =>
+            this.decorate({ ...field, label: this.L[field.name], hint: field.hintKey ? this.L[field.hintKey] : field.hint })
+        );
     }
 
     get consentClass() {
@@ -180,7 +188,7 @@ export default class OptimaRegistration extends LightningElement {
         const field = event.target.dataset.field;
         let value = event.target.value;
         if (field === 'mobilePhone') {
-            value = normalizePhone(value);
+            value = formatSvPhone(value);
             event.target.value = value;
         }
         this.form = { ...this.form, [field]: value };
@@ -218,7 +226,7 @@ export default class OptimaRegistration extends LightningElement {
         if (!errors.email && !EMAIL_PATTERN.test(f.email.trim())) {
             errors.email = L.errEmail;
         }
-        if (!errors.mobilePhone && !isValidPhone(f.mobilePhone)) {
+        if (!errors.mobilePhone && !isValidSvPhone(f.mobilePhone)) {
             errors.mobilePhone = L.errPhone;
         }
         if (!f.privacyConsent) {
@@ -246,7 +254,7 @@ export default class OptimaRegistration extends LightningElement {
             firstName: f.firstName.trim(),
             lastName: f.lastName.trim(),
             email: f.email.trim().toLowerCase(),
-            mobilePhone: f.mobilePhone,
+            mobilePhone: '+503 ' + f.mobilePhone,
             privacyConsent: f.privacyConsent,
             language: this.lang,
             siteUrl: siteRootUrl(),
@@ -264,10 +272,44 @@ export default class OptimaRegistration extends LightningElement {
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (error) {
-            this.serverError = errorMessage(error, this.lang);
+            if (errorCode(error) === 'EXISTING_CUSTOMER') {
+                this.openExistingCustomer();
+            } else {
+                this.serverError = errorMessage(error, this.lang);
+            }
         } finally {
             this.submitting = false;
         }
+    }
+
+    openExistingCustomer() {
+        this.existingCustomer = true;
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        requestAnimationFrame(() => {
+            const button = this.template.querySelector('.modal .o-btn-primary');
+            if (button) {
+                button.focus();
+            }
+        });
+    }
+
+    closeExistingCustomer() {
+        this.existingCustomer = false;
+    }
+
+    handleModalKeydown(event) {
+        if (event.key === 'Escape') {
+            this.closeExistingCustomer();
+        }
+    }
+
+    // Only the product goes in the address; the customer types their email again on the next screen.
+    continueAsExistingCustomer() {
+        const params = { lang: this.lang };
+        if (this.form.productCode) {
+            params.product = this.form.productCode;
+        }
+        navigate(this.existingCustomerPath, params);
     }
 
     async handleVerify(event) {

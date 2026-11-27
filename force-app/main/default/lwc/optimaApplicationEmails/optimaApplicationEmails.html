@@ -1,0 +1,44 @@
+<template>
+    <section lwc:if={enabled} class="panel">
+        <div class="panel-head">
+            <h2 class="panel-title">
+                <span class="title-tile"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
+                <span>{L.title}</span>
+            </h2>
+            <span class="panel-meta">{countLabel}</span>
+        </div>
+        <template lwc:if={errorMessage}><p class="error">{errorMessage}</p></template>
+        <template lwc:if={hasEmails}>
+            <ul class="mails">
+                <template for:each={visibleEmails} for:item="m">
+                    <li key={m.id} class={m.rowClass}>
+                        <button type="button" class="mail-head" data-id={m.id} onclick={toggle} aria-expanded={m.open}>
+                            <lightning-icon icon-name={m.chevron} size="xx-small" class="chev"></lightning-icon>
+                            <span class="mail-icon"><lightning-icon icon-name="utility:email" size="x-small"></lightning-icon></span>
+                            <span class="mail-main">
+                                <span class="mail-subject">{m.subjectText}</span>
+                                <span class="mail-meta">{L.from} {m.fromAddress} · {L.to} {m.toAddress}</span>
+                            </span>
+                            <span class="mail-date">
+                                <lightning-formatted-date-time value={m.messageDate} year="numeric" month="short"
+                                    day="numeric" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            </span>
+                        </button>
+                        <template lwc:if={m.open}>
+                            <div class="mail-body">
+                                <template lwc:if={m.bodyLoaded}>
+                                    <div class="mail-frame" role="document" aria-label={L.preview} data-id={m.id} lwc:dom="manual"></div>
+                                </template>
+                                <template lwc:else><p class="muted">{L.loading}</p></template>
+                            </div>
+                        </template>
+                    </li>
+                </template>
+            </ul>
+            <template lwc:if={canShowMore}>
+                <button type="button" class="more" onclick={showAll}>{viewAllLabel}</button>
+            </template>
+        </template>
+        <template lwc:elseif={loaded}><p class="muted">{L.noEmails}</p></template>
+    </section>
+</template>

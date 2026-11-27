@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sms_Template__c</fullName>
+    <description>Twilio trial: send this predefined Twilio SMS template after the call instead of our survey text (e.g. sms_feedback_surveys = &quot;Feedback or Surveys&quot;; it carries no survey link). Blank = our own message with the survey link (use after a Twilio upgrade).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>sms_feedback_surveys = Twilio&apos;s &quot;Feedback or Surveys&quot; template (trial accounts). Leave blank to send our message with the survey link.</inlineHelpText>
+    <label>SMS Template</label>
+    <length>50</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

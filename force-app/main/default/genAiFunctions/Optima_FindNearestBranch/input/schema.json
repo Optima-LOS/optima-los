@@ -1,0 +1,29 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "messagingSessionId" : {
+      "title" : "messagingSessionId",
+      "description" : "The Routable Id (MessagingSession Id) of this conversation, taken from the context. Always pass it; never ask the customer for it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "locationText" : {
+      "title" : "locationText",
+      "description" : "Only when the customer said where they are or asked about a specific place: the city, municipality, department or neighbourhood in El Salvador as they wrote it (e.g. Santa Tecla, Soyapango, Colonia Escalon). Leave empty to use the customer's device location.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer writes in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

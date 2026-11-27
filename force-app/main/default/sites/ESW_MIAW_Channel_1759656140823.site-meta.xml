@@ -24,19 +24,19 @@
     <referrerPolicyOriginWhenCrossOrigin>true</referrerPolicyOriginWhenCrossOrigin>
     <selfRegPage>CommunitiesSelfReg</selfRegPage>
     <serverIsDown>SNA_sSDo2_sf_default_cdn_ESW_MIAW_Channel_17596561408231</serverIsDown>
-    <siteAdmin>khateeja.k_rl0rz4p2ol@theksquaregroup.com</siteAdmin>
-    <siteGuestRecordDefaultOwner>khateeja.k_rl0rz4p2ol@theksquaregroup.com</siteGuestRecordDefaultOwner>
+    <siteAdmin>khateeja.k@theksquaregroup.com</siteAdmin>
+    <siteGuestRecordDefaultOwner>khateeja.k@theksquaregroup.com</siteGuestRecordDefaultOwner>
     <siteIframeWhiteListUrls>
-        <url>ksquare7.my.site.com</url>
+        <url>ksquaresolutionsllc-a.my.site.com</url>
     </siteIframeWhiteListUrls>
     <siteIframeWhiteListUrls>
-        <url>ksquare7.preview.salesforce-experience.com</url>
+        <url>ksquaresolutionsllc-a.preview.salesforce-experience.com</url>
     </siteIframeWhiteListUrls>
     <siteIframeWhiteListUrls>
-        <url>ksquare7.live-preview.salesforce-experience.com</url>
+        <url>ksquaresolutionsllc-a.live-preview.salesforce-experience.com</url>
     </siteIframeWhiteListUrls>
     <siteIframeWhiteListUrls>
-        <url>ksquare7.builder.salesforce-experience.com</url>
+        <url>ksquaresolutionsllc-a.builder.salesforce-experience.com</url>
     </siteIframeWhiteListUrls>
     <siteIframeWhiteListUrls>
         <url>cumulus.com</url>
@@ -45,13 +45,7 @@
         <url>*.cumulus.com</url>
     </siteIframeWhiteListUrls>
     <siteIframeWhiteListUrls>
-        <url>fsc258learnorg--c.vf.force.com</url>
-    </siteIframeWhiteListUrls>
-    <siteIframeWhiteListUrls>
-        <url>fsc258learnorg.my.site.com</url>
-    </siteIframeWhiteListUrls>
-    <siteIframeWhiteListUrls>
-        <url>ksquare7--c.vf.force.com</url>
+        <url>ksquaresolutionsllc-a--c.vf.force.com</url>
     </siteIframeWhiteListUrls>
     <siteType>ChatterNetwork</siteType>
     <urlPathPrefix>ESWMIAWChannel1759656140823vforcesite</urlPathPrefix>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Ruta dentro del recurso estático OptimaAssets, p. ej. img/c_negocios_trabajo.jpg</help>
+    <label>Ruta de imagen del portal</label>
+    <name>Portal_Image_Path__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,95 @@
+/* Shown only while the Opti chat window is open (see .chat-open below for its docked position). */
+.mic {
+    position: fixed;
+    right: 96px;
+    bottom: 22px;
+    z-index: 2147483000;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background: #0a0045;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(10, 0, 69, 0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: right 0.2s ease, background 0.2s ease;
+}
+
+.mic svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.mic:hover,
+.mic:focus-visible {
+    background: #1d1470;
+    outline: none;
+}
+
+.mic.listening {
+    background: #d72e2d;
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Chat open (window 320 x 480 at the bottom right): the mic docks as a tab on the window's left edge,
+   level with the typing box, so it reads as part of the chat. */
+.mic.chat-open {
+    right: 350px;
+    bottom: 8px;
+    width: 46px;
+    height: 46px;
+    border-radius: 23px 4px 4px 23px;
+    box-shadow: -3px 2px 8px rgba(10, 0, 69, 0.25);
+}
+
+.status.chat-open {
+    right: 350px;
+    bottom: 64px;
+}
+
+.status {
+    position: fixed;
+    right: 96px;
+    bottom: 84px;
+    z-index: 2147483000;
+    max-width: 260px;
+    padding: 8px 12px;
+    border-radius: 12px 12px 2px 12px;
+    background: #ffffff;
+    color: #2e2e2e;
+    font: 14px/1.4 Arial, sans-serif;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(215, 46, 45, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(215, 46, 45, 0);
+    }
+}
+
+/* Phones: the chat window fills the screen, so keep the mic at the top left when it is open. */
+@media (max-width: 600px) {
+    .mic.chat-open {
+        right: auto;
+        left: 12px;
+        bottom: auto;
+        top: 12px;
+    }
+    .status.chat-open {
+        right: auto;
+        left: 12px;
+        bottom: auto;
+        top: 72px;
+    }
+}

@@ -303,3 +303,23 @@
 /* decision buttons share the row equally (2 or 3 buttons) */
 .decide { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .decide .btn { width: 100%; justify-content: center; }
+/* Verification follows the checks; rejecting is a single checkbox. */
+.verify-hint { margin: 0; font-size: 12px; color: var(--o-muted); }
+.verify-hint-ok { color: var(--o-green-dark); font-weight: 600; }
+.reject-toggle { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px;
+    font-size: 13px; color: var(--o-danger); cursor: pointer; }
+.reject-toggle input { width: 16px; height: 16px; accent-color: var(--o-danger); flex-shrink: 0; }
+.reject-toggle-on { background: var(--o-danger-soft); font-weight: 600; }
+
+/* Make an optional document required for this application only. */
+.require-toggle { display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin: 4px -8px 0; border-radius: 8px;
+    font-size: 13px; color: var(--o-ink); cursor: pointer; }
+.require-toggle input { width: 16px; height: 16px; accent-color: var(--o-navy, #0a0045); flex-shrink: 0; }
+.require-toggle-on { background: var(--o-bg); font-weight: 600; }
+
+/* AI-drafted message note in the request-information sheet. */
+.ai-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--o-muted); }
+.ai-draft-icon { --slds-c-icon-color-foreground-default: #7b3f98; }
+.ai-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--o-navy, #0a0045); cursor: pointer; }
+.ai-link:hover { text-decoration: underline; }
+.ai-link:focus-visible { outline: 2px solid var(--o-navy, #0a0045); outline-offset: 2px; border-radius: 3px; }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Removes the old custom objects replaced by the standard ApplicationForm / Applicant, and fields replaced by the FSC catalogue. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>DocumentChecklistItem.Applicant__c</members>
+        <members>Lead.Latest_Application_Form__c</members>
+        <members>Optima_Email_Verification__c.Application_Form__c</members>
+        <members>Application_Review__c.Application_Form__c</members>
+        <members>Product2.Interest_Rate__c</members>
+        <members>Product2.Portal_Category__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>Application_Form__c</members>
+        <members>Applicant__c</members>
+        <name>CustomTab</name>
+    </types>
+    <types>
+        <members>Application_Form__c</members>
+        <members>Applicant__c</members>
+        <name>CustomObject</name>
+    </types>
+    <version>66.0</version>
+</Package>

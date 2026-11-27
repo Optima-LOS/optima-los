@@ -64,6 +64,63 @@ export function subscribe(callback) {
     return () => window.removeEventListener(CHANGE_EVENT, handler);
 }
 
+/*
+ * Spanish read-aloud voice for the Opti chat, chosen in the header when the site is in Spanish.
+ * 'standard' = the original read-aloud behaviour (unchanged); 'latam' = a Latin American Spanish voice.
+ * The header (site page) saves the choice and the chat bubble (chat window, same web address) reads it
+ * fresh on every click. The site page runs Lightning Locker, which saves keys as 'LSKey[c]<key>', so both
+ * spellings are read, then a cookie as a last resort.
+ */
+export const ES_VOICE_STANDARD = 'standard';
+export const ES_VOICE_LATAM = 'latam';
+const ES_VOICES = [ES_VOICE_STANDARD, ES_VOICE_LATAM];
+const ES_VOICE_KEY = 'optima.esVoice';
+const ES_VOICE_COOKIE = 'optima_es_voice';
+const ES_VOICE_EVENT = 'optimaesvoicechange';
+
+function readStored(key) {
+    try {
+        return window.localStorage.getItem(key);
+    } catch (e) {
+        return null;
+    }
+}
+
+function readCookie(name) {
+    try {
+        const match = document.cookie.split(';').map((part) => part.trim()).find((part) => part.startsWith(name + '='));
+        return match ? match.slice(name.length + 1) : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function getSpanishVoice() {
+    const saved = [readStored(ES_VOICE_KEY), readStored('LSKey[c]' + ES_VOICE_KEY), readCookie(ES_VOICE_COOKIE)];
+    return saved.find((value) => ES_VOICES.includes(value)) || ES_VOICE_STANDARD;
+}
+
+export function setSpanishVoice(value) {
+    const next = ES_VOICES.includes(value) ? value : ES_VOICE_STANDARD;
+    try {
+        window.localStorage.setItem(ES_VOICE_KEY, next);
+    } catch (e) {
+        // storage blocked (private mode) - the cookie below still carries the choice
+    }
+    try {
+        document.cookie = `${ES_VOICE_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax; Secure`;
+    } catch (e) {
+        // ignore
+    }
+    window.dispatchEvent(new CustomEvent(ES_VOICE_EVENT, { detail: { voice: next } }));
+}
+
+export function subscribeSpanishVoice(callback) {
+    const handler = (event) => callback(event.detail.voice);
+    window.addEventListener(ES_VOICE_EVENT, handler);
+    return () => window.removeEventListener(ES_VOICE_EVENT, handler);
+}
+
 export function format(template, values) {
     if (!template) {
         return '';
@@ -76,9 +133,13 @@ const EN = {
     navHome: 'Home',
     navProducts: 'Products',
     navResume: 'Resume application',
+    navExistingCustomer: 'Login as existing customer',
     applyNow: 'Apply now',
     menu: 'Menu',
     switchLanguage: 'Cambiar a español',
+    esVoiceLabel: 'Spanish voice for read aloud',
+    esVoiceStandard: 'Spanish',
+    esVoiceLatam: 'Latin American Spanish',
     footerTagline: 'Financial products and services for micro, small and medium businesses in El Salvador.',
     footerContact: 'Contact us',
     footerCallCenter: 'Call center',
@@ -191,8 +252,8 @@ const EN = {
     lastName: 'Last name',
     email: 'Email',
     mobilePhone: 'Mobile phone',
-    dui: 'ID number (SSN / National ID)',
-    duiHint: 'Your national ID, social security or passport number.',
+    dui: 'DUI',
+    duiHint: 'Your Documento Único de Identidad: 8 digits, a hyphen and 1 digit (00000000-0).',
     dateOfBirth: 'Date of birth',
     requestedAmount: 'Amount requested (USD)',
     termMonths: 'Term (months)',
@@ -204,7 +265,7 @@ const EN = {
     submitRegistration: 'Create my application',
     submitting: 'Sending…',
     whatYouNeed: 'Have these ready',
-    needDui: 'Your ID document (front and back)',
+    needDui: 'Your DUI (front and back)',
     needAddress: 'A recent water or electricity bill',
     needIncome: 'Proof of income or sales (loans)',
     secureNote: 'Your information travels encrypted and is only used for your application.',
@@ -246,8 +307,9 @@ const EN = {
     secIdentity: 'Identity',
     secContact: 'Contact',
     secAddress: 'Address',
-    secEmployment: 'Employment & income',
+    secEmployment: 'Your business & income',
     nit: 'NIT',
+    nitHint: 'Your DUI number (00000000-0) or the 14-digit NIT (0000-000000-000-0).',
     gender: 'Gender',
     maritalStatus: 'Marital status',
     nationality: 'Nationality',
@@ -255,10 +317,11 @@ const EN = {
     addressPlaceholder: 'Street, number, neighborhood',
     department: 'Department',
     municipality: 'Municipality',
-    occupation: 'Occupation',
-    employmentType: 'Employment type',
-    employerName: 'Employer or business name',
-    monthlyIncome: 'Monthly net income (USD)',
+    occupation: 'Economic activity',
+    occupationPlaceholder: 'e.g. grocery store, tailoring, transport',
+    employmentType: 'Customer type',
+    employerName: 'Business or company name',
+    monthlyIncome: 'Monthly sales or income (USD)',
     yearsInBusiness: 'Years in business',
     select: 'Select…',
     emailLocked: 'Your email identifies your application and cannot be changed here.',
@@ -268,12 +331,16 @@ const EN = {
     back: 'Back',
     continueReview: 'Continue to review',
     docsTitle: 'Upload your documents (KYC)',
-    docsSubtitle: 'JPG, PNG or PDF (PDF up to {size} MB). Photos are optimized automatically — take them in good light.',
+    docsSubtitle: 'Each document shows the formats and file sizes it accepts. Photos are optimized automatically — take them in good light.',
     required: 'Required',
     upload: 'Upload',
     remove: 'Remove',
     removing: 'Removing…',
     uploading: 'Uploading…',
+    fileRange: '{min} – {max}',
+    fileUpTo: 'up to {max}',
+    fileImage: '({formats}): {range}',
+    filePdf: 'PDF: {range}',
     docsProgress: '{done} of {total} required documents uploaded',
     reviewTitle: 'Review and submit',
     reviewSubtitle: 'Check your information before sending your application.',
@@ -295,6 +362,11 @@ const EN = {
     statusInProgress: 'In progress',
     statusSubmitted: 'Submitted',
     statusUnderReview: 'Under review',
+    statusMoreInfo: 'More information needed',
+    moreInfoTitle: 'Optima needs a little more information',
+    moreInfoText: 'Please update your application below and send it again. Everything else you entered is saved.',
+    moreInfoDocs: 'Documents to upload again',
+    docReason: 'Reason',
     statusApproved: 'Approved',
     statusRejected: 'Rejected',
     docPending: 'Pending',
@@ -327,6 +399,21 @@ const EN = {
     openingApplication: 'Opening your application…',
     resumeSubtitleOtp: 'Enter the email you registered with and your application number. We will send you a verification code.',
 
+    // existing customer
+    existingFoundTitle: 'Welcome back! You’re already an Optima customer',
+    existingFoundText: 'We found this email in our records, so you don’t need to register again. Just verify your identity with your email and DUI, and we’ll start your new application with your details already filled in.',
+    existingContinue: 'Verify and continue',
+    close: 'Close',
+    existingEyebrow: 'Existing customer',
+    existingTitle: 'Welcome back',
+    existingSubtitle: 'Enter your email and DUI. We will send you a verification code and prefill your new application with your details.',
+    existingProduct: 'Product you want to apply for',
+    existingProductPlaceholder: 'Select a product',
+    existingNotCustomer: 'Not a customer yet?',
+    existingRegister: 'Register here',
+    otpExistingSubtitle: 'If the details match a customer, we sent a {length}-digit code to {email}.',
+    preparingApplication: 'Preparing your application…',
+
     // validation + server errors
     OTP_REQUIRED: 'Please verify your email to continue.',
     INVALID_CODE: 'The code is incorrect.',
@@ -337,21 +424,29 @@ const EN = {
     OTP_SEND_FAILED: 'We couldn’t send the code right now. Please try again later.',
     errRequired: 'This field is required.',
     errEmail: 'Enter a valid email address.',
-    errDui: 'Enter 4–20 letters or digits (spaces and hyphens allowed).',
-    errPhone: 'Enter a valid phone number (7–15 digits).',
+    errDui: 'Enter the DUI in the format 00000000-0.',
+    errPhone: 'Enter an El Salvador number: 8 digits starting with 2, 6 or 7.',
+    errNit: 'Enter the NIT as 00000000-0 (DUI) or 0000-000000-000-0.',
     errAmount: 'Enter an amount between {min} and {max}.',
     errAmountMin: 'The minimum is {min}.',
     errTerm: 'Enter a term between {min} and {max} months.',
-    errAge: 'You must be at least {age} years old for this product.',
+    errAge: 'You must be at least {age} years old to apply. Check your date of birth.',
     errConsent: 'Please accept to continue.',
     errFix: 'Please review the highlighted fields.',
-    errFileType: 'Only JPG, PNG or PDF files are allowed.',
-    errFileSize: 'The file is larger than {size} MB.',
+    errFileType: '“{name}” is not a supported file type. Upload a PDF, JPG or PNG file.',
+    errFileSize: '“{name}” is larger than {size} MB. Choose a smaller file.',
+    errPdfSize: '“{name}” is larger than {size}, the limit for PDF files. Compress it or upload a photo (JPG or PNG) instead.',
+    errEmptyFile: '“{name}” is empty (0 bytes). Choose another file.',
+    errFormatNotAllowed: '“{name}” is not an accepted format for this document. Upload {formats}.',
+    errTooSmall: '“{name}” is too small ({size}). The minimum for this document is {min}.',
+    errTooLarge: '“{name}” is too large ({size}). The maximum for this document is {max}.',
+    errTotalSize: '“{name}” does not fit: your application already uses {used} of the {total} allowed for all documents. Remove a file or choose a smaller one.',
     REQUIRED_FIELDS: 'Please complete all required fields.',
     INVALID_EMAIL: 'Enter a valid email address.',
-    INVALID_DUI: 'Enter a valid ID number.',
-    INVALID_PHONE: 'Enter a valid phone number.',
-    UNDERAGE: 'You do not meet the minimum age for this product.',
+    INVALID_DUI: 'Enter the DUI in the format 00000000-0.',
+    INVALID_PHONE: 'Enter an El Salvador number: 8 digits starting with 2, 6 or 7.',
+    INVALID_NIT: 'Enter the NIT as 00000000-0 (DUI) or 0000-000000-000-0.',
+    UNDERAGE: 'You do not meet the minimum age to apply (18 years or older).',
     INVALID_PRODUCT: 'This product is not available.',
     AMOUNT_OUT_OF_RANGE: 'The amount is outside the range for this product.',
     TERM_OUT_OF_RANGE: 'The term is outside the range for this product.',
@@ -360,12 +455,17 @@ const EN = {
     LINK_EXPIRED: 'This link has expired.',
     ALREADY_SUBMITTED: 'This application was already submitted.',
     FILE_TOO_LARGE: 'The file is too large.',
-    INVALID_FILE_TYPE: 'Only JPG, PNG or PDF files are allowed.',
+    INVALID_FILE_TYPE: 'This file format is not accepted for this document.',
+    EMPTY_FILE: 'The file is empty. Choose another file.',
+    FILE_TOO_SMALL: 'The file is smaller than the minimum size for this document.',
+    TOTAL_SIZE_EXCEEDED: 'Your documents would exceed the 100 MB total allowed. Remove a file or choose a smaller one.',
     PERSONAL_INFO_INCOMPLETE: 'Please complete your personal information.',
     DOCUMENTS_MISSING: 'Please upload all required documents.',
     DOCUMENT_LOCKED: 'This document has already been verified and can no longer be changed.',
     DECLARATION_REQUIRED: 'Please accept the declaration.',
     REQUEST_INCOMPLETE: 'Please enter the amount and term of your loan.',
+    EXISTING_CUSTOMER: 'This email already belongs to an Optima customer.',
+    CUSTOMER_NOT_FOUND: 'We could not find a customer with this email and DUI.',
     GENERIC_ERROR: 'Something went wrong. Please try again in a moment.'
 };
 
@@ -373,9 +473,13 @@ const ES = {
     navHome: 'Inicio',
     navProducts: 'Productos',
     navResume: 'Retomar solicitud',
+    navExistingCustomer: 'Ingresar como cliente existente',
     applyNow: 'Solicitar ahora',
     menu: 'Menú',
     switchLanguage: 'Switch to English',
+    esVoiceLabel: 'Voz para leer en voz alta',
+    esVoiceStandard: 'Español',
+    esVoiceLatam: 'Español latinoamericano',
     footerTagline: 'Productos y servicios financieros para la micro, pequeña y mediana empresa en El Salvador.',
     footerContact: 'Contáctanos',
     footerCallCenter: 'Call center',
@@ -485,8 +589,8 @@ const ES = {
     lastName: 'Apellido',
     email: 'Correo electrónico',
     mobilePhone: 'Teléfono celular',
-    dui: 'Número de identificación (documento nacional / seguro social)',
-    duiHint: 'Tu número de documento de identidad, seguro social o pasaporte.',
+    dui: 'DUI',
+    duiHint: 'Tu Documento Único de Identidad: 8 dígitos, guion y 1 dígito (00000000-0).',
     dateOfBirth: 'Fecha de nacimiento',
     requestedAmount: 'Monto solicitado (USD)',
     termMonths: 'Plazo (meses)',
@@ -498,7 +602,7 @@ const ES = {
     submitRegistration: 'Crear mi solicitud',
     submitting: 'Enviando…',
     whatYouNeed: 'Ten a la mano',
-    needDui: 'Tu documento de identidad (frente y reverso)',
+    needDui: 'Tu DUI (frente y reverso)',
     needAddress: 'Un recibo reciente de agua o luz',
     needIncome: 'Comprobante de ingresos o ventas (créditos)',
     secureNote: 'Tu información viaja cifrada y solo se usa para tu solicitud.',
@@ -538,8 +642,9 @@ const ES = {
     secIdentity: 'Identidad',
     secContact: 'Contacto',
     secAddress: 'Dirección',
-    secEmployment: 'Empleo e ingresos',
+    secEmployment: 'Tu negocio e ingresos',
     nit: 'NIT',
+    nitHint: 'Tu número de DUI (00000000-0) o el NIT de 14 dígitos (0000-000000-000-0).',
     gender: 'Género',
     maritalStatus: 'Estado civil',
     nationality: 'Nacionalidad',
@@ -547,10 +652,11 @@ const ES = {
     addressPlaceholder: 'Calle, número, colonia',
     department: 'Departamento',
     municipality: 'Municipio',
-    occupation: 'Ocupación',
-    employmentType: 'Tipo de empleo',
-    employerName: 'Empresa o negocio',
-    monthlyIncome: 'Ingreso mensual neto (USD)',
+    occupation: 'Actividad económica',
+    occupationPlaceholder: 'Ej.: tienda, sastrería, transporte',
+    employmentType: 'Tipo de cliente',
+    employerName: 'Nombre del negocio o razón social',
+    monthlyIncome: 'Ventas o ingresos mensuales (USD)',
     yearsInBusiness: 'Años en el negocio',
     select: 'Selecciona…',
     emailLocked: 'Tu correo identifica tu solicitud y no puede cambiarse aquí.',
@@ -560,12 +666,16 @@ const ES = {
     back: 'Atrás',
     continueReview: 'Continuar a revisión',
     docsTitle: 'Sube tus documentos (KYC)',
-    docsSubtitle: 'JPG, PNG o PDF (PDF de hasta {size} MB). Las fotos se optimizan automáticamente — tómalas con buena luz.',
+    docsSubtitle: 'Cada documento indica los formatos y tamaños de archivo que acepta. Las fotos se optimizan automáticamente — tómalas con buena luz.',
     required: 'Obligatorio',
     upload: 'Subir',
     remove: 'Eliminar',
     removing: 'Eliminando…',
     uploading: 'Subiendo…',
+    fileRange: '{min} – {max}',
+    fileUpTo: 'hasta {max}',
+    fileImage: '({formats}): {range}',
+    filePdf: 'PDF: {range}',
     docsProgress: '{done} de {total} documentos obligatorios cargados',
     reviewTitle: 'Revisa y envía',
     reviewSubtitle: 'Verifica tu información antes de enviar tu solicitud.',
@@ -587,6 +697,11 @@ const ES = {
     statusInProgress: 'En proceso',
     statusSubmitted: 'Enviada',
     statusUnderReview: 'En revisión',
+    statusMoreInfo: 'Se necesita más información',
+    moreInfoTitle: 'Optima necesita un poco más de información',
+    moreInfoText: 'Actualiza tu solicitud a continuación y envíala de nuevo. Todo lo demás que ingresaste está guardado.',
+    moreInfoDocs: 'Documentos para cargar de nuevo',
+    docReason: 'Motivo',
     statusApproved: 'Aprobada',
     statusRejected: 'Rechazada',
     docPending: 'Pendiente',
@@ -618,6 +733,21 @@ const ES = {
     openingApplication: 'Abriendo tu solicitud…',
     resumeSubtitleOtp: 'Ingresa el correo con el que te registraste y tu número de solicitud. Te enviaremos un código de verificación.',
 
+    // cliente existente
+    existingFoundTitle: '¡Qué gusto tenerte de vuelta! Ya eres cliente de Optima',
+    existingFoundText: 'Encontramos este correo en nuestros registros, así que no necesitas registrarte de nuevo. Solo verifica tu identidad con tu correo y tu DUI, y comenzaremos tu nueva solicitud con tus datos ya completados.',
+    existingContinue: 'Verificar y continuar',
+    close: 'Cerrar',
+    existingEyebrow: 'Cliente existente',
+    existingTitle: 'Qué bueno verte de nuevo',
+    existingSubtitle: 'Ingresa tu correo y tu DUI. Te enviaremos un código de verificación y prellenaremos tu nueva solicitud con tus datos.',
+    existingProduct: 'Producto que deseas solicitar',
+    existingProductPlaceholder: 'Selecciona un producto',
+    existingNotCustomer: '¿Aún no eres cliente?',
+    existingRegister: 'Regístrate aquí',
+    otpExistingSubtitle: 'Si los datos coinciden con un cliente, enviamos un código de {length} dígitos a {email}.',
+    preparingApplication: 'Preparando tu solicitud…',
+
     OTP_REQUIRED: 'Verifica tu correo para continuar.',
     INVALID_CODE: 'El código es incorrecto.',
     CODE_EXPIRED: 'Este código venció. Solicita uno nuevo.',
@@ -627,21 +757,29 @@ const ES = {
     OTP_SEND_FAILED: 'No pudimos enviar el código en este momento. Intenta más tarde.',
     errRequired: 'Este campo es obligatorio.',
     errEmail: 'Ingresa un correo electrónico válido.',
-    errDui: 'Ingresa de 4 a 20 letras o dígitos (se permiten espacios y guiones).',
-    errPhone: 'Ingresa un número de teléfono válido (7 a 15 dígitos).',
+    errDui: 'Ingresa el DUI con el formato 00000000-0.',
+    errPhone: 'Ingresa un número de El Salvador: 8 dígitos que empiecen con 2, 6 o 7.',
+    errNit: 'Ingresa el NIT como 00000000-0 (DUI) o 0000-000000-000-0.',
     errAmount: 'Ingresa un monto entre {min} y {max}.',
     errAmountMin: 'El mínimo es {min}.',
     errTerm: 'Ingresa un plazo entre {min} y {max} meses.',
-    errAge: 'Debes tener al menos {age} años para este producto.',
+    errAge: 'Debes tener al menos {age} años para solicitar. Revisa tu fecha de nacimiento.',
     errConsent: 'Debes aceptar para continuar.',
     errFix: 'Revisa los campos marcados.',
-    errFileType: 'Solo se permiten archivos JPG, PNG o PDF.',
-    errFileSize: 'El archivo supera {size} MB.',
+    errFileType: '“{name}” no es un tipo de archivo admitido. Sube un archivo PDF, JPG o PNG.',
+    errFileSize: '“{name}” supera {size} MB. Elige un archivo más pequeño.',
+    errPdfSize: '“{name}” supera {size}, el límite para archivos PDF. Comprímelo o sube una foto (JPG o PNG).',
+    errEmptyFile: '“{name}” está vacío (0 bytes). Elige otro archivo.',
+    errFormatNotAllowed: '“{name}” no tiene un formato aceptado para este documento. Sube {formats}.',
+    errTooSmall: '“{name}” es demasiado pequeño ({size}). El mínimo para este documento es {min}.',
+    errTooLarge: '“{name}” es demasiado grande ({size}). El máximo para este documento es {max}.',
+    errTotalSize: '“{name}” no cabe: tu solicitud ya usa {used} de los {total} permitidos para todos los documentos. Elimina un archivo o elige uno más pequeño.',
     REQUIRED_FIELDS: 'Completa todos los campos obligatorios.',
     INVALID_EMAIL: 'Ingresa un correo electrónico válido.',
-    INVALID_DUI: 'Ingresa un número de identificación válido.',
-    INVALID_PHONE: 'Ingresa un número de teléfono válido.',
-    UNDERAGE: 'No cumples la edad mínima para este producto.',
+    INVALID_DUI: 'Ingresa el DUI con el formato 00000000-0.',
+    INVALID_PHONE: 'Ingresa un número de El Salvador: 8 dígitos que empiecen con 2, 6 o 7.',
+    INVALID_NIT: 'Ingresa el NIT como 00000000-0 (DUI) o 0000-000000-000-0.',
+    UNDERAGE: 'No cumples la edad mínima para solicitar (18 años o más).',
     INVALID_PRODUCT: 'Este producto no está disponible.',
     AMOUNT_OUT_OF_RANGE: 'El monto está fuera del rango de este producto.',
     TERM_OUT_OF_RANGE: 'El plazo está fuera del rango de este producto.',
@@ -650,12 +788,17 @@ const ES = {
     LINK_EXPIRED: 'Este enlace ha expirado.',
     ALREADY_SUBMITTED: 'Esta solicitud ya fue enviada.',
     FILE_TOO_LARGE: 'El archivo es demasiado grande.',
-    INVALID_FILE_TYPE: 'Solo se permiten archivos JPG, PNG o PDF.',
+    INVALID_FILE_TYPE: 'Este formato de archivo no se acepta para este documento.',
+    EMPTY_FILE: 'El archivo está vacío. Elige otro archivo.',
+    FILE_TOO_SMALL: 'El archivo es más pequeño que el tamaño mínimo para este documento.',
+    TOTAL_SIZE_EXCEEDED: 'Tus documentos superarían el total permitido de 100 MB. Elimina un archivo o elige uno más pequeño.',
     PERSONAL_INFO_INCOMPLETE: 'Completa tu información personal.',
     DOCUMENTS_MISSING: 'Sube todos los documentos obligatorios.',
     DOCUMENT_LOCKED: 'Este documento ya fue verificado y ya no se puede cambiar.',
     DECLARATION_REQUIRED: 'Debes aceptar la declaración.',
     REQUEST_INCOMPLETE: 'Ingresa el monto y el plazo de tu crédito.',
+    EXISTING_CUSTOMER: 'Este correo ya pertenece a un cliente de Optima.',
+    CUSTOMER_NOT_FOUND: 'No encontramos un cliente con este correo y DUI.',
     GENERIC_ERROR: 'Algo salió mal. Intenta de nuevo en un momento.'
 };
 
@@ -676,13 +819,12 @@ export const OPTIONS = {
         { value: 'Divorced', en: 'Divorced', es: 'Divorciado(a)' },
         { value: 'Widowed', en: 'Widowed', es: 'Viudo(a)' }
     ],
+    // Optima's customer segments (optima.com.sv). category = the product catalog category they borrow from.
     employmentType: [
-        { value: 'Business Owner', en: 'Business owner', es: 'Dueño(a) de negocio' },
-        { value: 'Employed', en: 'Employed', es: 'Asalariado(a)' },
-        { value: 'Self-employed', en: 'Self-employed', es: 'Independiente' },
-        { value: 'Retired', en: 'Retired', es: 'Jubilado(a)' },
-        { value: 'Student', en: 'Student', es: 'Estudiante' },
-        { value: 'Other', en: 'Other', es: 'Otro' }
+        { value: 'Micro-business', category: 'Business', en: 'Micro-business (Negocios)', es: 'Negocio – microempresa' },
+        { value: 'SME - Individual', category: 'Business', en: 'Small or medium business – individual (persona natural)', es: 'Empresa – persona natural' },
+        { value: 'SME - Company', category: 'Business', en: 'Small or medium business – company (persona jurídica)', es: 'Empresa – persona jurídica' },
+        { value: 'Individual', category: 'Personal', en: 'Individual (Personas)', es: 'Persona' }
     ],
     department: [
         { value: 'Ahuachapan', en: 'Ahuachapán', es: 'Ahuachapán' },

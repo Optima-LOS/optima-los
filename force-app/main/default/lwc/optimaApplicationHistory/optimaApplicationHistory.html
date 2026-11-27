@@ -4,7 +4,7 @@
             <div class="panel-head">
                 <h2 class="panel-title">
                     <span class="title-tile"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon></span>
-                    <span>Application Form History</span>
+                    <span>{L.title}</span>
                 </h2>
                 <span class="panel-meta">{countLabel}</span>
             </div>
@@ -14,11 +14,11 @@
                     <table class="hist">
                         <thead>
                             <tr>
-                                <th scope="col">Date</th>
-                                <th scope="col">Field</th>
-                                <th scope="col">User</th>
-                                <th scope="col">Original Value</th>
-                                <th scope="col">New Value</th>
+                                <th scope="col">{L.date}</th>
+                                <th scope="col">{L.field}</th>
+                                <th scope="col">{L.user}</th>
+                                <th scope="col">{L.originalValue}</th>
+                                <th scope="col">{L.newValue}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -38,10 +38,10 @@
                     </table>
                 </div>
                 <template lwc:if={canShowMore}>
-                    <button type="button" class="more" onclick={showAll}>View all {changes.length} changes</button>
+                    <button type="button" class="more" onclick={showAll}>{viewAllLabel}</button>
                 </template>
             </template>
-            <template lwc:elseif={loaded}><p class="muted">No changes recorded yet.</p></template>
+            <template lwc:elseif={loaded}><p class="muted">{L.noChanges}</p></template>
         </section>
     </div>
 </template>

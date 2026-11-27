@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Language_Menu__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>On = every call starts with a menu: press 1 or say English, press 2 or say Spanish. Off = every call uses the default Language.</description>
+    <label>Language Menu</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

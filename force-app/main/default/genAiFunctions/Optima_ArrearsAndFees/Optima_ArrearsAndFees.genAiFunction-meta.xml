@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Overdue amount, days late, unpaid fees and the amount to bring one of the verified customer&apos;s own loans up to date. Only after the mobile code check.</description>
+    <developerName>Optima_ArrearsAndFees</developerName>
+    <invocationTarget>OptimaArrearsAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_ArrearsAndFees</localDeveloperName>
+    <masterLabel>Get Optima Arrears and Fees</masterLabel>
+    <progressIndicatorMessage>Checking overdue amounts and fees</progressIndicatorMessage>
+</GenAiFunction>

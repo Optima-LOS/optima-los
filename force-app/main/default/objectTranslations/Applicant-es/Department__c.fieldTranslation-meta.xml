@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Departamento</label>
+    <name>Department__c</name>
+    <picklistValues>
+        <masterLabel>Ahuachapán</masterLabel>
+        <translation><!-- Ahuachapán --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cabañas</masterLabel>
+        <translation><!-- Cabañas --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Chalatenango</masterLabel>
+        <translation><!-- Chalatenango --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cuscatlán</masterLabel>
+        <translation><!-- Cuscatlán --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>La Libertad</masterLabel>
+        <translation><!-- La Libertad --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>La Paz</masterLabel>
+        <translation><!-- La Paz --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>La Unión</masterLabel>
+        <translation><!-- La Unión --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Morazán</masterLabel>
+        <translation><!-- Morazán --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>San Miguel</masterLabel>
+        <translation><!-- San Miguel --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>San Salvador</masterLabel>
+        <translation><!-- San Salvador --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>San Vicente</masterLabel>
+        <translation><!-- San Vicente --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Santa Ana</masterLabel>
+        <translation><!-- Santa Ana --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sonsonate</masterLabel>
+        <translation><!-- Sonsonate --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Usulután</masterLabel>
+        <translation><!-- Usulután --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

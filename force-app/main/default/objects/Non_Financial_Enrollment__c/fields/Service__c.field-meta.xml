@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Service__c</fullName>
+    <label>Service</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Taller de Educación Financiera</fullName>
+                <default>false</default>
+                <label>Taller de Educación Financiera</label>
+            </value>
+            <value>
+                <fullName>Asesoría Empresarial</fullName>
+                <default>false</default>
+                <label>Asesoría Empresarial</label>
+            </value>
+            <value>
+                <fullName>Pagos Digitales</fullName>
+                <default>false</default>
+                <label>Pagos Digitales</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

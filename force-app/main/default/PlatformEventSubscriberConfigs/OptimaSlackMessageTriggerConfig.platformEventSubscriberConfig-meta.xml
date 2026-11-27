@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PlatformEventSubscriberConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <batchSize>20</batchSize>
+    <masterLabel>Optima Slack Message Trigger Config</masterLabel>
+    <numPartitions>1</numPartitions>
+    <partitionKey>EventUuid</partitionKey>
+    <platformEventConsumer>OptimaSlackMessageTrigger</platformEventConsumer>
+    <user>mahesh.cheegiti@theksquaregroup.com.demo</user>
+</PlatformEventSubscriberConfig>

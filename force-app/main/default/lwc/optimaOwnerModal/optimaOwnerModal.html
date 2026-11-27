@@ -1,0 +1,65 @@
+<template>
+    <lightning-modal-body>
+        <div class="shell">
+            <header class="m-head">
+                <span class="m-icon"><lightning-icon icon-name="utility:change_owner" size="small"></lightning-icon></span>
+                <div class="m-titles">
+                    <p class="m-kicker">{L.kicker}</p>
+                    <h2 class="m-title">{applicationName}</h2>
+                    <p class="m-sub">{L.sub}</p>
+                </div>
+            </header>
+
+            <div class="m-content">
+                <template lwc:if={errorMessage}>
+                    <div class="m-error" role="alert">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        <span>{errorMessage}</span>
+                    </div>
+                </template>
+
+                <lightning-input type="search" label={L.searchLabel} variant="label-hidden"
+                    placeholder={L.searchPlaceholder} value={search}
+                    onchange={handleSearch} class="owner-search"></lightning-input>
+
+                <template lwc:if={loading}>
+                    <div class="owner-loading"><lightning-spinner alternative-text={L.loadingOwners} size="small"></lightning-spinner></div>
+                </template>
+                <template lwc:else>
+                    <ul class="owner-list" role="listbox" aria-label={L.newOwnerList}>
+                        <template for:each={rows} for:item="o">
+                            <li key={o.id}>
+                                <button type="button" class={o.cls} data-id={o.id} onclick={pick} disabled={o.current}
+                                    role="option" aria-selected={o.selected}>
+                                    <span class={o.avatarCls}>{o.initials}</span>
+                                    <span class="owner-main">
+                                        <span class="owner-name">{o.label}</span>
+                                        <span class="owner-detail">{o.detail}</span>
+                                    </span>
+                                    <template lwc:if={o.current}><span class="owner-tag">{L.currentOwner}</span></template>
+                                    <template lwc:elseif={o.selected}>
+                                        <lightning-icon icon-name="utility:check" size="x-small" class="owner-check"></lightning-icon>
+                                    </template>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                    <template lwc:if={hiddenCount}><p class="owner-more">{moreText}</p></template>
+                    <template lwc:if={noMatch}><p class="owner-more">{noMatchText}</p></template>
+                </template>
+
+                <p class="m-label owner-note-label">{L.noteLabel}</p>
+                <lightning-textarea label={L.note} variant="label-hidden" value={note} onchange={handleNote}
+                    max-length="2000" placeholder={L.notePlaceholder}></lightning-textarea>
+            </div>
+
+            <footer class="m-foot">
+                <p class="m-foot-note">{footNote}</p>
+                <div class="m-actions">
+                    <button type="button" class="btn btn-ghost" onclick={cancel} disabled={saving}>{L.cancel}</button>
+                    <button type="button" class="btn btn-primary" onclick={save} disabled={saveDisabled}>{saveLabel}</button>
+                </div>
+            </footer>
+        </div>
+    </lightning-modal-body>
+</template>

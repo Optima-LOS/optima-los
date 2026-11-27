@@ -1,0 +1,427 @@
+<template>
+    <div class="rec">
+        <template lwc:if={loading}>
+            <div class="surface loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="surface note note-danger">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={c}>
+            <!-- Header -->
+            <section class="surface head">
+                <div class="head-row">
+                    <div class="identity">
+                        <div class="avatar" aria-hidden="true">{initials}</div>
+                        <div class="titles">
+                            <p class="kicker">{kicker}</p>
+                            <div class="title-line">
+                                <h1 class="title">{c.name}</h1>
+                                <span class={segmentBadge}>{segmentLabel}</span>
+                                <template lwc:if={hasDocuments}>
+                                    <span class="badge badge-info" title={L.idVerifiedTitle}>{L.idVerified}</span>
+                                </template>
+                            </div>
+                            <p class="subtitle">{subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="head-actions">
+                        <lightning-button-icon icon-name="utility:refresh" variant="border-filled"
+                            alternative-text={L.refresh} title={L.refresh} onclick={load}></lightning-button-icon>
+                        <template lwc:if={c.canEdit}>
+                            <button type="button" class="btn btn-primary btn-with-icon" onclick={openEdit}>
+                                <lightning-icon icon-name="utility:edit" size="xx-small" class="icon-on-dark"></lightning-icon>
+                                <span>{L.edit}</span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                <div class="tabs" role="tablist" aria-label={L.tabsAria}>
+                    <template for:each={tabs} for:item="t">
+                        <button key={t.key} type="button" role="tab" class={t.cls} aria-selected={t.selected}
+                            data-key={t.key} onclick={selectTab}>
+                            <lightning-icon icon-name={t.icon} size="xx-small" class="tab-icon"></lightning-icon>
+                            <span>{t.label}</span>
+                        </button>
+                    </template>
+                </div>
+            </section>
+
+            <!-- Customer 360 -->
+            <template lwc:if={show360}>
+                <template lwc:if={c.hasCore}>
+                    <section class="surface figures">
+                        <div class="figure">
+                            <span class="fig-icon fig-green"><lightning-icon icon-name="utility:moneybag" size="x-small"></lightning-icon></span>
+                            <div class="fig-body">
+                                <p class="label">{L.totalRelationship}</p>
+                                <p class="value">{rel.total}</p>
+                            </div>
+                        </div>
+                        <div class="figure">
+                            <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:currency" size="x-small"></lightning-icon></span>
+                            <div class="fig-body">
+                                <p class="label">{L.loanBalance}</p>
+                                <p class="value">{rel.loans}</p>
+                                <p class="hint">{installmentsText}<template lwc:if={hasPaymentLoad}> · <span class={paymentLoadClass} title={L.paymentLoadTitle}>{paymentLoadOfSales}</span></template></p>
+                            </div>
+                        </div>
+                        <div class="figure">
+                            <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:product_consumed" size="x-small"></lightning-icon></span>
+                            <div class="fig-body">
+                                <p class="label">{L.savings}</p>
+                                <p class="value">{rel.savings}</p>
+                            </div>
+                        </div>
+                        <div class="figure">
+                            <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:lock" size="x-small"></lightning-icon></span>
+                            <div class="fig-body">
+                                <p class="label">{L.timeDepositsDpf}</p>
+                                <p class="value">{rel.deposits}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="surface mix" aria-label={L.mixAria}>
+                        <div class="mix-bar">
+                            <template for:each={mix} for:item="m">
+                                <span key={m.key} class={m.cls} style={m.style} title={m.title}></span>
+                            </template>
+                        </div>
+                        <ul class="mix-legend">
+                            <template for:each={mix} for:item="m">
+                                <li key={m.key}><span class={m.dot}></span>{m.label} <strong>{m.pct}</strong> <span class="hint">{m.amount}</span></li>
+                            </template>
+                        </ul>
+                    </section>
+
+                    <template lwc:if={hasAlerts}>
+                        <ul class="alerts" aria-label={L.alertsAria}>
+                            <template for:each={alertRows} for:item="a">
+                                <li key={a.key} class={a.cls}>
+                                    <lightning-icon icon-name={a.icon} size="xx-small"></lightning-icon>
+                                    <span>{a.text}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+
+                    <section class={nbaClass}>
+                        <lightning-icon icon-name={nbaIcon} size="x-small" class="nba-icon"></lightning-icon>
+                        <div class="nba-body">
+                            <p class="label">{L.nbaLabel}</p>
+                            <p class="nba-title">{nbaTitle}</p>
+                            <template lwc:if={c.nextBestActionReason}><p class="hint">{c.nextBestActionReason}</p></template>
+                        </div>
+                        <template lwc:if={c.nextBestAction}>
+                            <template lwc:if={followUpId}>
+                                <button type="button" class="btn btn-ghost btn-with-icon nba-action" data-id={followUpId} data-object="Task" onclick={openRecord}>
+                                    <lightning-icon icon-name="utility:check" size="xx-small" class="icon-navy"></lightning-icon>
+                                    <span>{L.taskCreated}</span>
+                                </button>
+                            </template>
+                            <template lwc:else>
+                                <button type="button" class="btn btn-primary btn-with-icon nba-action" disabled={creatingTask} onclick={createFollowUp}>
+                                    <lightning-icon icon-name="utility:task" size="xx-small" class="icon-on-dark"></lightning-icon>
+                                    <span>{L.createFollowUp}</span>
+                                </button>
+                            </template>
+                        </template>
+                    </section>
+
+                    <section class="columns">
+                        <div class="stack">
+                            <div class="surface panel">
+                                <div class="panel-head">
+                                    <h2 class="panel-title">
+                                        <lightning-icon icon-name="utility:currency" size="x-small" class="title-icon"></lightning-icon>
+                                        <span>{L.loans}</span>
+                                    </h2>
+                                    <span class="panel-meta">{loanCount}</span>
+                                </div>
+                                <template lwc:if={hasLoans}>
+                                    <ul class="app-list">
+                                        <template for:each={loanRows} for:item="l">
+                                            <li key={l.id} class="core-row">
+                                                <div class="core-top">
+                                                    <button type="button" class="text-link value-link" data-id={l.id} data-object="FinancialAccount" onclick={openRecord}>{l.title}</button>
+                                                    <span class={l.chipClass}>{l.chip}</span>
+                                                </div>
+                                                <div class="core-figures">
+                                                    <div><p class="label">{L.outstanding}</p><p class="core-value">{l.outstandingText}</p></div>
+                                                    <div><p class="label">{L.original}</p><p class="core-value">{l.principalText}</p></div>
+                                                    <div><p class="label">{L.installment}</p><p class="core-value">{l.installmentText}</p></div>
+                                                    <div><p class="label">{l.dateLabel}</p><p class="core-value">{l.dateText}</p></div>
+                                                </div>
+                                                <template lwc:if={l.hasProgress}>
+                                                    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax={l.term}
+                                                        aria-valuenow={l.paymentsMade} aria-label={L.paymentsMadeAria}>
+                                                        <span class={l.barClass} style={l.barStyle}></span>
+                                                    </div>
+                                                    <p class="hint">{l.progressText}</p>
+                                                </template>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:else><p class="hint">{L.noLoans}</p></template>
+                            </div>
+
+                            <div class="surface panel">
+                                <div class="panel-head">
+                                    <h2 class="panel-title">
+                                        <lightning-icon icon-name="utility:clock" size="x-small" class="title-icon"></lightning-icon>
+                                        <span>{L.timeline}</span>
+                                    </h2>
+                                    <span class="panel-meta">{L.newestFirst}</span>
+                                </div>
+                                <ol class="timeline">
+                                    <template for:each={timelineRows} for:item="e">
+                                        <li key={e.key} class={e.cls}>
+                                            <span class="tl-dot"><lightning-icon icon-name={e.icon} size="xx-small"></lightning-icon></span>
+                                            <div class="tl-body">
+                                                <p class="tl-title">{e.title}<template lwc:if={e.upcoming}> <span class="chip chip-sky">{L.upcoming}</span></template></p>
+                                                <p class="hint">{e.when}<template lwc:if={e.detail}> · {e.detail}</template></p>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="stack">
+                            <div class="surface panel">
+                                <div class="panel-head">
+                                    <h2 class="panel-title">
+                                        <lightning-icon icon-name="utility:product_consumed" size="x-small" class="title-icon"></lightning-icon>
+                                        <span>{L.savingsDeposits}</span>
+                                    </h2>
+                                    <span class="panel-meta">{depositCount}</span>
+                                </div>
+                                <template lwc:if={hasDeposits}>
+                                    <ul class="app-list">
+                                        <template for:each={depositRows} for:item="d">
+                                            <li key={d.id}>
+                                                <button type="button" class="app-row" data-id={d.id} data-object="FinancialAccount" onclick={openRecord}>
+                                                    <span class="app-icon"><lightning-icon icon-name={d.icon} size="x-small"></lightning-icon></span>
+                                                    <span class="app-main">
+                                                        <span class="app-name">{d.title}</span>
+                                                        <span class="hint">{d.detail}</span>
+                                                    </span>
+                                                    <span class="core-amount">{d.balanceText}</span>
+                                                </button>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:else><p class="hint">{L.noDeposits}</p></template>
+                            </div>
+
+                            <div class="surface panel">
+                                <div class="panel-head">
+                                    <h2 class="panel-title">
+                                        <lightning-icon icon-name="utility:education" size="x-small" class="title-icon"></lightning-icon>
+                                        <span>{L.services}</span>
+                                    </h2>
+                                </div>
+                                <template lwc:if={hasServices}>
+                                    <ul class="app-list">
+                                        <template for:each={serviceRows} for:item="s">
+                                            <li key={s.id} class="doc-row">
+                                                <span class="app-icon"><lightning-icon icon-name="utility:education" size="x-small"></lightning-icon></span>
+                                                <span class="app-main">
+                                                    <span class="app-name">{s.service}</span>
+                                                    <template lwc:if={s.detail}><span class="hint">{s.detail}</span></template>
+                                                </span>
+                                                <span class={s.chipClass}>{s.status}</span>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template lwc:else><p class="hint">{L.noServices}</p></template>
+                            </div>
+
+                            <div class="surface panel">
+                                <h2 class="panel-title">
+                                    <lightning-icon icon-name="utility:company" size="x-small" class="title-icon"></lightning-icon>
+                                    <span>{L.relationship}</span>
+                                </h2>
+                                <dl class="facts facts-2col">
+                                    <template for:each={relationshipFacts} for:item="f">
+                                        <div key={f.key}>
+                                            <dt>{f.label}</dt>
+                                            <dd>{f.value}</dd>
+                                        </div>
+                                    </template>
+                                </dl>
+                            </div>
+                        </div>
+                    </section>
+                </template>
+                <template lwc:else>
+                    <section class="surface panel">
+                        <p class="hint">{L.noCore}</p>
+                    </section>
+                </template>
+            </template>
+
+            <template lwc:if={showProfile}>
+            <!-- Numbers -->
+            <section class="surface figures">
+                <div class="figure">
+                    <span class="fig-icon fig-green"><lightning-icon icon-name="utility:moneybag" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">{L.totalApproved}</p>
+                        <p class="value">{totalApproved}</p>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-navy"><lightning-icon icon-name="utility:description" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">{L.applications}</p>
+                        <p class="value">{c.applicationCount}</p>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-sky"><lightning-icon icon-name="utility:clock" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">{L.inReview}</p>
+                        <p class="value">{c.inReview}</p>
+                    </div>
+                </div>
+                <div class="figure">
+                    <span class="fig-icon fig-grey"><lightning-icon icon-name="utility:opportunity" size="x-small"></lightning-icon></span>
+                    <div class="fig-body">
+                        <p class="label">{L.openPipeline}</p>
+                        <p class="value">{openPipeline}</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile + documents | applications + opportunities -->
+            <section class="columns">
+                <div class="stack">
+                    <div class="surface panel">
+                        <h2 class="panel-title">
+                            <lightning-icon icon-name="utility:user" size="x-small" class="title-icon"></lightning-icon>
+                            <span>{profileTitle}</span>
+                        </h2>
+                        <dl class="facts facts-2col">
+                            <template for:each={facts} for:item="f">
+                                <div key={f.key} class={f.cls}>
+                                    <dt>{f.label}</dt>
+                                    <dd>
+                                        <template lwc:if={f.href}><a class="text-link" href={f.href}>{f.value}</a></template>
+                                        <template lwc:elseif={f.id}>
+                                            <button type="button" class="text-link" data-id={f.id} data-object={f.object} onclick={openRecord}>{f.value}</button>
+                                        </template>
+                                        <template lwc:else>{f.value}</template>
+                                    </dd>
+                                </div>
+                            </template>
+                        </dl>
+                    </div>
+
+                    <template lwc:if={c.isPerson}>
+                        <div class="surface panel">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:store" size="x-small" class="title-icon"></lightning-icon>
+                                <span>{L.business}</span>
+                            </h2>
+                            <dl class="facts facts-2col">
+                                <template for:each={businessFacts} for:item="f">
+                                    <div key={f.key} class={f.cls}>
+                                        <dt>{f.label}</dt>
+                                        <dd>{f.value}</dd>
+                                    </div>
+                                </template>
+                            </dl>
+                        </div>
+                    </template>
+
+                    <div class="surface panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:identity" size="x-small" class="title-icon"></lightning-icon>
+                                <span>{L.identityDocuments}</span>
+                            </h2>
+                            <span class="panel-meta">{L.masked}</span>
+                        </div>
+                        <template lwc:if={hasDocuments}>
+                            <ul class="app-list">
+                                <template for:each={c.documents} for:item="d">
+                                    <li key={d.id} class="doc-row">
+                                        <span class="app-icon"><lightning-icon icon-name="utility:identity" size="x-small"></lightning-icon></span>
+                                        <span class="app-main">
+                                            <span class="app-name">{d.label} <span class="mono">{d.masked}</span></span>
+                                            <span class="hint">{d.issuer}</span>
+                                        </span>
+                                        <span class="chip chip-green">{L.verified}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else><p class="hint">{L.noDocuments}</p></template>
+                    </div>
+                </div>
+
+                <div class="stack">
+                    <div class="surface panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:description" size="x-small" class="title-icon"></lightning-icon>
+                                <span>{L.loanApplications}</span>
+                            </h2>
+                            <span class="panel-meta">{applicationTotal}</span>
+                        </div>
+                        <template lwc:if={hasApplications}>
+                            <ul class="app-list">
+                                <template for:each={applicationRows} for:item="a">
+                                    <li key={a.id}>
+                                        <button type="button" class="app-row" data-id={a.id} data-object="ApplicationForm" onclick={openRecord}>
+                                            <span class="app-icon"><lightning-icon icon-name="utility:description" size="x-small"></lightning-icon></span>
+                                            <span class="app-main">
+                                                <span class="app-name">{a.name} · {a.productName}</span>
+                                                <span class="hint">{a.detail}</span>
+                                            </span>
+                                            <span class={a.chipClass}>{a.statusLabel}</span>
+                                        </button>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else><p class="hint">{L.noApplications}</p></template>
+                    </div>
+
+                    <div class="surface panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">
+                                <lightning-icon icon-name="utility:opportunity" size="x-small" class="title-icon"></lightning-icon>
+                                <span>{L.opportunities}</span>
+                            </h2>
+                            <span class="panel-meta">{opportunityTotal}</span>
+                        </div>
+                        <template lwc:if={hasOpportunities}>
+                            <ul class="app-list">
+                                <template for:each={opportunityRows} for:item="o">
+                                    <li key={o.id}>
+                                        <button type="button" class="app-row" data-id={o.id} data-object="Opportunity" onclick={openRecord}>
+                                            <span class="app-icon"><lightning-icon icon-name="utility:opportunity" size="x-small"></lightning-icon></span>
+                                            <span class="app-main">
+                                                <span class="app-name">{o.name}</span>
+                                                <span class="hint">{o.detail}</span>
+                                            </span>
+                                            <span class={o.chipClass}>{o.stageLabel}</span>
+                                        </button>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template lwc:else><p class="hint">{L.noOpportunities}</p></template>
+                    </div>
+                </div>
+            </section>
+            </template>
+        </template>
+    </div>
+</template>

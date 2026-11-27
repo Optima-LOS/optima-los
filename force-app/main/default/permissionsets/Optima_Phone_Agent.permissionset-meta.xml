@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Assign to the Opti agent user (EinsteinServiceAgent User). Lets Opti text a phone caller the link to the application it created on the call (Twilio credential).</description>
+    <externalCredentialPrincipalAccesses>
+        <enabled>true</enabled>
+        <externalCredentialPrincipal>Optima_Twilio_Credential-Optima_Twilio_Principal</externalCredentialPrincipal>
+    </externalCredentialPrincipalAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Optima Phone Agent</label>
+</PermissionSet>

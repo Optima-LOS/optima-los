@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sorted>false</sorted>
+    <standardValue>
+        <fullName>Savings</fullName>
+        <default>false</default>
+        <label>Savings</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Checking</fullName>
+        <default>false</default>
+        <label>Checking</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Credit Card</fullName>
+        <default>false</default>
+        <label>Credit Card</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Mortgage</fullName>
+        <default>false</default>
+        <label>Mortgage</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Automotive Loan</fullName>
+        <default>false</default>
+        <label>Automotive Loan</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Automotive Lease</fullName>
+        <default>false</default>
+        <label>Automotive Lease</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Loan</fullName>
+        <default>false</default>
+        <label>Loan</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Investment Account</fullName>
+        <default>false</default>
+        <label>Investment Account</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Home Equity Line of Credit</fullName>
+        <default>false</default>
+        <label>Home Equity Line of Credit</label>
+    </standardValue>
+    <standardValue>
+        <fullName>Time Deposit</fullName>
+        <default>false</default>
+        <label>Time Deposit</label>
+    </standardValue>
+</StandardValueSet>

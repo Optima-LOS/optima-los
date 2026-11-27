@@ -1,5 +1,19 @@
 import { LightningElement, api } from 'lwc';
 import getHistory from '@salesforce/apex/OptimaApplicationRecordController.getHistory';
+import { makeT, valueLabel, isSpanish } from 'c/optimaLosI18n';
+import LABELS from './labels';
+
+const t = makeT(LABELS);
+const L = isSpanish ? { ...LABELS.en, ...LABELS.es } : LABELS.en;
+const STEP_ES = { personal: 'datos personales', documents: 'documentos', review: 'revisión' };
+const LOCAL_ES = { true: 'Sí', false: 'No', Expired: 'Vencido', Locked: 'Bloqueado' };
+// Spanish users see stored values (statuses, picklists, steps) translated; free text passes through unchanged.
+const displayValue = (field, v) => {
+    if (!isSpanish || v == null || v === '') return v;
+    if (field === 'Current_Step__c' && STEP_ES[v]) return STEP_ES[v];
+    if (LOCAL_ES[v] != null) return LOCAL_ES[v];
+    return valueLabel(v);
+};
 
 const PAGE = 10;
 
@@ -20,13 +34,21 @@ export default class OptimaApplicationHistory extends LightningElement {
     showingAll = false;
     errorMessage;
 
+    get L() {
+        return L;
+    }
+
+    get viewAllLabel() {
+        return t('viewAll', { count: this.changes.length });
+    }
+
     connectedCallback() {
         getHistory({ recordId: this.recordId })
             .then((result) => {
                 this.changes = result || [];
             })
             .catch((e) => {
-                this.errorMessage = e?.body?.message || 'Could not load the history.';
+                this.errorMessage = e?.body?.message || t('loadError');
             })
             .finally(() => {
                 this.loaded = true;
@@ -53,9 +75,10 @@ export default class OptimaApplicationHistory extends LightningElement {
                 ...c,
                 icon,
                 iconClass,
+                fieldLabel: c.field === 'created' ? t('recordCreated') : c.fieldLabel,
                 hasValues: c.field !== 'created',
-                oldText: c.field === 'created' ? '' : c.oldValue || '—',
-                newText: c.field === 'created' ? '' : c.newValue || '—'
+                oldText: c.field === 'created' ? '' : displayValue(c.field, c.oldValue) || '—',
+                newText: c.field === 'created' ? '' : displayValue(c.field, c.newValue) || '—'
             };
         });
     }

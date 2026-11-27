@@ -1,0 +1,99 @@
+<template>
+    <lightning-modal-body>
+        <div class="shell">
+            <header class="m-head">
+                <span class="m-icon"><lightning-icon icon-name={icon} size="small"></lightning-icon></span>
+                <div class="m-titles">
+                    <template lwc:if={kicker}><p class="m-kicker">{kicker}</p></template>
+                    <h2 class="m-title">{heading}</h2>
+                    <template lwc:if={subheading}><p class="m-sub">{subheading}</p></template>
+                </div>
+            </header>
+
+            <div class="m-content">
+                <template lwc:if={errorMessage}>
+                    <div class="m-error" role="alert">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        <span>{errorMessage}</span>
+                    </div>
+                </template>
+
+                <template lwc:if={ready}>
+                    <template for:each={sectionViews} for:item="s">
+                        <section key={s.key} class="m-section">
+                            <div class="m-section-head">
+                                <div class="m-section-title-row">
+                                    <span class="m-step">{s.number}</span>
+                                    <div>
+                                        <h3 class="m-section-title">{s.title}</h3>
+                                        <template lwc:if={s.description}><p class="m-section-desc">{s.description}</p></template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-grid">
+                                <template for:each={s.fields} for:item="f">
+                                    <div key={f.name} class={f.cls}>
+                                        <p class="m-label">{f.label}<template lwc:if={f.required}><abbr class="m-req" title={L.required}>*</abbr></template></p>
+
+                                        <template lwc:if={f.isToggle}>
+                                            <button type="button" class="switch-row" role="switch" aria-checked={f.checked}
+                                                aria-label={f.label} data-field={f.name} onclick={toggle} disabled={f.readOnly}>
+                                                <span class="switch"><span class="knob"></span></span>
+                                                <span class="switch-title">{f.stateLabel}</span>
+                                            </button>
+                                        </template>
+                                        <template lwc:elseif={f.isPicklist}>
+                                            <lightning-combobox label={f.label} variant="label-hidden" options={f.options}
+                                                value={f.value} required={f.required} disabled={f.readOnly}
+                                                data-field={f.name} data-validate onchange={handleInput}></lightning-combobox>
+                                        </template>
+                                        <template lwc:elseif={f.isLookup}>
+                                            <lightning-record-picker label={f.label} variant="label-hidden" object-api-name={f.lookupObject}
+                                                value={f.value} required={f.required} disabled={f.readOnly} placeholder={L.search}
+                                                data-field={f.name} data-validate onchange={handleLookup}></lightning-record-picker>
+                                        </template>
+                                        <template lwc:elseif={f.isTextarea}>
+                                            <lightning-textarea label={f.label} variant="label-hidden" value={f.value}
+                                                required={f.required} disabled={f.readOnly} max-length={f.maxLength}
+                                                data-field={f.name} data-validate onchange={handleInput}></lightning-textarea>
+                                        </template>
+                                        <template lwc:elseif={f.isNumber}>
+                                            <lightning-input type="number" label={f.label} variant="label-hidden" value={f.value}
+                                                step={f.step} required={f.required} disabled={f.readOnly}
+                                                data-field={f.name} data-validate onchange={handleInput}></lightning-input>
+                                        </template>
+                                        <template lwc:elseif={f.isDate}>
+                                            <lightning-input type="date" label={f.label} variant="label-hidden" value={f.value}
+                                                required={f.required} disabled={f.readOnly} date-style="medium"
+                                                data-field={f.name} data-validate onchange={handleInput}></lightning-input>
+                                        </template>
+                                        <template lwc:else>
+                                            <lightning-input type={f.inputType} label={f.label} variant="label-hidden" value={f.value}
+                                                required={f.required} disabled={f.readOnly} max-length={f.maxLength}
+                                                data-field={f.name} data-validate onchange={handleInput}></lightning-input>
+                                        </template>
+
+                                        <template lwc:if={f.help}><p class="m-help">{f.help}</p></template>
+                                    </div>
+                                </template>
+                            </div>
+                        </section>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <div class="m-loading"><lightning-spinner alternative-text={L.loading} size="small"></lightning-spinner></div>
+                </template>
+            </div>
+
+            <footer class="m-foot">
+                <p class="m-foot-note">{L.requiredNoteBefore} <span class="m-req">*</span> {L.requiredNoteAfter}</p>
+                <div class="m-actions">
+                    <button type="button" class="btn btn-ghost" onclick={cancel} disabled={saving}>{L.cancel}</button>
+                    <button type="button" class="btn btn-primary" onclick={save} disabled={saveDisabled}>
+                        <template lwc:if={saving}><span class="spinner" aria-hidden="true"></span></template>{saveLabel}
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </lightning-modal-body>
+</template>

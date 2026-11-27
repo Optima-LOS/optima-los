@@ -13,6 +13,7 @@
             <property name="homePath" type="String" label="Home page path" default="/" />
             <property name="resumePath" type="String" label="Resume application page path" default="/resumeapplication" />
             <property name="applicationPath" type="String" label="Application form page path (used in the emailed link)" default="/applicationform" />
+            <property name="existingCustomerPath" type="String" label="Existing customer page path" default="/existingcustomer" />
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

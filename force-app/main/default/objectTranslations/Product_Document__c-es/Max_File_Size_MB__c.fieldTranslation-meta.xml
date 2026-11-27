@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Largest file, in MB, accepted for this document (up to 20). Photos are compressed before upload; PDFs are also limited by the portal&apos;s PDF limit. --></help>
+    <label><!-- Max File Size (MB) --></label>
+    <name>Max_File_Size_MB__c</name>
+</CustomFieldTranslation>

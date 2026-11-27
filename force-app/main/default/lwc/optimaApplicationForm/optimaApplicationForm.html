@@ -44,6 +44,29 @@
                     <span class="o-chip o-chip-navy">{statusLabel}</span>
                 </header>
 
+                <template lwc:if={needsMoreInfo}>
+                    <div class="info-request o-fade-up" role="status">
+                        <div class="info-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M12 8v5"></path><path d="M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg>
+                        </div>
+                        <div class="info-body">
+                            <h2 class="info-title">{L.moreInfoTitle}</h2>
+                            <p class="info-text">{L.moreInfoText}</p>
+                            <template lwc:if={app.informationRequested}>
+                                <p class="info-items">{app.informationRequested}</p>
+                            </template>
+                            <template lwc:if={hasRejectedDocs}>
+                                <p class="info-label">{L.moreInfoDocs}</p>
+                                <ul class="info-list">
+                                    <template for:each={rejectedDocNames} for:item="d">
+                                        <li key={d}>{d}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
                 <ol class="stepper">
                     <template for:each={steps} for:item="step">
                         <li key={step.key} class={step.cssClass}>
@@ -68,7 +91,7 @@
 
                         <template lwc:if={isPersonalStep}>
                             <h2 class="o-h3 step-title">{L.stepPersonal}</h2>
-                            <c-optima-personal-info applicant={app.applicant} product={app.product} request={requestDetails} product-detail-path={productDetailPath} saving={saving} onsave={handleSavePersonal}></c-optima-personal-info>
+                            <c-optima-personal-info applicant={app.applicant} product={app.product} request={requestDetails} product-detail-path={productDetailPath} saving={saving} onsave={handleSavePersonal} onproductpreview={handleProductPreview}></c-optima-personal-info>
                         </template>
 
                         <template lwc:if={isDocumentsStep}>
@@ -109,7 +132,7 @@
                                         <li key={doc.id}>
                                             <span class={doc.dotClass}></span>
                                             <span class="review-doc-name">{doc.name}</span>
-                                            <span class="o-small">{doc.statusLabel}</span>
+                                            <span class={doc.statusClass}>{doc.statusLabel}</span>
                                         </li>
                                     </template>
                                 </ul>
@@ -154,14 +177,12 @@
                                 <h2 class="o-h3">{productName}</h2>
                                 <dl>
                                     <div><dt>{L.applicationNumber}</dt><dd>{app.applicationNumber}</dd></div>
-                                    <template lwc:if={isLoan}>
+                                    <template lwc:if={summaryIsLoan}>
                                         <div><dt>{L.amount}</dt><dd>{requestedAmountLabel}</dd></div>
                                         <div><dt>{L.term}</dt><dd>{termLabel}</dd></div>
                                     </template>
-                                    <template lwc:else>
-                                        <template lwc:if={initialDepositLabel}>
-                                            <div><dt>{L.initialDeposit}</dt><dd>{initialDepositLabel}</dd></div>
-                                        </template>
+                                    <template lwc:elseif={summaryShowsDeposit}>
+                                        <div><dt>{L.initialDeposit}</dt><dd>{initialDepositLabel}</dd></div>
                                     </template>
                                     <div><dt>{L.status}</dt><dd>{statusLabel}</dd></div>
                                 </dl>

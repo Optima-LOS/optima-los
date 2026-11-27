@@ -22,6 +22,7 @@ private class LoanReviewServiceTest {
             User officer = newUser(OFFICER);
             User manager = newUser(MANAGER);
             insert new List<User>{ officer, manager };
+            OptimaTestDataFactory.grantLendingLicenses(new Set<Id>{ officer.Id, manager.Id });
 
             Map<String, Id> ps = new Map<String, Id>();
             for (PermissionSet p : [SELECT Id, Name FROM PermissionSet
@@ -39,14 +40,14 @@ private class LoanReviewServiceTest {
         Lead lead = new Lead(FirstName = 'Jane', LastName = 'Doe', Company = 'Jane Doe', Status = 'New');
         Database.insert(lead, AccessLevel.SYSTEM_MODE);
 
-        Applicant__c applicant = new Applicant__c(Name = 'Jane Doe', First_Name__c = 'Jane', Last_Name__c = 'Doe');
-        Database.insert(applicant, AccessLevel.SYSTEM_MODE);
-
-        Database.insert(new List<Application_Form__c>{
-            new Application_Form__c(Status__c = 'Submitted', Product_Name__c = 'Personal Loan',
-                Requested_Amount__c = 25000, Lead__c = lead.Id, Primary_Applicant__c = applicant.Id),
-            new Application_Form__c(Status__c = 'Rejected', Product_Name__c = 'Closed Loan')
-        }, AccessLevel.SYSTEM_MODE);
+        List<ApplicationForm> forms = new List<ApplicationForm>{
+            new ApplicationForm(Status__c = 'Submitted', Product_Name__c = 'Personal Loan',
+                Requested_Amount__c = 25000, Lead__c = lead.Id),
+            new ApplicationForm(Status__c = 'Rejected', Product_Name__c = 'Closed Loan')
+        };
+        Database.insert(forms, AccessLevel.SYSTEM_MODE);
+        OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ forms[0] },
+            new Applicant(FirstName = 'Jane', LastName = 'Doe'));
     }
 
     private static User newUser(String role) {
@@ -63,24 +64,26 @@ private class LoanReviewServiceTest {
         return [SELECT Id FROM User WHERE UserName LIKE :('optima.' + role + '.%') LIMIT 1];
     }
 
-    private static Application_Form__c app(String productName) {
+    private static ApplicationForm app(String productName) {
         return [
-            SELECT Id, Name, Status__c, Approved_Amount__c, Converted_Account__c, Rejection_Reason__c,
+            SELECT Id, Name, Status__c, Approved_Amount__c, AccountId, Rejection_Reason__c,
                 Information_Requested__c, Officer_Reviewed_By__c, Officer_Comments__c,
                 Manager_Reviewed_By__c, Lead__r.Status, Lead__r.IsConverted
-            FROM Application_Form__c WHERE Product_Name__c = :productName WITH SYSTEM_MODE
+            FROM ApplicationForm WHERE Product_Name__c = :productName WITH SYSTEM_MODE
         ];
     }
 
     private static List<Application_Review__c> reviews(Id appId) {
         return [SELECT Action__c, Review_Stage__c, Previous_Status__c, New_Status__c, Reviewed_By__c
-                FROM Application_Review__c WHERE Application_Form__c = :appId WITH SYSTEM_MODE ORDER BY Name];
+                FROM Application_Review__c WHERE Application__c = :appId WITH SYSTEM_MODE ORDER BY Name];
     }
 
     @IsTest
     static void fullApprovalPathOfficerThenManager() {
         Test.setMock(HttpCalloutMock.class, new SlackOk());
-        String appNumber = app('Personal Loan').Name;
+        ApplicationForm personal = app('Personal Loan');
+        String appNumber = personal.Name;
+        Database.update(new ApplicationForm(Id = personal.Id, Credit_Grade__c = 'B'), AccessLevel.SYSTEM_MODE);
         User officer = userFor(OFFICER);
         User manager = userFor(MANAGER);
 
@@ -100,14 +103,16 @@ private class LoanReviewServiceTest {
         }
         Test.stopTest();
 
-        Application_Form__c after = app('Personal Loan');
+        ApplicationForm after = app('Personal Loan');
         Assert.areEqual('Approved', after.Status__c);
         Assert.areEqual(20000, after.Approved_Amount__c);
         Assert.areEqual(officer.Id, after.Officer_Reviewed_By__c);
         Assert.areEqual('Income verified', after.Officer_Comments__c);
         Assert.areEqual(manager.Id, after.Manager_Reviewed_By__c);
-        Assert.isTrue(after.Lead__r.IsConverted, 'Lead converted on final approval');
-        Assert.isNotNull(after.Converted_Account__c, 'Account linked to application');
+        // Officers and managers can't convert leads themselves (no Person Account record type): approval either
+        // links the customer straight away or hands it to the integration user, and never fails because of it.
+        Assert.isTrue(after.AccountId != null || OptimaCustomerService.lastRequested.contains(after.Id),
+            'customer linked or requested: ' + OptimaCustomerService.lastError);
 
         List<Application_Review__c> history = reviews(after.Id);
         Assert.areEqual(2, history.size());
@@ -120,7 +125,7 @@ private class LoanReviewServiceTest {
     @IsTest
     static void officerCannotMakeManagerDecision() {
         Test.setMock(HttpCalloutMock.class, new SlackOk());
-        Application_Form__c a = app('Personal Loan');
+        ApplicationForm a = app('Personal Loan');
         a.Status__c = 'Pending Manager Approval';
         Database.update(a, AccessLevel.SYSTEM_MODE);
 
@@ -166,7 +171,7 @@ private class LoanReviewServiceTest {
             Assert.isTrue(ok.success, ok.result);
         }
 
-        Application_Form__c after = app('Personal Loan');
+        ApplicationForm after = app('Personal Loan');
         Assert.areEqual('Rejected', after.Status__c);
         Assert.areEqual('Income could not be verified', after.Rejection_Reason__c);
         Assert.areEqual(LoanReviewService.LEAD_DISQUALIFIED_STATUS, after.Lead__r.Status);
@@ -186,7 +191,7 @@ private class LoanReviewServiceTest {
             Assert.isTrue(res.success, res.result);
         }
 
-        Application_Form__c after = app('Personal Loan');
+        ApplicationForm after = app('Personal Loan');
         Assert.areEqual('More Information Required', after.Status__c);
         Assert.areEqual('Last 3 months of pay stubs', after.Information_Requested__c);
         Assert.areEqual('More Information Requested', reviews(after.Id)[0].Action__c);
@@ -211,7 +216,7 @@ private class LoanReviewServiceTest {
     @IsTest
     static void invalidAmountIsRejectedNotDefaulted() {
         Test.setMock(HttpCalloutMock.class, new SlackOk());
-        Application_Form__c a = app('Personal Loan');
+        ApplicationForm a = app('Personal Loan');
         a.Status__c = 'Pending Manager Approval';
         Database.update(a, AccessLevel.SYSTEM_MODE);
 
@@ -233,6 +238,40 @@ private class LoanReviewServiceTest {
             LoanReviewService.Outcome o = LoanReviewService.approveForManagerReview('APP-999999', null);
             Assert.isFalse(o.success);
             Assert.isTrue(o.message.contains('No loan application "APP-999999"'), o.message);
+        }
+    }
+
+    @IsTest
+    static void recordPageMessagesFollowSpanishLanguage() {
+        String appNumber = app('Closed Loan').Name;
+        OptimaLosI18n.languageOverride = 'es';
+        System.runAs(userFor(OFFICER)) {
+            // Agent, Slack and Copilot callers keep English even for Spanish users.
+            LoanReviewService.Outcome english = LoanReviewService.approveForManagerReview(appNumber, null);
+            Assert.isTrue(english.message.startsWith('Not completed.'), english.message);
+
+            LoanReviewService.localizeMessages = true;
+            LoanReviewService.Outcome spanish = LoanReviewService.approveForManagerReview(appNumber, null);
+            Assert.isFalse(spanish.success);
+            Assert.isTrue(spanish.message.startsWith('No completado.'), spanish.message);
+            Assert.isTrue(spanish.message.contains('está Rechazada'), spanish.message);
+            Assert.isTrue(spanish.message.endsWith('No se realizó ningún cambio.'), spanish.message);
+
+            LoanReviewService.Outcome noReason = LoanReviewService.reject(appNumber, ' ');
+            Assert.isTrue(noReason.message.contains('Se requiere un motivo de rechazo.'), noReason.message);
+        }
+    }
+
+    @IsTest
+    static void spanishSuccessMessageForRecordPage() {
+        Test.setMock(HttpCalloutMock.class, new SlackOk());
+        String appNumber = app('Personal Loan').Name;
+        OptimaLosI18n.languageOverride = 'es';
+        LoanReviewService.localizeMessages = true;
+        System.runAs(userFor(OFFICER)) {
+            LoanReviewService.Outcome o = LoanReviewService.requestMoreInformation(appNumber, 'Constancia de ingresos');
+            Assert.isTrue(o.success, o.message);
+            Assert.isTrue(o.message.startsWith('Se solicitó más información para ' + appNumber), o.message);
         }
     }
 }

@@ -13,19 +13,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>First_Name__c</fullName>
+                <fullName>FirstName</fullName>
                 <default>false</default>
-                <label>First Name</label>
+                <label>Applicant First Name</label>
             </value>
             <value>
-                <fullName>Last_Name__c</fullName>
+                <fullName>LastName</fullName>
                 <default>false</default>
-                <label>Last Name</label>
+                <label>Applicant Last Name</label>
             </value>
             <value>
-                <fullName>Date_of_Birth__c</fullName>
+                <fullName>BirthDate</fullName>
                 <default>false</default>
-                <label>Date of Birth</label>
+                <label>Applicant Date of Birth</label>
             </value>
             <value>
                 <fullName>DUI_Number__c</fullName>
@@ -60,22 +60,22 @@
             <value>
                 <fullName>Monthly_Income__c</fullName>
                 <default>false</default>
-                <label>Monthly Income</label>
+                <label>Monthly Sales / Income</label>
             </value>
             <value>
                 <fullName>Employment_Type__c</fullName>
                 <default>false</default>
-                <label>Employment Type</label>
+                <label>Customer Segment</label>
             </value>
             <value>
                 <fullName>Employer_Business_Name__c</fullName>
                 <default>false</default>
-                <label>Employer or Business Name</label>
+                <label>Business or Company Name</label>
             </value>
             <value>
                 <fullName>Occupation__c</fullName>
                 <default>false</default>
-                <label>Occupation</label>
+                <label>Economic Activity</label>
             </value>
             <value>
                 <fullName>Years_In_Business__c</fullName>
@@ -83,14 +83,44 @@
                 <label>Years in Business</label>
             </value>
             <value>
+                <fullName>Email</fullName>
+                <default>false</default>
+                <label>Applicant Email</label>
+            </value>
+            <value>
+                <fullName>Phone</fullName>
+                <default>false</default>
+                <label>Applicant Phone</label>
+            </value>
+            <value>
+                <fullName>Date_of_Birth__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Date_of_Birth__c</label>
+            </value>
+            <value>
                 <fullName>Email__c</fullName>
                 <default>false</default>
-                <label>Email</label>
+                <isActive>false</isActive>
+                <label>Email__c</label>
+            </value>
+            <value>
+                <fullName>First_Name__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>First_Name__c</label>
+            </value>
+            <value>
+                <fullName>Last_Name__c</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Last_Name__c</label>
             </value>
             <value>
                 <fullName>Mobile_Phone__c</fullName>
                 <default>false</default>
-                <label>Mobile Phone</label>
+                <isActive>false</isActive>
+                <label>Mobile_Phone__c</label>
             </value>
         </valueSetDefinition>
     </valueSet>

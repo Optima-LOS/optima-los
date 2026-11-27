@@ -1,0 +1,22 @@
+{
+  "required" : [ ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "verifiedCustomerId" : {
+      "title" : "verifiedCustomerId",
+      "description" : "Set automatically from the VerifiedCustomerId variable. Never ask the customer for it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "language" : {
+      "title" : "language",
+      "description" : "en for English, es for Spanish. Use the language the customer writes in.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

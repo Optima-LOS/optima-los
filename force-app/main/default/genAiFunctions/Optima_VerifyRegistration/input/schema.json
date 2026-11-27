@@ -1,5 +1,7 @@
 {
-  "required" : [ "verificationKey" ],
+  "required" : [
+    "verificationKey"
+  ],
   "unevaluatedProperties" : false,
   "properties" : {
     "verificationKey" : {
@@ -29,6 +31,13 @@
       "lightning:type" : "lightning__textType",
       "lightning:isPII" : false,
       "copilotAction:isUserInput" : true
+    },
+    "phoneCallId" : {
+      "title" : "phoneCallId",
+      "description" : "Only on a phone call: the Call ID from the [Phone call. Call ID: ...] note at the start of the conversation. Leave empty in chat.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
     }
   },
   "lightning:type" : "lightning__objectType",

@@ -103,3 +103,5 @@
 .facts .fact-wide { grid-column: 1 / -1; }
 .chip-green { background: var(--o-green-soft); color: var(--o-green-dark); }
 @media (max-width: 900px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
+.opp-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.muted { color: #6b6990; font-weight: 400; }

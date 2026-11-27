@@ -1,5 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima applicant page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Applicant_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Applicant</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima application page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Application_Form_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>ApplicationForm</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima lead page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Lead_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Lead</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Optima product page for everyone in the Optima LOS app.</comment>
+        <content>Optima_Product_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Product2</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>Tab</actionName>
+        <comment>Optima LOS home: loan calculator, today&apos;s tasks, events and recent records.</comment>
+        <content>Optima_LOS_Home</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+    </actionOverrides>
     <brand>
         <headerColor>#0A0045</headerColor>
         <logo>optimalogo</logo>
@@ -12,313 +57,18 @@
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
-    <label>Optima LOS</label>
+    <label>Optima LOS (Standard)</label>
     <navType>Standard</navType>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Agentforce Guest License User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Agentforce Guest User Perfil</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Analytics Cloud Integration User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Analytics Cloud Security User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Chatter Free User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Chatter External User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Chatter Moderator User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Customer Community Plus Login Clone</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Customer Community Login User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>ContractManager</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Customer Community Plus Login User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Customer Community Plus User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Customer Community User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Digital Lending Experience Portal Profile</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Admin</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Standard</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>SolutionManager</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Service Supervisor</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>ServiceCloud</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Service Agent</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>SalesforceIQ Integration User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Sales Insights Integration User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Partner Community User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Partner Community Login User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Optima Poc Profile</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Minimum Access - Salesforce</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Minimum Access - API Only Integrations</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>MarketingProfile</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>lendingselfserve Profile</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Knowledge Manager</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Identity User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Guest License User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>External Einstein Agent User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>External Apps Login User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>ESW_MIAW_Channel_1759656140823 Profile</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Einstein Agent User</profile>
-    </profileActionOverrides>
-    <profileActionOverrides>
-        <actionName>View</actionName>
-        <content>Optima_Application_Record_Page</content>
-        <formFactor>Large</formFactor>
-        <pageOrSobjectType>Application_Form__c</pageOrSobjectType>
-        <type>Flexipage</type>
-        <profile>Digital Lending Experience Portal1 Profile</profile>
-    </profileActionOverrides>
     <tabs>standard-home</tabs>
     <tabs>standard-Lead</tabs>
-    <tabs>Application_Form__c</tabs>
-    <tabs>Applicant__c</tabs>
-    <tabs>Application_Document__c</tabs>
+    <tabs>standard-ApplicationForm</tabs>
+    <tabs>standard-Applicant</tabs>
     <tabs>Optima_Email_Verification__c</tabs>
     <tabs>standard-Product2</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Dashboard</tabs>
+    <tabs>Optima_Loan_Journey_Dashboard</tabs>
     <tabs>standard-Account</tabs>
     <uiType>Lightning</uiType>
+    <utilityBar>Optima_LOS_UtilityBar</utilityBar>
 </CustomApplication>

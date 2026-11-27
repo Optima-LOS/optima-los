@@ -49,3 +49,10 @@ $RECYCLE.BIN/
 
 # Full org archive may contain secrets (credentials); keep it local only
 backup/
+
+# Org migration exports (scripts/migration)
+.migration_data/
+
+# Temporary org retrieves
+.retr_*/
+zz_org_retr/

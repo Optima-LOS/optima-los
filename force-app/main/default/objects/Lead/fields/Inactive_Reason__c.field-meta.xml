@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Inactive_Reason__c</fullName>
+    <description>Why the lead was set to Inactivo.</description>
+    <label>Motivo de Inactividad</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Recontactar_90</fullName>
+                <default>false</default>
+                <label>No interesado ahora – recontactar en 90 días</label>
+            </value>
+            <value>
+                <fullName>Sin_Capacidad</fullName>
+                <default>false</default>
+                <label>Sin capacidad de pago</label>
+            </value>
+            <value>
+                <fullName>No_Contactable</fullName>
+                <default>false</default>
+                <label>No contactable</label>
+            </value>
+            <value>
+                <fullName>Ya_Tiene_Credito</fullName>
+                <default>false</default>
+                <label>Ya tiene crédito en otra institución</label>
+            </value>
+            <value>
+                <fullName>Otro</fullName>
+                <default>false</default>
+                <label>Otro</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

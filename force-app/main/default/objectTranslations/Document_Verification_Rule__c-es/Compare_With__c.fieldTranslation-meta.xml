@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Datos del solicitante que el revisor compara con el documento. Déjelo vacío para una verificación visual, como &quot;Legible y vigente&quot;.</help>
+    <label>Comparar con</label>
+    <name>Compare_With__c</name>
+    <picklistValues>
+        <masterLabel>Address</masterLabel>
+        <translation>Dirección</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Date of Birth</masterLabel>
+        <translation>Fecha de nacimiento del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Email</masterLabel>
+        <translation>Correo del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant First Name</masterLabel>
+        <translation>Nombre del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Last Name</masterLabel>
+        <translation>Apellido del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Applicant Phone</masterLabel>
+        <translation>Teléfono del solicitante</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Business or Company Name</masterLabel>
+        <translation>Nombre del negocio o empresa</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Customer Segment</masterLabel>
+        <translation>Segmento de cliente</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>DUI Number</masterLabel>
+        <translation>Número de DUI</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Department</masterLabel>
+        <translation>Departamento</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Economic Activity</masterLabel>
+        <translation>Actividad económica</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Monthly Sales / Income</masterLabel>
+        <translation>Ventas / ingreso mensual</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Municipality</masterLabel>
+        <translation>Municipio</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NIT Number</masterLabel>
+        <translation>Número de NIT</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Nationality</masterLabel>
+        <translation>Nacionalidad</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Years in Business</masterLabel>
+        <translation>Años en el negocio</translation>
+    </picklistValues>
+</CustomFieldTranslation>

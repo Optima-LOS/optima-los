@@ -87,10 +87,13 @@
               "attributes" : {
                 "clientVersion" : "WebV1",
                 "deploymentName" : "MIAW_Channel",
+                "dxpStyle" : {
+                  "isVisible" : true
+                },
                 "hideChatButtonOnLoad" : "Visible",
                 "isExpSiteAuthMode" : false,
-                "scrtUrl" : "https://ksquare7.my.salesforce-scrt.com",
-                "siteEndpoint" : "https://ksquare7.my.site.com/ESWMIAWChannel1759656140823"
+                "scrtUrl" : "https://ksquaresolutionsllc-a.my.salesforce-scrt.com",
+                "siteEndpoint" : "https://ksquaresolutionsllc-a.my.site.com/ESWMIAWChannel1759656140823"
               },
               "definition" : "experience_messaging:embeddedMessaging",
               "id" : "c8697336-06c9-435d-8f05-a0206ca8cd64",

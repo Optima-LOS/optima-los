@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Employment_Type__c</fullName>
-    <label>Employment Type</label>
+    <description>Optima customer segment (optima.com.sv): Negocios (micro-businesses), Empresas (small and medium businesses, persona natural or jurídica) or Personas (individuals). API name kept from the earlier Employment Type field.</description>
+    <label>Customer Segment</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
     <type>Picklist</type>
@@ -9,34 +10,24 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Business Owner</fullName>
+                <fullName>Micro-business</fullName>
                 <default>false</default>
-                <label>Business Owner</label>
+                <label>Negocios – Micro-business</label>
             </value>
             <value>
-                <fullName>Employed</fullName>
+                <fullName>SME - Individual</fullName>
                 <default>false</default>
-                <label>Employed</label>
+                <label>Empresas – Persona natural</label>
             </value>
             <value>
-                <fullName>Self-employed</fullName>
+                <fullName>SME - Company</fullName>
                 <default>false</default>
-                <label>Self-employed</label>
+                <label>Empresas – Persona jurídica</label>
             </value>
             <value>
-                <fullName>Retired</fullName>
+                <fullName>Individual</fullName>
                 <default>false</default>
-                <label>Retired</label>
-            </value>
-            <value>
-                <fullName>Student</fullName>
-                <default>false</default>
-                <label>Student</label>
-            </value>
-            <value>
-                <fullName>Other</fullName>
-                <default>false</default>
-                <label>Other</label>
+                <label>Personas – Individual</label>
             </value>
         </valueSetDefinition>
     </valueSet>

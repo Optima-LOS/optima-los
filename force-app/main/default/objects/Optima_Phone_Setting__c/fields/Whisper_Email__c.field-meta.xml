@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Whisper_Email__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>On = when Olivia asks for the caller&apos;s email, the answer is recorded and transcribed by Groq Whisper (more accurate for email addresses; needs the Groq key in Optima Copilot Setting). Needs a paid Twilio account: recording is blocked on a trial account. Off = Twilio&apos;s own speech recognition, as for every other answer.</description>
+    <label>Whisper for Email</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

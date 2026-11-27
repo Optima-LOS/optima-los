@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Porcentaje del ingreso mensual que representa la cuota del préstamo. Se calcula al consultar la calificación crediticia.</help>
+    <label>Capacidad de pago</label>
+    <name>Repayment_Capacity__c</name>
+</CustomFieldTranslation>

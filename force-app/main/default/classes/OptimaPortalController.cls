@@ -77,6 +77,33 @@ public without sharing class OptimaPortalController {
         }
     }
 
+    /** Existing customer applying again: email + ID number, then the emailed code. */
+    @AuraEnabled
+    public static OptimaPortalModels.OtpChallenge startExistingCustomer(
+        String email,
+        String idNumber,
+        String productCode,
+        String language,
+        String siteUrl,
+        String applicationPath
+    ) {
+        try {
+            return OptimaOtpService.startExistingCustomer(email, idNumber, productCode, language, siteUrl, applicationPath);
+        } catch (Exception e) {
+            throw toAuraException(e);
+        }
+    }
+
+    /** Code problems come back in the result (errorCode), never as exceptions. */
+    @AuraEnabled
+    public static OptimaPortalModels.OtpVerifyResult verifyExistingCustomer(String verificationKey, String code) {
+        try {
+            return OptimaOtpService.verifyExistingCustomer(verificationKey, code);
+        } catch (Exception e) {
+            throw toAuraException(e);
+        }
+    }
+
     @AuraEnabled
     public static OptimaPortalModels.OtpChallenge resendOtp(String verificationKey) {
         try {

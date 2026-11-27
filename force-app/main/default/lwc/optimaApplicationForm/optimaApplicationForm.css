@@ -261,9 +261,11 @@
 }
 
 .review-docs li {
-    display: flex;
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    column-gap: 12px;
+    min-height: 26px;
 }
 
 .review-doc-name {
@@ -273,19 +275,36 @@
 }
 
 .dot {
+    display: block;
     width: 10px;
     height: 10px;
+    margin: 0;
+    padding: 0;
     border-radius: 50%;
     background: var(--o-line);
-    flex-shrink: 0;
 }
 
-.dot.ok {
+.dot.dot-ok {
     background: var(--o-green);
 }
 
-.dot.missing {
+.dot.dot-missing {
     background: var(--o-warning);
+}
+
+.dot.dot-rejected {
+    background: #c62828;
+}
+
+.review-status {
+    font-size: 13px;
+    color: var(--o-muted);
+    white-space: nowrap;
+}
+
+.review-status-rejected {
+    color: #c62828;
+    font-weight: 600;
 }
 
 .missing {
@@ -494,3 +513,30 @@
         padding: 32px 20px;
     }
 }
+/* Optima asked for more information */
+.info-request {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid #f2d9a6;
+    background: #fff8ea;
+}
+.info-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e39a00;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+.info-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.info-body { min-width: 0; display: grid; gap: 4px; }
+.info-title { margin: 0; font-size: 17px; font-weight: 700; color: #0a0045; }
+.info-text { margin: 0; color: #4a4864; font-size: 14px; }
+.info-items { margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; color: #0a0045; font-weight: 600; white-space: pre-line; }
+.info-label { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #8a5a00; }
+.info-list { margin: 2px 0 0; padding-left: 18px; color: #3a3950; font-size: 14px; }

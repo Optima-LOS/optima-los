@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Loan Manager decision: approves an application Pending Manager Approval, records the approved amount and converts the Lead to a customer Account.</description>
+    <developerName>Optima_FinalApproveLoan</developerName>
     <invocationTarget>FinalApproveLoanAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>true</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_FinalApproveLoan</localDeveloperName>
     <masterLabel>Final Approve Loan Application</masterLabel>
 </GenAiFunction>

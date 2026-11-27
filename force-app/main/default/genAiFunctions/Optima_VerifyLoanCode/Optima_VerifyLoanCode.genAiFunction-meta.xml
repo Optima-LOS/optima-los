@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Step 2: checks the verification code the customer typed so they can see their own loans, or emails a new code when resend is true.</description>
+    <developerName>Optima_VerifyLoanCode</developerName>
+    <invocationTarget>OptimaVerifyLoanCodeAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_VerifyLoanCode</localDeveloperName>
+    <masterLabel>Verify Optima Loan Code</masterLabel>
+    <progressIndicatorMessage>Checking your code</progressIndicatorMessage>
+</GenAiFunction>

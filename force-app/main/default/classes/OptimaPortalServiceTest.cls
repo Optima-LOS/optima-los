@@ -3,6 +3,11 @@
  */
 @IsTest
 private class OptimaPortalServiceTest {
+
+    @TestSetup
+    static void createCatalog() {
+        OptimaTestDataFactory.createCatalog();
+    }
     private static Optima_Portal_Setting__mdt settings(String jsonBody) {
         return (Optima_Portal_Setting__mdt) JSON.deserialize(jsonBody, Optima_Portal_Setting__mdt.class);
     }
@@ -30,7 +35,7 @@ private class OptimaPortalServiceTest {
     @IsTest
     static void applyNewTokenSetsHashExpiryAndCounters() {
         OptimaPortalService.settingsCache = settings('{"Token_Validity_Hours__c": 48}');
-        Application_Form__c form = new Application_Form__c(Link_Sent_Count__c = 2);
+        ApplicationForm form = new ApplicationForm(Link_Sent_Count__c = 2);
 
         String token = OptimaTokenService.applyNewToken(form);
 
@@ -201,10 +206,10 @@ private class OptimaPortalServiceTest {
         Assert.areEqual('+503 7012-3456', OptimaPortalService.normalizePhone('(503) 7012-3456'));
         Assert.areEqual('+503 2234-5678', OptimaPortalService.normalizePhone('00503 2234-5678'));
         Assert.areEqual('+503 6123-4567', OptimaPortalService.normalizePhone('6123.4567'));
-        // International numbers are accepted and kept as entered.
-        Assert.areEqual('+1 202 555 0100', OptimaPortalService.normalizePhone(' +1 202 555 0100 '));
-        Assert.areEqual('12345678', OptimaPortalService.normalizePhone('12345678'));
-        for (String invalid : new List<String>{ '123456', '+1 202 555 0100 99999', 'call me', null }) {
+        // El Salvador numbers only: 8 digits starting with 2, 6 or 7.
+        for (String invalid : new List<String>{
+            '123456', '12345678', '80123456', '7012345', '+1 202 555 0100', '+44 7012 3456 7', '9555333234', 'call me', null
+        }) {
             try {
                 OptimaPortalService.normalizePhone(invalid);
                 Assert.fail('Expected INVALID_PHONE for ' + invalid);
@@ -215,17 +220,36 @@ private class OptimaPortalServiceTest {
     }
 
     @IsTest
+    static void nitAcceptsTheDuiAndThe14DigitFormats() {
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit('012345678'));
+        Assert.areEqual('01234567-8', OptimaPortalService.normalizeNit(' 01234567-8 '));
+        // The 14-digit NIT (companies, foreigners, permanent residents).
+        Assert.areEqual('0614-150590-101-2', OptimaPortalService.normalizeNit('0614-150590-101-2'));
+        Assert.areEqual('9483-010185-001-7', OptimaPortalService.normalizeNit('94830101850017'));
+        Assert.isNull(OptimaPortalService.normalizeNit(''));
+        Assert.isNull(OptimaPortalService.normalizeNit(null));
+        for (String invalid : new List<String>{ '1234567', 'ABCDEFGHI', '01234567-89', '0614-150590-10', '0614-150590-101-23' }) {
+            try {
+                OptimaPortalService.normalizeNit(invalid);
+                Assert.fail('Expected INVALID_NIT for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_NIT', e);
+            }
+        }
+    }
+
+    @IsTest
     static void duiAndEmailAreNormalised() {
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui('01234567-8'));
         Assert.areEqual('01234567-8', OptimaPortalService.normalizeDui(' 012345678 '));
-        // Any ID number (passport, national ID, SSN) is accepted.
-        Assert.areEqual('X1234567', OptimaPortalService.normalizeDui(' x1234567 '));
-        Assert.areEqual('123-45-6789', OptimaPortalService.normalizeDui('123-45-6789'));
-        try {
-            OptimaPortalService.normalizeDui('12');
-            Assert.fail('Expected INVALID_DUI');
-        } catch (Exception e) {
-            assertCode('INVALID_DUI', e);
+        // Salvadoran DUI only: passport-style and other ID numbers are rejected.
+        for (String invalid : new List<String>{ '12', ' x1234567 ', '97461396524856184984', '0123456789', 'ABCDEFGHI', null }) {
+            try {
+                OptimaPortalService.normalizeDui(invalid);
+                Assert.fail('Expected INVALID_DUI for ' + invalid);
+            } catch (Exception e) {
+                assertCode('INVALID_DUI', e);
+            }
         }
 
         Assert.areEqual('ana.perez@example.com', OptimaPortalService.normalizeEmail(' Ana.Perez@Example.COM '));
@@ -241,11 +265,11 @@ private class OptimaPortalServiceTest {
 
     @IsTest
     static void applicationNumbersAcceptCommonFormats() {
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP-001001'));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('app-1001'));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber(' 1001 '));
-        Assert.areEqual('APP-001001', OptimaPortalService.normalizeApplicationNumber('APP001001'));
-        Assert.areEqual('APP-1234567', OptimaPortalService.normalizeApplicationNumber('APP-1234567'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('AF-00001001'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('af-1001'));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber(' 1001 '));
+        Assert.areEqual('AF-00001001', OptimaPortalService.normalizeApplicationNumber('AF00001001'));
+        Assert.areEqual('AF-123456789', OptimaPortalService.normalizeApplicationNumber('AF-123456789'));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber('XYZ'));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber(''));
         Assert.isNull(OptimaPortalService.normalizeApplicationNumber(null));
@@ -258,6 +282,14 @@ private class OptimaPortalServiceTest {
 
         Assert.areEqual(25, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 14)));
         Assert.areEqual(26, OptimaPortalService.ageInYears(Date.newInstance(2000, 6, 15), Date.newInstance(2026, 6, 15)));
+
+        // The upload setting is capped at 20 MB.
+        OptimaPortalService.settingsCache = (Optima_Portal_Setting__mdt) JSON.deserialize(
+            '{"Max_File_Size_MB__c": 50}',
+            Optima_Portal_Setting__mdt.class
+        );
+        Assert.areEqual(20L * 1024 * 1024, OptimaPortalService.maxFileBytes());
+        OptimaPortalService.settingsCache = null;
 
         String cleaned = OptimaPortalService.cleanText('  <script>Ana</script>   López ', 80);
         Assert.isFalse(cleaned.contains('<'));
@@ -274,5 +306,15 @@ private class OptimaPortalServiceTest {
         Assert.areEqual('en', OptimaPortalService.normalizeLanguage('EN-us'));
         Assert.areEqual('es', OptimaPortalService.normalizeLanguage(null));
         Assert.areEqual('es', OptimaPortalService.normalizeLanguage('fr'));
+    }
+
+    @IsTest
+    static void customerTypeCarriesOverOnlyWithinItsCategory() {
+        Assert.isTrue(OptimaPortalService.customerTypeFits('Micro-business', 'Business'));
+        Assert.isTrue(OptimaPortalService.customerTypeFits('Individual', 'Personal'));
+        Assert.isFalse(OptimaPortalService.customerTypeFits('Micro-business', 'Personal'), 'business type, personal product');
+        Assert.isFalse(OptimaPortalService.customerTypeFits('Individual', 'Business'), 'individual, business product');
+        Assert.isFalse(OptimaPortalService.customerTypeFits(null, 'Business'));
+        Assert.isTrue(OptimaPortalService.customerTypeFits('SME - Company', null), 'no category: keep it');
     }
 }

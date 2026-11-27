@@ -1,7 +1,6 @@
 /**
- * End-to-end tests of the guest journey through OptimaPortalController. Relies on the deployed
- * Optima_Product__mdt / Optima_Document_Requirement__mdt records (CMDT is visible to tests
- * without SeeAllData); amounts and terms are derived from those records rather than hard-coded.
+ * End-to-end tests of the guest journey through OptimaPortalController. The catalogue (products and
+ * their documents) comes from OptimaTestDataFactory; amounts and terms are derived from it.
  */
 @IsTest
 private class OptimaPortalControllerTest {
@@ -18,20 +17,24 @@ private class OptimaPortalControllerTest {
 
     // ------------------------------------------------------------------ helpers
 
+    @TestSetup
+    static void createCatalog() {
+        OptimaTestDataFactory.createCatalog();
+    }
+
     private static Optima_Product__mdt productRecord(String code) {
-        return [
-            SELECT
-                DeveloperName,
-                Product_Type__c,
-                Name_EN__c,
-                Min_Amount__c,
-                Max_Amount__c,
-                Min_Term_Months__c,
-                Max_Term_Months__c,
-                Min_Age__c
-            FROM Optima_Product__mdt
-            WHERE DeveloperName = :code
+        Product2 p = [
+            SELECT ProductCode, Portal_Product_Type__c, Name, Min_Amount__c, Max_Amount__c, Min_Term_Months__c,
+                Max_Term_Months__c, Min_Age__c
+            FROM Product2
+            WHERE ProductCode = :code
         ];
+        return (Optima_Product__mdt) JSON.deserialize(JSON.serialize(new Map<String, Object>{
+            'DeveloperName' => p.ProductCode, 'Product_Type__c' => p.Portal_Product_Type__c, 'Name_EN__c' => p.Name,
+            'Min_Amount__c' => p.Min_Amount__c, 'Max_Amount__c' => p.Max_Amount__c,
+            'Min_Term_Months__c' => p.Min_Term_Months__c, 'Max_Term_Months__c' => p.Max_Term_Months__c,
+            'Min_Age__c' => p.Min_Age__c
+        }), Optima_Product__mdt.class);
     }
 
     private static Map<String, Object> payload(String productCode, String email) {
@@ -66,7 +69,7 @@ private class OptimaPortalControllerTest {
             'email' => EMAIL,
             'mobilePhone' => '+503 7012 3456',
             'dui' => '012345678',
-            'nit' => '0614-150590-101-2',
+            'nit' => '012345678',
             'dateOfBirth' => '1990-05-15',
             'gender' => 'Female',
             'maritalStatus' => 'Married',
@@ -75,7 +78,7 @@ private class OptimaPortalControllerTest {
             'department' => 'La Libertad',
             'municipality' => 'Santa Tecla',
             'occupation' => 'Merchant',
-            'employmentType' => 'Business Owner',
+            'employmentType' => 'SME - Company',
             'employerName' => 'Tienda Maria',
             'monthlyIncome' => 1200.50,
             'yearsInBusiness' => 5
@@ -154,7 +157,7 @@ private class OptimaPortalControllerTest {
         }
     }
 
-    private static Application_Form__c formByNumber(String applicationNumber) {
+    private static ApplicationForm formByNumber(String applicationNumber) {
         return [
             SELECT
                 Id,
@@ -180,7 +183,7 @@ private class OptimaPortalControllerTest {
                 Access_Token_Expires__c,
                 Link_Sent_Count__c,
                 Last_Link_Sent__c
-            FROM Application_Form__c
+            FROM ApplicationForm
             WHERE Name = :applicationNumber
         ];
     }
@@ -189,7 +192,7 @@ private class OptimaPortalControllerTest {
 
     @IsTest
     static void getProductsReturnsActiveCatalogueInOrder() {
-        List<Optima_Product__mdt> active = [SELECT DeveloperName FROM Optima_Product__mdt WHERE Active__c = TRUE];
+        List<Product2> active = [SELECT Id FROM Product2 WHERE IsActive = TRUE AND Display_on_Portal__c = TRUE];
 
         Test.startTest();
         List<OptimaPortalModels.ProductDTO> products = OptimaPortalController.getProducts();
@@ -236,16 +239,16 @@ private class OptimaPortalControllerTest {
         Test.stopTest();
 
         Assert.isTrue(result.success);
-        Assert.isTrue(result.applicationNumber.startsWith('APP-'), result.applicationNumber);
+        Assert.isTrue(result.applicationNumber.startsWith('AF-'), result.applicationNumber);
         Assert.areEqual('ma***@example.com', result.maskedEmail);
         Assert.isNotNull(result.emailSent);
         Assert.areEqual(OptimaTokenService.lastIssuedToken, result.accessToken, 'The verified registrant gets the link token');
         Assert.areEqual('es', result.language);
 
         Optima_Product__mdt loanRecord = productRecord(LOAN_CODE);
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual('Registered', form.Status__c);
-        Assert.areEqual('Digital Portal', form.Channel__c);
+        Assert.areEqual('Website', form.Channel__c);
         Assert.areEqual(LOAN_CODE, form.Product_Code__c);
         Assert.areEqual('Loan', form.Product_Type__c);
         Assert.areEqual(loanRecord.Name_EN__c, form.Product_Name__c);
@@ -267,7 +270,7 @@ private class OptimaPortalControllerTest {
 
         Lead lead = [
             SELECT FirstName, LastName, LeadSource, MobilePhone, DUI_Number__c, Product_Interest__c,
-                Preferred_Language__c, Latest_Application_Form__c
+                Preferred_Language__c, Latest_Application__c
             FROM Lead
             WHERE Id = :form.Lead__c
         ];
@@ -278,44 +281,39 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('01234567-8', lead.DUI_Number__c);
         Assert.areEqual(loanRecord.Name_EN__c, lead.Product_Interest__c);
         Assert.areEqual('es', lead.Preferred_Language__c);
-        Assert.areEqual(form.Id, lead.Latest_Application_Form__c);
+        Assert.areEqual(form.Id, lead.Latest_Application__c);
 
-        Applicant__c applicant = [
-            SELECT Name, Applicant_Type__c, Email__c, Lead__c, Application_Form__c, Date_of_Birth__c,
+        Applicant applicant = [
+            SELECT Name, FirstName, LastName, Role, Email, Lead__c, ApplicationFormId, BirthDate,
                 Personal_Info_Completed__c
-            FROM Applicant__c
+            FROM Applicant
             WHERE Id = :form.Primary_Applicant__c
         ];
-        Assert.areEqual('Maria Lopez', applicant.Name);
-        Assert.areEqual('Primary', applicant.Applicant_Type__c);
-        Assert.areEqual(EMAIL, applicant.Email__c);
+        Assert.areEqual('Maria Lopez', applicant.FirstName + ' ' + applicant.LastName);
+        Assert.areEqual('Primary Applicant', applicant.Role);
+        Assert.areEqual(EMAIL, applicant.Email);
         Assert.areEqual(form.Lead__c, applicant.Lead__c);
-        Assert.areEqual(form.Id, applicant.Application_Form__c);
-        Assert.areEqual(Date.newInstance(1990, 5, 15), applicant.Date_of_Birth__c);
+        Assert.areEqual(form.Id, applicant.ApplicationFormId);
+        Assert.areEqual(Date.newInstance(1990, 5, 15), applicant.BirthDate);
         Assert.isFalse(applicant.Personal_Info_Completed__c);
 
         Set<String> expectedCodes = new Set<String>();
-        for (Optima_Document_Requirement__mdt requirement : [
-            SELECT DeveloperName, Product_Type__c, Product_Code__c, Active__c
-            FROM Optima_Document_Requirement__mdt
+        for (Product_Document__c pd : [
+            SELECT Document_Code__c FROM Product_Document__c WHERE Product__r.ProductCode = :LOAN_CODE AND Active__c = TRUE
         ]) {
-            Boolean typeMatches = requirement.Product_Type__c == 'All' || requirement.Product_Type__c == 'Loan';
-            Boolean codeMatches = String.isBlank(requirement.Product_Code__c) || requirement.Product_Code__c == LOAN_CODE;
-            if (requirement.Active__c && typeMatches && codeMatches) {
-                expectedCodes.add(requirement.DeveloperName);
-            }
+            expectedCodes.add(pd.Document_Code__c);
         }
         Set<String> actualCodes = new Set<String>();
         for (DocumentChecklistItem doc : [
-            SELECT Document_Code__c, Status, Applicant__c
+            SELECT Document_Code__c, Status, Application_Applicant__c
             FROM DocumentChecklistItem
             WHERE ParentRecordId = :form.Id
         ]) {
             actualCodes.add(doc.Document_Code__c);
             Assert.areEqual('New', doc.Status);
-            Assert.areEqual(form.Primary_Applicant__c, doc.Applicant__c);
+            Assert.areEqual(form.Primary_Applicant__c, doc.Application_Applicant__c);
         }
-        Assert.areEqual(expectedCodes, actualCodes, 'Checklist follows the requirement metadata');
+        Assert.areEqual(expectedCodes, actualCodes, 'Checklist follows the product documents');
     }
 
     @IsTest
@@ -336,13 +334,13 @@ private class OptimaPortalControllerTest {
         OptimaPortalModels.RegistrationResult result = register(data);
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual(existing.Id, form.Lead__c, 'The existing open lead is reused');
         Assert.areEqual(1, [SELECT COUNT() FROM Lead WHERE Email = 'existing.lead@example.com']);
 
         Lead leadAfter = [
             SELECT FirstName, LastName, Status, OwnerId, LeadSource, Preferred_Language__c, Product_Interest__c,
-                Latest_Application_Form__c
+                Latest_Application__c
             FROM Lead
             WHERE Id = :existing.Id
         ];
@@ -353,7 +351,7 @@ private class OptimaPortalControllerTest {
         Assert.areEqual(leadBefore.LeadSource, leadAfter.LeadSource, 'LeadSource is not touched');
         Assert.areEqual('en', leadAfter.Preferred_Language__c);
         Assert.areEqual(productRecord(SAVINGS_CODE).Name_EN__c, leadAfter.Product_Interest__c);
-        Assert.areEqual(form.Id, leadAfter.Latest_Application_Form__c);
+        Assert.areEqual(form.Id, leadAfter.Latest_Application__c);
         Assert.areEqual('Savings', form.Product_Type__c);
         Assert.isNotNull(form.Initial_Deposit__c);
         Assert.isNull(form.Requested_Amount__c);
@@ -371,15 +369,15 @@ private class OptimaPortalControllerTest {
         OptimaPortalModels.RegistrationResult result = register(data);
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
-        Applicant__c applicant = [
-            SELECT First_Name__c, DUI_Number__c, Mobile_Phone__c
-            FROM Applicant__c
+        ApplicationForm form = formByNumber(result.applicationNumber);
+        Applicant applicant = [
+            SELECT FirstName, DUI_Number__c, Phone
+            FROM Applicant
             WHERE Id = :form.Primary_Applicant__c
         ];
         Assert.areEqual('01234567-8', applicant.DUI_Number__c);
-        Assert.areEqual('+503 2234-5678', applicant.Mobile_Phone__c);
-        Assert.isFalse(applicant.First_Name__c.contains('<'), 'Angle brackets are stripped');
+        Assert.areEqual('+503 2234-5678', applicant.Phone);
+        Assert.isFalse(applicant.FirstName.contains('<'), 'Angle brackets are stripped');
         Assert.areEqual(25.50, form.Initial_Deposit__c.setScale(2));
     }
 
@@ -422,6 +420,11 @@ private class OptimaPortalControllerTest {
         data.put('dateOfBirth', String.valueOf(Date.today().addYears(-10)));
         assertRegisterFails(data, 'UNDERAGE');
 
+        // The savings test product allows 16, but the website floor of 18 still applies.
+        data = payload(SAVINGS_CODE, EMAIL);
+        data.put('dateOfBirth', String.valueOf(Date.today().addYears(-17)));
+        assertRegisterFails(data, 'UNDERAGE');
+
         data = payload(LOAN_CODE, EMAIL);
         data.put('dateOfBirth', '1990-02-30');
         assertRegisterFails(data, 'REQUIRED_FIELDS');
@@ -451,7 +454,7 @@ private class OptimaPortalControllerTest {
         assertRegisterFails(data, 'AMOUNT_OUT_OF_RANGE');
         Test.stopTest();
 
-        Assert.areEqual(0, [SELECT COUNT() FROM Application_Form__c], 'Nothing is written on validation errors');
+        Assert.areEqual(0, [SELECT COUNT() FROM ApplicationForm], 'Nothing is written on validation errors');
         Assert.areEqual(0, [SELECT COUNT() FROM Lead WHERE Email = :EMAIL]);
         Assert.areEqual(0, [SELECT COUNT() FROM Optima_Email_Verification__c], 'No challenge for invalid input');
     }
@@ -462,11 +465,11 @@ private class OptimaPortalControllerTest {
     static void requestResumeLinkRotatesTokenWithoutRevealingMatches() {
         OptimaPortalModels.RegistrationResult result = register(payload(SAVINGS_CODE, EMAIL));
         String firstToken = OptimaTokenService.lastIssuedToken;
-        String shortNumber = String.valueOf(Integer.valueOf(result.applicationNumber.substringAfter('APP-')));
+        String shortNumber = String.valueOf(Integer.valueOf(result.applicationNumber.substringAfter('AF-')));
 
         Test.startTest();
         OptimaTokenService.lastIssuedToken = null;
-        Assert.isTrue(OptimaPortalController.requestResumeLink(EMAIL.toUpperCase(), 'app-' + shortNumber, 'en', null, null));
+        Assert.isTrue(OptimaPortalController.requestResumeLink(EMAIL.toUpperCase(), 'af-' + shortNumber, 'en', null, null));
         String secondToken = OptimaTokenService.lastIssuedToken;
 
         OptimaTokenService.lastIssuedToken = null;
@@ -491,7 +494,7 @@ private class OptimaPortalControllerTest {
 
         Assert.isNotNull(secondToken, 'A matching request issues a new link');
         Assert.areNotEqual(firstToken, secondToken);
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual(2, form.Link_Sent_Count__c.intValue());
         Assert.areEqual(OptimaTokenService.hashToken(secondToken), form.Access_Token_Hash__c);
         assertGetApplicationFails(firstToken, 'INVALID_LINK');
@@ -540,13 +543,13 @@ private class OptimaPortalControllerTest {
         assertGetApplicationFails(OptimaTokenService.generateToken(), 'INVALID_LINK');
 
         // A product removed from the catalogue still renders from the form's own fields.
-        Application_Form__c form = formByNumber(result.applicationNumber);
-        update new Application_Form__c(Id = form.Id, Product_Code__c = 'Retired_Product');
+        ApplicationForm form = formByNumber(result.applicationNumber);
+        update new ApplicationForm(Id = form.Id, Product_Code__c = 'Retired_Product');
         OptimaPortalModels.ApplicationDTO fallback = OptimaPortalController.getApplication(token);
         Assert.areEqual('Retired_Product', fallback.product.code);
         Assert.areEqual(form.Product_Name__c, fallback.product.nameEn);
 
-        update new Application_Form__c(Id = form.Id, Access_Token_Expires__c = Datetime.now().addMinutes(-5));
+        update new ApplicationForm(Id = form.Id, Access_Token_Expires__c = Datetime.now().addMinutes(-5));
         assertGetApplicationFails(token, 'LINK_EXPIRED');
         Test.stopTest();
     }
@@ -579,20 +582,30 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('La_Libertad', applicant.department, 'Picklist labels map to API values');
         Assert.areEqual('01234567-8', applicant.dui);
         Assert.areEqual('+503 7012-3456', applicant.mobilePhone);
-        Assert.areEqual('0614-150590-101-2', applicant.nit);
+        Assert.areEqual('01234567-8', applicant.nit, 'NIT in DUI format');
         Assert.areEqual('Married', applicant.maritalStatus);
-        Assert.areEqual('Business Owner', applicant.employmentType);
+        Assert.areEqual('SME - Company', applicant.employmentType);
         Assert.areEqual('Tienda Maria', applicant.employerName);
         Assert.areEqual(1200.50, applicant.monthlyIncome.setScale(2));
         Assert.areEqual(5, applicant.yearsInBusiness);
         Assert.areEqual('1990-05-15', applicant.dateOfBirth);
 
-        Applicant__c stored = [SELECT Name, Personal_Info_Completed__c FROM Applicant__c WHERE Email__c = :EMAIL];
-        Assert.areEqual('María José López', stored.Name);
+        Applicant stored = [SELECT Name, FirstName, LastName, Personal_Info_Completed__c FROM Applicant WHERE Email = :EMAIL];
+        Assert.areEqual('María José López', stored.FirstName + ' ' + stored.LastName);
         Assert.isTrue(stored.Personal_Info_Completed__c);
 
         assertSaveFails(token, new Map<String, Object>{ 'dui' => 'abc' }, 'INVALID_DUI');
         assertSaveFails(token, new Map<String, Object>{ 'mobilePhone' => '123' }, 'INVALID_PHONE');
+        assertSaveFails(token, new Map<String, Object>{ 'nit' => '0614-150590-10' }, 'INVALID_NIT');
+
+        // A number saved before the El Salvador-only rule is kept when it comes back unchanged (read-only on the form).
+        Id applicantId = [SELECT Id FROM Applicant WHERE Email = :EMAIL].Id;
+        Database.update(new Applicant(Id = applicantId, Phone = '9555333234'), AccessLevel.SYSTEM_MODE);
+        OptimaPortalModels.ApplicationDTO legacy = OptimaPortalController.savePersonalInfo(
+            token,
+            JSON.serialize(new Map<String, Object>{ 'mobilePhone' => '9555333234' })
+        );
+        Assert.areEqual('9555333234', legacy.applicant.mobilePhone);
         assertSaveFails(token, new Map<String, Object>{ 'email' => 'bad' }, 'INVALID_EMAIL');
         assertSaveFails(
             token,
@@ -659,7 +672,7 @@ private class OptimaPortalControllerTest {
         assertUploadFails(token, firstDoc.id, 'scan.png', PDF_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
         assertUploadFails(token, firstDoc.id, 'scan.pdf', PNG_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
         assertUploadFails(token, firstDoc.id, 'tiny.pdf', 'JVB', 'application/pdf', 'INVALID_FILE_TYPE');
-        assertUploadFails(token, firstDoc.id, 'scan.pdf', '', 'application/pdf', 'REQUIRED_FIELDS');
+        assertUploadFails(token, firstDoc.id, 'scan.pdf', '', 'application/pdf', 'EMPTY_FILE');
         assertUploadFails(token, otherApp.documents[0].id, 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
         assertUploadFails(token, 'not-an-id', 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
         assertUploadFails(token, UserInfo.getUserId(), 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_LINK');
@@ -686,6 +699,57 @@ private class OptimaPortalControllerTest {
         Assert.areEqual('dui-front', version.Title);
         Assert.areEqual('dui-front.pdf', version.PathOnClient);
         Assert.areEqual('In Progress', formByNumber(result.applicationNumber).Status__c);
+    }
+
+    @IsTest
+    static void uploadDocumentEnforcesPerDocumentRules() {
+        register(payload(LOAN_CODE, EMAIL));
+        String token = OptimaTokenService.lastIssuedToken;
+        OptimaPortalModels.ApplicationDTO app = OptimaPortalController.getApplication(token);
+        Assert.isTrue(app.documents.size() >= 3, 'the loan product needs at least three documents for this test');
+        OptimaPortalModels.DocumentDTO photoDoc = app.documents[0];
+        OptimaPortalModels.DocumentDTO pdfDoc = app.documents[1];
+        OptimaPortalModels.DocumentDTO otherDoc = app.documents[2];
+        // Defaults: every format, no own size range, 100 MB in total.
+        Assert.areEqual(new List<String>{ 'PDF', 'JPG', 'PNG' }, photoDoc.allowedFormats);
+        Assert.isNull(photoDoc.minSizeKb);
+        Assert.areEqual((Decimal) 100, photoDoc.totalLimitMb);
+
+        Map<Id, DocumentChecklistItem> items = new Map<Id, DocumentChecklistItem>([
+            SELECT Id, Product_Document__c FROM DocumentChecklistItem WHERE Id IN :new List<Id>{ photoDoc.id, pdfDoc.id }
+        ]);
+        update new List<Product_Document__c>{
+            new Product_Document__c(Id = items.get(photoDoc.id).Product_Document__c, Allowed_Formats__c = 'PNG;JPG',
+                Min_File_Size_KB__c = 1, Max_File_Size_MB__c = 0.1),
+            new Product_Document__c(Id = items.get(pdfDoc.id).Product_Document__c, Allowed_Formats__c = 'PDF',
+                Min_File_Size_KB__c = 1)
+        };
+
+        Test.startTest();
+        app = OptimaPortalController.getApplication(token);
+        photoDoc = app.documents[0];
+        Assert.areEqual(new List<String>{ 'JPG', 'PNG' }, photoDoc.allowedFormats);
+        Assert.areEqual((Decimal) 1, photoDoc.minSizeKb);
+        Assert.areEqual(0.1, photoDoc.maxSizeMb);
+        Assert.areEqual(0.1, photoDoc.pdfMaxSizeMb);
+
+        assertUploadFails(token, photoDoc.id, 'scan.pdf', PDF_BASE64, 'application/pdf', 'INVALID_FILE_TYPE');
+        assertUploadFails(token, pdfDoc.id, 'photo.png', PNG_BASE64, 'image/png', 'INVALID_FILE_TYPE');
+        assertUploadFails(token, pdfDoc.id, 'tiny.pdf', PDF_BASE64, 'application/pdf', 'FILE_TOO_SMALL');
+        assertUploadFails(token, photoDoc.id, 'big.png', 'iVBORw0K' + 'A'.repeat(200000), 'image/png', 'FILE_TOO_LARGE');
+
+        // Photos are checked against the maximum only (the website re-encodes them).
+        OptimaPortalModels.DocumentDTO png = OptimaPortalController.uploadDocument(token, photoDoc.id, 'photo.png', PNG_BASE64, 'image/png');
+        Assert.areEqual('Uploaded', png.status);
+        Assert.isTrue(png.fileSize > 0);
+
+        // The application already holds 100 MB: nothing more fits.
+        update new DocumentChecklistItem(Id = photoDoc.id, File_Size__c = 100 * 1024 * 1024);
+        assertUploadFails(token, otherDoc.id, 'more.pdf', PDF_BASE64, 'application/pdf', 'TOTAL_SIZE_EXCEEDED');
+        Test.stopTest();
+
+        Assert.areEqual(new List<String>{ 'PDF', 'PNG' }, OptimaPortalService.parseFormats('png;pdf'));
+        Assert.areEqual(3, OptimaPortalService.parseFormats(null).size());
     }
 
     // ------------------------------------------------------------------ submission
@@ -728,7 +792,7 @@ private class OptimaPortalControllerTest {
         Assert.isTrue(OptimaPortalController.getApplication(token).isSubmitted, 'The link still shows the submitted state');
         Test.stopTest();
 
-        Application_Form__c form = formByNumber(result.applicationNumber);
+        ApplicationForm form = formByNumber(result.applicationNumber);
         Assert.areEqual('Submitted', form.Status__c);
         Assert.isTrue(form.Declaration_Accepted__c);
         Assert.isNotNull(form.Submitted_Date__c);

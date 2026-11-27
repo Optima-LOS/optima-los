@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Prequal_Result__c</fullName>
+    <description>Indicative pre-qualification result: Verde = within capacity, Ambar = counteroffer likely, Rojo = not viable.</description>
+    <label>Resultado Pre-calificación</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Verde</fullName>
+                <default>false</default>
+                <label>Verde</label>
+            </value>
+            <value>
+                <fullName>Ambar</fullName>
+                <default>false</default>
+                <label>Ámbar</label>
+            </value>
+            <value>
+                <fullName>Rojo</fullName>
+                <default>false</default>
+                <label>Rojo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

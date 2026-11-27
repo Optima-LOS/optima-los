@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DigitalExperienceConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Optima Poc</label>
+    <site>
+        <urlPathPrefix>OptimaPoC</urlPathPrefix>
+    </site>
+    <space>site/Optima_Poc1</space>
+</DigitalExperienceConfig>

@@ -12,13 +12,41 @@
         <response>Text STOP to opt out of further messages.</response>
         <type>HelpResponse</type>
     </automatedResponses>
+    <customParameters>
+        <actionParameterMappings>
+            <actionParameterName>Customer_Latitude</actionParameterName>
+        </actionParameterMappings>
+        <externalParameterName>Customer_Latitude</externalParameterName>
+        <masterLabel>Customer Latitude</masterLabel>
+        <maxLength>30</maxLength>
+        <name>Customer_Latitude</name>
+        <parameterDataType>String</parameterDataType>
+    </customParameters>
+    <customParameters>
+        <actionParameterMappings>
+            <actionParameterName>Customer_Longitude</actionParameterName>
+        </actionParameterMappings>
+        <externalParameterName>Customer_Longitude</externalParameterName>
+        <masterLabel>Customer Longitude</masterLabel>
+        <maxLength>30</maxLength>
+        <name>Customer_Longitude</name>
+        <parameterDataType>String</parameterDataType>
+    </customParameters>
     <embeddedConfig>
         <anonymousUserJwtExpirationTime>360</anonymousUserJwtExpirationTime>
         <authMode>UnAuth</authMode>
+        <isAgentAvlCheckEnabled>false</isAgentAvlCheckEnabled>
         <isAttachmentUploadEnabled>false</isAttachmentUploadEnabled>
         <isEstimatedWaitTimeEnabled>false</isEstimatedWaitTimeEnabled>
+        <isFallbackMessageEnabled>false</isFallbackMessageEnabled>
         <isSaveTranscriptEnabled>false</isSaveTranscriptEnabled>
     </embeddedConfig>
+    <isAgentMessageResetInactivityEnabled>false</isAgentMessageResetInactivityEnabled>
+    <isEstimatedWaitTimeEnabled>false</isEstimatedWaitTimeEnabled>
+    <isFeedbackEnabled>false</isFeedbackEnabled>
+    <isQueuePositionEnabled>false</isQueuePositionEnabled>
+    <isSynchronousChatEnabled>false</isSynchronousChatEnabled>
+    <isVoiceModeEnabled>false</isVoiceModeEnabled>
     <masterLabel>MIAW Channel</masterLabel>
     <messagingChannelType>EmbeddedMessaging</messagingChannelType>
     <messagingKeywords>
@@ -36,6 +64,7 @@
         <keywordType>Help</keywordType>
         <language>en_US</language>
     </messagingKeywords>
+    <sessionHandlerFlow>Optima_Messaging_Route</sessionHandlerFlow>
     <sessionHandlerQueue>Messaging_Queue</sessionHandlerQueue>
-    <sessionHandlerType>AgentforceServiceAgent</sessionHandlerType>
+    <sessionHandlerType>Flow</sessionHandlerType>
 </MessagingChannel>

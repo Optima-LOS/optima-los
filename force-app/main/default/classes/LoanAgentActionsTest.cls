@@ -14,31 +14,27 @@ private class LoanAgentActionsTest {
     static void setup() {
         // Creating Submitted applications posts to Slack (ApplicationFormTrigger).
         Test.setMock(HttpCalloutMock.class, new SlackOk());
-        Applicant__c applicant = new Applicant__c(
-            Name = 'Jane Doe', First_Name__c = 'Jane', Last_Name__c = 'Doe',
-            DUI_Number__c = '01234567-8'
-        );
-        Database.insert(applicant, AccessLevel.SYSTEM_MODE);
-
-        Application_Form__c submitted = new Application_Form__c(
+        ApplicationForm submitted = new ApplicationForm(
             Status__c = 'Submitted', Product_Name__c = 'Personal Loan', Product_Type__c = 'Loan',
-            Requested_Amount__c = 25000, Term_Months__c = 36, Primary_Applicant__c = applicant.Id,
+            Requested_Amount__c = 25000, Term_Months__c = 36,
             Submitted_Date__c = Datetime.now()
         );
-        Application_Form__c approved = new Application_Form__c(
+        ApplicationForm approved = new ApplicationForm(
             Status__c = 'Approved', Product_Name__c = 'Home Loan', Product_Type__c = 'Loan',
             Requested_Amount__c = 90000
         );
-        Application_Form__c withManager = new Application_Form__c(
+        ApplicationForm withManager = new ApplicationForm(
             Status__c = 'Pending Manager Approval', Product_Name__c = 'Auto Loan', Product_Type__c = 'Loan'
         );
-        Application_Form__c moreInfo = new Application_Form__c(
+        ApplicationForm moreInfo = new ApplicationForm(
             Status__c = 'More Information Required', Product_Name__c = 'Business Loan', Product_Type__c = 'Loan'
         );
         Database.insert(
-            new List<Application_Form__c>{ submitted, approved, withManager, moreInfo },
+            new List<ApplicationForm>{ submitted, approved, withManager, moreInfo },
             AccessLevel.SYSTEM_MODE
         );
+        OptimaTestDataFactory.addPrimaryApplicants(new List<ApplicationForm>{ submitted },
+            new Applicant(FirstName = 'Jane', LastName = 'Doe', DUI_Number__c = '01234567-8'));
 
         Database.insert(new List<DocumentChecklistItem>{
             new DocumentChecklistItem(Name = 'Pay stubs', ParentRecordId = submitted.Id,
@@ -60,13 +56,14 @@ private class LoanAgentActionsTest {
             UserName = 'loanagent' + Datetime.now().getTime() + '@example.com'
         );
         insert u;
+        OptimaTestDataFactory.grantLendingLicenses(new Set<Id>{ u.Id });
         PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'Optima_Loan_Agent_Access'];
         insert new PermissionSetAssignment(AssigneeId = u.Id, PermissionSetId = ps.Id);
         return u;
     }
 
     private static String submittedNumber() {
-        return [SELECT Name FROM Application_Form__c WHERE Status__c = 'Submitted' WITH SYSTEM_MODE].Name;
+        return [SELECT Name FROM ApplicationForm WHERE Status__c = 'Submitted' WITH SYSTEM_MODE].Name;
     }
 
     @IsTest
@@ -108,7 +105,7 @@ private class LoanAgentActionsTest {
 
     @IsTest
     static void detailsAcceptRecordIdAndReportUnknown() {
-        Id appId = [SELECT Id FROM Application_Form__c WHERE Status__c = 'Submitted' WITH SYSTEM_MODE].Id;
+        Id appId = [SELECT Id FROM ApplicationForm WHERE Status__c = 'Submitted' WITH SYSTEM_MODE].Id;
         System.runAs(agentUser()) {
             GetLoanApplicationDetailsAction.Request byId = new GetLoanApplicationDetailsAction.Request();
             byId.loanApplicationId = appId;
@@ -160,7 +157,7 @@ private class LoanAgentActionsTest {
             Assert.isTrue(next.contains('Ready for Loan Officer review'), next);
             Assert.isTrue(next.contains('Outstanding required documents'), next);
 
-            for (Application_Form__c app : [SELECT Name, Status__c FROM Application_Form__c
+            for (ApplicationForm app : [SELECT Name, Status__c FROM ApplicationForm
                                             WHERE Status__c IN ('Pending Manager Approval', 'More Information Required')]) {
                 n.loanApplicationId = app.Name;
                 String step = GetReviewNextStepsAction.run(

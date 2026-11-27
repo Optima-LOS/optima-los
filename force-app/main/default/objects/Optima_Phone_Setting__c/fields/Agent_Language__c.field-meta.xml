@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Agent_Language__c</fullName>
+    <description>Optional. Sent to Opti as the caller&apos;s language (for example es). Blank = Opti&apos;s default.</description>
+    <externalId>false</externalId>
+    <label>Agent Language</label>
+    <length>10</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

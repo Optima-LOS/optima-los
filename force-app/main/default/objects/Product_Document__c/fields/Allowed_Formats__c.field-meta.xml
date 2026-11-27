@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Allowed_Formats__c</fullName>
+    <description>File formats applicants may upload for this document on the website. Blank = PDF, JPG and PNG.</description>
+    <inlineHelpText>File formats applicants may upload for this document. Leave blank to allow PDF, JPG and PNG. Photos are converted to JPG on upload, so JPG and PNG are treated as photos.</inlineHelpText>
+    <label>Allowed Formats</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>PDF</fullName>
+                <default>false</default>
+                <label>PDF</label>
+            </value>
+            <value>
+                <fullName>JPG</fullName>
+                <default>false</default>
+                <label>JPG</label>
+            </value>
+            <value>
+                <fullName>PNG</fullName>
+                <default>false</default>
+                <label>PNG</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>3</visibleLines>
+</CustomField>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Santa Ana</label>
+    <protected>false</protected>
+    <values>
+        <field>Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Address__c</field>
+        <value xsi:type="xsd:string">Centro de Santa Ana, Santa Ana (TEST record: replace with the branch address)</value>
+    </values>
+    <values>
+        <field>Department__c</field>
+        <value xsi:type="xsd:string">Santa Ana</value>
+    </values>
+    <values>
+        <field>Hours_EN__c</field>
+        <value xsi:type="xsd:string">Monday to Friday 8:30 am to 4:30 pm (open at midday), Saturday 8:30 am to 12:00 pm</value>
+    </values>
+    <values>
+        <field>Hours_ES__c</field>
+        <value xsi:type="xsd:string">Lunes a viernes de 8:30 a. m. a 4:30 p. m. (sin cerrar al mediodía), sábado de 8:30 a. m. a 12:00 m.</value>
+    </values>
+    <values>
+        <field>Image_Url__c</field>
+        <value xsi:type="xsd:string">https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Catedral_Nuestra_Se%C3%B1ora_de_Santa_Ana._%28Santa_Ana%2C_El_Salvador.%29.JPG/960px-Catedral_Nuestra_Se%C3%B1ora_de_Santa_Ana._%28Santa_Ana%2C_El_Salvador.%29.JPG</value>
+    </values>
+    <values>
+        <field>Latitude__c</field>
+        <value xsi:type="xsd:double">13.9942</value>
+    </values>
+    <values>
+        <field>Longitude__c</field>
+        <value xsi:type="xsd:double">-89.5597</value>
+    </values>
+    <values>
+        <field>Municipality__c</field>
+        <value xsi:type="xsd:string">Santa Ana</value>
+    </values>
+    <values>
+        <field>Phone__c</field>
+        <value xsi:type="xsd:string">(503) 2121-0606</value>
+    </values>
+    <values>
+        <field>Search_Terms__c</field>
+        <value xsi:type="xsd:string">Santa Ana centro, Metrocentro Santa Ana</value>
+    </values>
+</CustomMetadata>

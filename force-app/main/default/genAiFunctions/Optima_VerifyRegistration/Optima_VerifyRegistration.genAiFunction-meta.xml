@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Step 2 of registering from the chat: checks the code the customer received by email and creates their application, or emails a new code when resend is true.</description>
+    <developerName>Optima_VerifyRegistration</developerName>
     <invocationTarget>OptimaVerifyRegistrationAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_VerifyRegistration</localDeveloperName>
     <masterLabel>Verify Optima Registration Code</masterLabel>
 </GenAiFunction>

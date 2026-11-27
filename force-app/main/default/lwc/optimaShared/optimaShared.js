@@ -2,54 +2,12 @@
  * Shared helpers for Optima guest-portal components: asset URLs, site navigation,
  * formatting and server-error decoding.
  */
-import OPTIMA_ASSETS from '@salesforce/resourceUrl/OptimaAssets';
 import basePath from '@salesforce/community/basePath';
 import { LABELS } from 'c/optimaI18n';
+import { LOGO, IMAGE_SET, asset, heroAsset } from 'c/optimaAssets';
 
+export { LOGO, IMAGE_SET, asset, heroAsset };
 export const MAX_FILE_MB = 2;
-export const LOGO = `${OPTIMA_ASSETS}/img/optima-sac.png`;
-
-/**
- * Which photo set the portal shows. Both live in the OptimaAssets static resource:
- *   'stock'    - royalty-free Unsplash photos in img/stock/ (credits in img/stock/CREDITS.txt)
- *   'official' - the original photos from optima.com.sv in img/
- * Switching back to Optima's own photos is just setting this to 'official' and redeploying.
- * The logo and the SSF/IGD badges are always the official ones.
- */
-export const IMAGE_SET = 'stock';
-
-const STOCK_IMAGES = {
-    'img/c_negocios_trabajo.jpg': 'img/stock/working-capital.jpg',
-    'img/c_negocios_activos.jpg': 'img/stock/asset-acquisition.jpg',
-    'img/c_negocios_temporada.jpg': 'img/stock/seasonal.jpg',
-    'img/c_personales_vivienda.jpg': 'img/stock/home-improvement.jpg',
-    'img/cuenta-electronica.png': 'img/stock/savings.jpg',
-    'img/f_cre_persona.jpg': 'img/stock/resume.jpg',
-    'img/f_cre_negocios.jpg': 'img/stock/working-capital.jpg',
-    'img/f_cre_empresa.jpg': 'img/stock/asset-acquisition.jpg'
-};
-const STOCK_HERO = 'img/stock/hero-shop-owner.jpg';
-const DEFAULT_HERO = 'img/c_negocios_trabajo.jpg';
-
-export function asset(path) {
-    if (!path) {
-        return '';
-    }
-    let clean = path.replace(/^\/+/, '');
-    if (IMAGE_SET === 'stock' && STOCK_IMAGES[clean]) {
-        clean = STOCK_IMAGES[clean];
-    }
-    return `${OPTIMA_ASSETS}/${clean}`;
-}
-
-/** Home hero gets its own stock photo so it doesn't repeat the working-capital product card. */
-export function heroAsset(path) {
-    const clean = (path || DEFAULT_HERO).replace(/^\/+/, '');
-    if (IMAGE_SET === 'stock' && clean === DEFAULT_HERO) {
-        return `${OPTIMA_ASSETS}/${STOCK_HERO}`;
-    }
-    return asset(clean);
-}
 
 /** Absolute origin + site base path, sent to Apex so emailed links point back to this site. */
 export function siteRootUrl() {
@@ -212,6 +170,45 @@ export function isValidPhone(value) {
     }
     const digits = text.replace(/\D/g, '').length;
     return digits >= 7 && digits <= 15;
+}
+
+/** El Salvador number as it is typed after the +503 prefix: XXXX-XXXX (a leading 503 or 00503 is dropped). */
+export function formatSvPhone(value) {
+    let digits = (value || '').replace(/\D/g, '');
+    if (digits.length > 8 && digits.startsWith('00503')) {
+        digits = digits.slice(5);
+    } else if (digits.length > 8 && digits.startsWith('503')) {
+        digits = digits.slice(3);
+    }
+    digits = digits.slice(0, 8);
+    return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+}
+
+/** El Salvador number: 8 digits starting with 2 (landline), 6 or 7 (mobile). */
+export function isValidSvPhone(value) {
+    return /^[267]\d{7}$/.test(formatSvPhone(value).replace('-', ''));
+}
+
+/** DUI format: 00000000-0. */
+export const DUI_NUMBER_PATTERN = /^\d{8}-\d$/;
+
+/** While typing a DUI-format number: digits only, the hyphen added before the last digit. */
+export function formatDuiNumber(value) {
+    const digits = (value || '').replace(/\D/g, '').slice(0, 9);
+    return digits.length > 8 ? `${digits.slice(0, 8)}-${digits.slice(8)}` : digits;
+}
+
+/** NIT: the DUI format (00000000-0, Salvadoran adults since 2022) or the 14-digit NIT (0000-000000-000-0). */
+export const NIT_PATTERN = /^(\d{8}-\d|\d{4}-\d{6}-\d{3}-\d)$/;
+
+/** While typing a NIT: up to 9 digits look like a DUI; from the 10th digit on, the 14-digit NIT layout. */
+export function formatNit(value) {
+    const digits = (value || '').replace(/\D/g, '').slice(0, 14);
+    if (digits.length <= 9) {
+        return formatDuiNumber(digits);
+    }
+    const blocks = [digits.slice(0, 4), digits.slice(4, 10), digits.slice(10, 13), digits.slice(13)];
+    return blocks.filter((block) => block).join('-');
 }
 
 export function ageFrom(isoDate) {

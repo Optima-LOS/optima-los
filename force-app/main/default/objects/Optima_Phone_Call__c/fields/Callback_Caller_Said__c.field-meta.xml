@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Callback_Caller_Said__c</fullName>
+    <description>The caller&apos;s last words before the callback was promised (what they asked for).</description>
+    <externalId>false</externalId>
+    <label>Caller Said (Callback)</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Days_Past_Due__c</fullName>
+    <description>Days the oldest unpaid installment is overdue (loans). 0 = up to date. Drives the SSF category shown on Customer 360 (A1 0-7, A2 8-30, B 31-60, C1 61-90, C2 91-120, D 121-180, E 180+).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Days the oldest unpaid installment is overdue. 0 means up to date.</inlineHelpText>
+    <label>Days Past Due</label>
+    <precision>5</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help>Los productos de ahorro piden un depósito inicial; los préstamos piden monto, plazo y destino.</help>
+    <label>Tipo de producto del portal</label>
+    <name>Portal_Product_Type__c</name>
+    <picklistValues>
+        <masterLabel>Loan</masterLabel>
+        <translation>Préstamo</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Savings</masterLabel>
+        <translation>Ahorro</translation>
+    </picklistValues>
+</CustomFieldTranslation>

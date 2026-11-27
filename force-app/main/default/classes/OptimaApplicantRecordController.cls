@@ -43,33 +43,33 @@ public with sharing class OptimaApplicantRecordController {
 
     @AuraEnabled
     public static ApplicantView getApplicant(Id recordId) {
-        List<Applicant__c> rows = [
-            SELECT Id, Name, First_Name__c, Last_Name__c, Applicant_Type__c, Email__c, Mobile_Phone__c,
-                Date_of_Birth__c, Gender__c, Marital_Status__c, Nationality__c, Preferred_Language__c,
-                Address_Line__c, Municipality__c, Department__c, Employment_Type__c, Employer_Business_Name__c,
+        List<Applicant> rows = [
+            SELECT Id, Name, FirstName, LastName, Role, Email, Phone,
+                BirthDate, Gender__c, Marital_Status__c, Nationality__c, Preferred_Language__c,
+                Address_Line__c, Municipality__c, Department__c, toLabel(Employment_Type__c), Employer_Business_Name__c,
                 Occupation__c, Monthly_Income__c, Years_In_Business__c, Personal_Info_Completed__c,
-                DUI_Number__c, NIT_Number__c, Application_Form__c, Application_Form__r.Name,
-                Application_Form__r.Status__c, Application_Form__r.Product_Name__c
-            FROM Applicant__c WHERE Id = :recordId WITH SYSTEM_MODE
+                DUI_Number__c, NIT_Number__c, ApplicationFormId, ApplicationForm.Name,
+                ApplicationForm.Status__c, ApplicationForm.Product_Name__c, ApplicationForm.Product__r.Name_ES__c
+            FROM Applicant WHERE Id = :recordId WITH SYSTEM_MODE
         ];
         if (rows.isEmpty()) {
-            throw new AuraHandledException('This applicant is not available.');
+            throw new AuraHandledException(OptimaLosI18n.t('This applicant is not available.', 'Este solicitante no está disponible.'));
         }
-        Applicant__c a = rows[0];
+        Applicant a = rows[0];
 
         ApplicantView v = new ApplicantView();
         v.id = a.Id;
-        String full = ((a.First_Name__c == null ? '' : a.First_Name__c) + ' ' + (a.Last_Name__c == null ? '' : a.Last_Name__c)).trim();
+        String full = ((a.FirstName == null ? '' : a.FirstName) + ' ' + (a.LastName == null ? '' : a.LastName)).trim();
         v.name = String.isBlank(full) ? a.Name : full;
-        v.applicantType = a.Applicant_Type__c;
-        v.email = a.Email__c;
-        v.mobile = a.Mobile_Phone__c;
-        v.dateOfBirth = a.Date_of_Birth__c;
-        if (a.Date_of_Birth__c != null) {
+        v.applicantType = a.Role;
+        v.email = a.Email;
+        v.mobile = a.Phone;
+        v.dateOfBirth = a.BirthDate;
+        if (a.BirthDate != null) {
             Date today = Date.today();
-            Integer age = today.year() - a.Date_of_Birth__c.year();
-            if (today.month() < a.Date_of_Birth__c.month()
-                || (today.month() == a.Date_of_Birth__c.month() && today.day() < a.Date_of_Birth__c.day())) {
+            Integer age = today.year() - a.BirthDate.year();
+            if (today.month() < a.BirthDate.month()
+                || (today.month() == a.BirthDate.month() && today.day() < a.BirthDate.day())) {
                 age--;
             }
             v.age = age;
@@ -77,7 +77,8 @@ public with sharing class OptimaApplicantRecordController {
         v.gender = a.Gender__c;
         v.maritalStatus = a.Marital_Status__c;
         v.nationality = a.Nationality__c;
-        v.language = a.Preferred_Language__c == 'es' ? 'Spanish' : a.Preferred_Language__c == 'en' ? 'English' : a.Preferred_Language__c;
+        v.language = a.Preferred_Language__c == 'es' ? OptimaLosI18n.t('Spanish', 'Español')
+            : a.Preferred_Language__c == 'en' ? OptimaLosI18n.t('English', 'Inglés') : a.Preferred_Language__c;
         v.addressLine = a.Address_Line__c;
         v.municipality = a.Municipality__c;
         v.department = a.Department__c == null ? null : a.Department__c.replace('_', ' ');
@@ -89,11 +90,11 @@ public with sharing class OptimaApplicantRecordController {
         v.personalInfoComplete = a.Personal_Info_Completed__c;
         v.duiMasked = mask(a.DUI_Number__c);
         v.nitMasked = mask(a.NIT_Number__c);
-        v.applicationId = a.Application_Form__c;
-        v.applicationName = a.Application_Form__r?.Name;
-        v.applicationStatus = a.Application_Form__r?.Status__c;
-        v.productName = a.Application_Form__r?.Product_Name__c;
-        v.currencyCode = UserInfo.getDefaultCurrency();
+        v.applicationId = a.ApplicationFormId;
+        v.applicationName = a.ApplicationForm?.Name;
+        v.applicationStatus = a.ApplicationForm?.Status__c;
+        v.productName = OptimaLosI18n.productName(a.ApplicationForm?.Product_Name__c, a.ApplicationForm?.Product__r?.Name_ES__c);
+        v.currencyCode = 'USD'; // El Salvador uses US dollars
 
         v.documents = new List<OptimaApplicationRecordController.DocumentItem>();
         for (DocumentChecklistItem doc : OptimaDocumentChecklistService.itemsForApplicant(recordId)) {
@@ -106,13 +107,14 @@ public with sharing class OptimaApplicantRecordController {
     @AuraEnabled
     public static Identity revealIdentity(Id recordId) {
         try {
-            Applicant__c a = [SELECT DUI_Number__c, NIT_Number__c FROM Applicant__c WHERE Id = :recordId WITH USER_MODE];
+            Applicant a = [SELECT DUI_Number__c, NIT_Number__c FROM Applicant WHERE Id = :recordId WITH USER_MODE];
             Identity i = new Identity();
             i.dui = a.DUI_Number__c;
             i.nit = a.NIT_Number__c;
             return i;
         } catch (Exception e) {
-            throw new AuraHandledException('You do not have access to identity numbers.');
+            throw new AuraHandledException(OptimaLosI18n.t('You do not have access to identity numbers.',
+                'No tiene acceso a los números de identidad.'));
         }
     }
 

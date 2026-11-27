@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Step 1 before showing a customer their own loans or applications: after they give the email they registered with and their DUI (ID number), emails them a verification code. Says the same whether or not the details match.</description>
+    <developerName>Optima_SendLoanCode</developerName>
+    <invocationTarget>OptimaSendLoanCodeAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_SendLoanCode</localDeveloperName>
+    <masterLabel>Send Optima Loan Verification Code</masterLabel>
+    <progressIndicatorMessage>Sending your verification code</progressIndicatorMessage>
+</GenAiFunction>

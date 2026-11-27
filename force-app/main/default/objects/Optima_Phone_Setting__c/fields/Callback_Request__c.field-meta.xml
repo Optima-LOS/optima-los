@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Callback_Request__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>On (with a Callback Email) = when a caller asks for a person, Olivia tells them an advisor will call them back, ends the call, and Salesforce emails the Callback Email with the caller&apos;s number. Nothing is dialled, so it works on a Twilio trial account. Off = transfer the call as before (Warm Transfer / Transfer Number).</description>
+    <inlineHelpText>On = callback by email instead of transferring the call. Needs Callback Email. Off = transfer as before.</inlineHelpText>
+    <label>Callback Request</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

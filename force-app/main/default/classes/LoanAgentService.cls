@@ -17,8 +17,8 @@ public with sharing class LoanAgentService {
     private static final String APP_FIELDS =
         'Id, Name, Status__c, Product_Name__c, Product_Type__c, Requested_Amount__c, Term_Months__c, '
         + 'Channel__c, Current_Step__c, Registration_Date__c, Submitted_Date__c, '
-        + 'Documents_Required_Count__c, Documents_Uploaded_Count__c, Owner.Name, '
-        + 'Primary_Applicant__r.First_Name__c, Primary_Applicant__r.Last_Name__c, '
+        + ' Owner.Name, '
+        + 'Primary_Applicant__r.FirstName, Primary_Applicant__r.LastName, '
         + 'Officer_Comments__c, Officer_Reviewed_By__r.Name, Officer_Reviewed_Date__c, '
         + 'Manager_Comments__c, Manager_Reviewed_By__r.Name, Manager_Reviewed_Date__c, '
         + 'Rejection_Reason__c, Information_Requested__c, Approved_Amount__c';
@@ -27,14 +27,14 @@ public with sharing class LoanAgentService {
 
     // ---------- Queries ----------
 
-    public static Application_Form__c findApplication(String idOrNumber) {
+    public static ApplicationForm findApplication(String idOrNumber) {
         if (String.isBlank(idOrNumber)) {
             throw new LoanAgentException('Provide an application number to look up.');
         }
         String key = idOrNumber.trim();
         Id recordId = toApplicationId(key);
 
-        List<Application_Form__c> apps = recordId != null
+        List<ApplicationForm> apps = recordId != null
             ? queryApplications('Id = :recordId', new Map<String, Object>{ 'recordId' => recordId })
             : queryApplications('Name = :key', new Map<String, Object>{ 'key' => key });
 
@@ -46,28 +46,36 @@ public with sharing class LoanAgentService {
         return apps[0];
     }
 
-    public static List<Application_Form__c> searchApplications(String searchQuery) {
-        if (String.isBlank(searchQuery)) {
-            return queryApplications(null, new Map<String, Object>());
-        }
-        String raw = searchQuery.trim();
-        List<String> parts = raw.split('\\s+');
-        Map<String, Object> binds = new Map<String, Object>{
-            'raw' => raw,
-            'term' => '%' + raw + '%',
-            'first' => parts[0] + '%',
-            'last' => parts[parts.size() - 1] + '%'
-        };
-        return queryApplications(
-            '(Name LIKE :term OR Product_Name__c LIKE :term OR Status__c = :raw'
-            + ' OR Primary_Applicant__r.First_Name__c LIKE :term'
-            + ' OR Primary_Applicant__r.Last_Name__c LIKE :term'
-            + ' OR (Primary_Applicant__r.First_Name__c LIKE :first AND Primary_Applicant__r.Last_Name__c LIKE :last))',
-            binds
-        );
+    public static List<ApplicationForm> searchApplications(String searchQuery) {
+        return searchApplications(searchQuery, null);
     }
 
-    public static List<Application_Form__c> pendingApplications(String reviewerId) {
+    /** Applications matching a name, number or product, optionally only in one status ("rejected for Maria"). */
+    public static List<ApplicationForm> searchApplications(String searchQuery, String status) {
+        Map<String, Object> binds = new Map<String, Object>();
+        List<String> filters = new List<String>();
+        if (String.isNotBlank(status)) {
+            binds.put('status', status.trim());
+            filters.add('Status__c = :status');
+        }
+        if (String.isNotBlank(searchQuery)) {
+            String raw = searchQuery.trim();
+            List<String> parts = raw.split('\\s+');
+            binds.putAll(new Map<String, Object>{
+                'raw' => raw,
+                'term' => '%' + raw + '%',
+                'first' => parts[0] + '%',
+                'last' => parts[parts.size() - 1] + '%'
+            });
+            filters.add('(Name LIKE :term OR Product_Name__c LIKE :term OR Status__c = :raw'
+                + ' OR Primary_Applicant__r.FirstName LIKE :term'
+                + ' OR Primary_Applicant__r.LastName LIKE :term'
+                + ' OR (Primary_Applicant__r.FirstName LIKE :first AND Primary_Applicant__r.LastName LIKE :last))');
+        }
+        return queryApplications(filters.isEmpty() ? null : String.join(filters, ' AND '), binds);
+    }
+
+    public static List<ApplicationForm> pendingApplications(String reviewerId) {
         Map<String, Object> binds = new Map<String, Object>{ 'statuses' => PENDING_STATUSES };
         String whereClause = 'Status__c IN :statuses';
 
@@ -90,8 +98,8 @@ public with sharing class LoanAgentService {
         return missing;
     }
 
-    private static List<Application_Form__c> queryApplications(String whereClause, Map<String, Object> binds) {
-        String soql = 'SELECT ' + APP_FIELDS + ' FROM Application_Form__c'
+    private static List<ApplicationForm> queryApplications(String whereClause, Map<String, Object> binds) {
+        String soql = 'SELECT ' + APP_FIELDS + ' FROM ApplicationForm'
             + (String.isBlank(whereClause) ? '' : ' WHERE ' + whereClause)
             + ' ORDER BY LastModifiedDate DESC LIMIT ' + MAX_RESULTS;
         return Database.queryWithBinds(soql, binds, AccessLevel.USER_MODE);
@@ -99,12 +107,12 @@ public with sharing class LoanAgentService {
 
     // ---------- Formatting ----------
 
-    public static String formatList(List<Application_Form__c> apps, String emptyMessage) {
+    public static String formatList(List<ApplicationForm> apps, String emptyMessage) {
         if (apps.isEmpty()) {
             return emptyMessage;
         }
         List<String> lines = new List<String>();
-        for (Application_Form__c app : apps) {
+        for (ApplicationForm app : apps) {
             lines.add(summaryLine(app));
         }
         if (apps.size() == MAX_RESULTS) {
@@ -113,7 +121,7 @@ public with sharing class LoanAgentService {
         return String.join(lines, '\n');
     }
 
-    public static String summaryLine(Application_Form__c app) {
+    public static String summaryLine(ApplicationForm app) {
         return String.join(new List<String>{
             app.Name,
             valueOrDash(app.Status__c),
@@ -123,7 +131,7 @@ public with sharing class LoanAgentService {
         }, ' | ');
     }
 
-    public static String formatDetails(Application_Form__c app) {
+    public static String formatDetails(ApplicationForm app) {
         List<String> lines = new List<String>{
             'Application: ' + app.Name,
             'Status: ' + valueOrDash(app.Status__c),
@@ -161,7 +169,7 @@ public with sharing class LoanAgentService {
         return String.join(lines, '\n');
     }
 
-    public static String formatStatus(Application_Form__c app) {
+    public static String formatStatus(ApplicationForm app) {
         return String.join(new List<String>{
             app.Name + ' is ' + valueOrDash(app.Status__c) + '.',
             'Submitted: ' + dateTimeText(app.Submitted_Date__c),
@@ -171,7 +179,7 @@ public with sharing class LoanAgentService {
     }
 
     // Next steps are fixed per status; the agent must not invent its own.
-    public static String nextSteps(Application_Form__c app) {
+    public static String nextSteps(ApplicationForm app) {
         List<DocumentChecklistItem> missing = missingDocuments(app.Id);
         String step;
         switch on app.Status__c {
@@ -228,9 +236,58 @@ public with sharing class LoanAgentService {
         return String.join(names, '; ');
     }
 
+    /** Each required document of one application, and whether the documentation is complete (all verified). */
+    public static String formatDocuments(ApplicationForm app) {
+        List<String> lines = new List<String>();
+        Integer required = 0;
+        Integer verified = 0;
+        Integer waiting = 0;
+        Integer missing = 0;
+        for (DocumentChecklistItem doc : OptimaDocumentChecklistService.itemsForApplication(app.Id)) {
+            if (!doc.IsRequired) {
+                continue;
+            }
+            required++;
+            String state;
+            if (doc.Status == 'Accepted') {
+                verified++;
+                state = 'Verified' + (doc.ValidatedBy == null ? '' : ' by ' + doc.ValidatedBy.Name);
+            } else if (doc.Status == 'Pending') {
+                waiting++;
+                state = 'Uploaded, waiting for verification';
+            } else if (doc.Status == 'Rejected') {
+                missing++;
+                state = 'Rejected' + (String.isBlank(doc.Comments) ? '' : ' - ' + doc.Comments);
+            } else {
+                missing++;
+                state = 'Not uploaded';
+            }
+            lines.add('- ' + doc.Name + ': ' + state);
+        }
+        if (required == 0) {
+            return app.Name + ' has no required documents.';
+        }
+        String headline;
+        if (verified == required) {
+            headline = ':white_check_mark: Documentation for ' + app.Name + ' is complete: all ' + required
+                + ' required documents are verified.';
+        } else {
+            List<String> open = new List<String>();
+            if (waiting > 0) {
+                open.add(waiting + ' waiting for verification');
+            }
+            if (missing > 0) {
+                open.add(missing + ' still needed from the applicant');
+            }
+            headline = 'Documentation for ' + app.Name + ' is not complete: ' + verified + ' of ' + required
+                + ' required documents verified, ' + String.join(open, ', ') + '.';
+        }
+        return headline + '\n' + String.join(lines, '\n');
+    }
+
     // ---------- Helpers ----------
 
-    private static String documentsLine(Application_Form__c app) {
+    private static String documentsLine(ApplicationForm app) {
         Integer required = 0;
         Integer uploaded = 0;
         for (DocumentChecklistItem doc : OptimaDocumentChecklistService.itemsForApplication(app.Id)) {
@@ -245,13 +302,13 @@ public with sharing class LoanAgentService {
         return 'Documents: ' + uploaded + ' of ' + required + ' uploaded';
     }
 
-    public static String applicantName(Application_Form__c app) {
+    public static String applicantName(ApplicationForm app) {
         if (app.Primary_Applicant__r == null) {
             return '-';
         }
         String name = String.join(new List<String>{
-            app.Primary_Applicant__r.First_Name__c == null ? '' : app.Primary_Applicant__r.First_Name__c,
-            app.Primary_Applicant__r.Last_Name__c == null ? '' : app.Primary_Applicant__r.Last_Name__c
+            app.Primary_Applicant__r.FirstName == null ? '' : app.Primary_Applicant__r.FirstName,
+            app.Primary_Applicant__r.LastName == null ? '' : app.Primary_Applicant__r.LastName
         }, ' ').trim();
         return String.isBlank(name) ? '-' : name;
     }
@@ -273,7 +330,7 @@ public with sharing class LoanAgentService {
     }
 
     private static Id toApplicationId(String value) {
-        return toIdOfType(value, Application_Form__c.SObjectType);
+        return toIdOfType(value, ApplicationForm.SObjectType);
     }
 
     private static Id toUserId(String value) {

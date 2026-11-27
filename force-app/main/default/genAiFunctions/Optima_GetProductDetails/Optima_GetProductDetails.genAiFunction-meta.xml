@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
     <description>Returns the description, benefits, requirements, amount and term limits, starting rate, minimum age and documents needed to apply for one Optima product.</description>
+    <developerName>Optima_GetProductDetails</developerName>
     <invocationTarget>OptimaProductDetailsAction</invocationTarget>
     <invocationTargetType>apex</invocationTargetType>
     <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Optima_GetProductDetails</localDeveloperName>
     <masterLabel>Get Optima Product Details</masterLabel>
 </GenAiFunction>

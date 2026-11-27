@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Género</label>
+    <name>Gender__c</name>
+    <picklistValues>
+        <masterLabel>Female</masterLabel>
+        <translation>Femenino</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Male</masterLabel>
+        <translation>Masculino</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Other</masterLabel>
+        <translation>Otro</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Prefer not to say</masterLabel>
+        <translation>Prefiere no decirlo</translation>
+    </picklistValues>
+</CustomFieldTranslation>
